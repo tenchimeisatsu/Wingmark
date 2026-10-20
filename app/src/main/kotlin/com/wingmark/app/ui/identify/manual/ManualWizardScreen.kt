@@ -1,0 +1,302 @@
+package com.wingmark.app.ui.identify.manual
+import com.wingmark.app.ui.theme.WingmarkTheme
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
+import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.WingmarkRadioRow
+import com.wingmark.app.ui.components.WingmarkLinearProgress
+import com.wingmark.app.ui.components.WingmarkListCard
+import com.wingmark.app.ui.components.WingmarkLoadingBlock
+import com.wingmark.app.ui.components.WingmarkLoadingIndicator
+import com.wingmark.app.ui.components.WingmarkPrimaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
+import com.wingmark.app.ui.components.WingmarkTextButton
+import com.wingmark.app.ui.theme.WingmarkDimens
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wingmark.app.ui.components.EmptyState
+import com.wingmark.app.ui.components.SpeciesRow
+import com.wingmark.core.database.entity.SpeciesEntity
+
+@Composable
+fun ManualWizardScreen(
+    onNavigateBack: () -> Unit,
+    onNavigateToNameSearch: () -> Unit,
+    onSpeciesClick: (speciesId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ManualWizardViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    WingmarkSecondaryScaffold(
+        modifier = modifier,
+        title =
+            if (uiState.showResults) {
+                "Подходящие виды"
+            } else {
+                "Подбор по описанию"
+            },
+        onNavigateBack = {
+            if (viewModel.canGoBack()) {
+                viewModel.onPreviousStep()
+            } else {
+                onNavigateBack()
+            }
+        },
+    ) { innerPadding ->
+        when {
+            uiState.isLoading -> {
+                WingmarkLoadingBlock(
+                    message = "Загрузка признаков…",
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                )
+            }
+            uiState.loadError != null -> {
+                EmptyState(
+                    title = "Справочник недоступен",
+                    message = uiState.loadError ?: "Не удалось загрузить данные для подбора.",
+                    icon = Icons.Outlined.Search,
+                    primaryActionLabel = "Закрыть",
+                    onPrimaryAction = onNavigateBack,
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding),
+                )
+            }
+            uiState.showResults -> {
+                ManualResultsContent(
+                    species = uiState.resultSpecies,
+                    isLoading = uiState.isLoadingResults,
+                    modifier = Modifier.padding(innerPadding),
+                    onSpeciesClick = { onSpeciesClick(it.id) },
+                    onNameSearch = onNavigateToNameSearch,
+                )
+            }
+            else -> {
+                val step = viewModel.steps[uiState.currentStepIndex]
+                ManualWizardStepContent(
+                    stepIndex = uiState.currentStepIndex,
+                    stepCount = viewModel.steps.size,
+                    step = step,
+                    remainingCount = uiState.remainingCount,
+                    selectedValues = uiState.filterState.selections[step.traitKey].orEmpty(),
+                    showDisclaimer = uiState.currentStepIndex == 0,
+                    modifier = Modifier.padding(innerPadding),
+                    onToggleOption = { value ->
+                        viewModel.onToggleOption(step.traitKey, value, step.multiSelect)
+                    },
+                    onSkip = viewModel::onSkipStep,
+                    onNext = viewModel::onNextStep,
+                    onNameSearch = onNavigateToNameSearch,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ManualWizardStepContent(
+    stepIndex: Int,
+    stepCount: Int,
+    step: ManualWizardStepDef,
+    remainingCount: Int,
+    selectedValues: Set<String>,
+    showDisclaimer: Boolean,
+    onToggleOption: (String) -> Unit,
+    onSkip: () -> Unit,
+    onNext: () -> Unit,
+    onNameSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(horizontal = WingmarkTheme.screenHorizontal),
+    ) {
+        WingmarkText(
+            text = "Шаг ${stepIndex + 1} из $stepCount",
+            style = WingmarkTheme.typography.labelLarge,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        WingmarkLinearProgress(
+            progress = { (stepIndex + 1).toFloat() / stepCount.toFloat() },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        WingmarkText(
+            text = formatRemainingCount(remainingCount),
+            style = WingmarkTheme.typography.titleMedium,
+            color = WingmarkTheme.colors.primary,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        WingmarkText(
+            text = step.title,
+            style = WingmarkTheme.typography.headlineSmall,
+        )
+        step.hint?.let { hint ->
+            Spacer(modifier = Modifier.height(4.dp))
+            WingmarkText(
+                text = hint,
+                style = WingmarkTheme.typography.bodyMedium,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
+        if (showDisclaimer) {
+            Spacer(modifier = Modifier.height(12.dp))
+            WingmarkText(
+                text =
+                    "Окраска у молодых птиц и у самцов с самками может отличаться. " +
+                        "Если сомневаетесь — ищите по названию.",
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            step.options.forEach { option ->
+                WingmarkRadioRow(
+                    label = option.labelRu,
+                    selected = option.value in selectedValues,
+                    multiSelect = step.multiSelect,
+                    leading = {
+                        TraitOptionLeading(traitKey = step.traitKey, value = option.value)
+                    },
+                    onClick = { onToggleOption(option.value) },
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        WingmarkTextButton(
+            text = "Искать по названию",
+            onClick = onNameSearch,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WingmarkSecondaryButton(
+                text = "Пропустить",
+                onClick = onSkip,
+                modifier = Modifier.weight(1f),
+                fillMaxWidth = false,
+            )
+            WingmarkPrimaryButton(
+                text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
+                onClick = onNext,
+                modifier = Modifier.weight(1f),
+                fillMaxWidth = false,
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ManualResultsContent(
+    species: List<SpeciesEntity>,
+    isLoading: Boolean,
+    onSpeciesClick: (SpeciesEntity) -> Unit,
+    onNameSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        if (isLoading) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                WingmarkLoadingIndicator()
+            }
+        }
+        when {
+            !isLoading && species.isEmpty() -> {
+                EmptyState(
+                    title = "Ничего не подошло",
+                    message = "Пропустите шаг или выберите менее строгие варианты.",
+                    icon = Icons.Outlined.Search,
+                    primaryActionLabel = "Искать по названию",
+                    onPrimaryAction = onNameSearch,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+            species.isNotEmpty() -> {
+                WingmarkText(
+                    text = "Найдено ${species.size}: ${formatSpeciesCountLabel(species.size)}",
+                    style = WingmarkTheme.typography.bodyMedium,
+                    color = WingmarkTheme.colors.onSurfaceVariant,
+                    modifier =
+                        Modifier.padding(
+                            horizontal = WingmarkTheme.screenHorizontal,
+                            vertical = 8.dp,
+                        ),
+                )
+                LazyColumn(
+                    contentPadding = PaddingValues(bottom = 16.dp),
+                ) {
+                    items(species, key = { it.id }) { item ->
+                        WingmarkListCard(onClick = { onSpeciesClick(item) }) {
+                            SpeciesRow(
+                                speciesId = item.id,
+                                thumbnailAsset = item.thumbnailAsset,
+                                commonNameRu = item.commonNameRu,
+                                scientificName = item.scientificName,
+                                onClick = null,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal fun formatRemainingCount(count: Int): String = "Осталось ~$count ${formatSpeciesCountLabel(count)}"
+
+internal fun formatSpeciesCountLabel(count: Int): String {
+    val mod10 = count % 10
+    val mod100 = count % 100
+    return when {
+        mod100 in 11..14 -> "видов"
+        mod10 == 1 -> "вид"
+        mod10 in 2..4 -> "вида"
+        else -> "видов"
+    }
+}

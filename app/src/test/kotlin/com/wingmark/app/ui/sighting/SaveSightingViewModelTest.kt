@@ -1,0 +1,170 @@
+package com.wingmark.app.ui.sighting
+
+import com.wingmark.app.domain.usecase.GetSightingUseCase
+import com.wingmark.app.domain.usecase.GetSpeciesUseCase
+import com.wingmark.app.domain.usecase.SaveSightingUseCase
+import com.wingmark.app.location.DeviceLocationReader
+import com.wingmark.app.location.GeoCoordinates
+import com.wingmark.app.testing.FakeSightingRepository
+import com.wingmark.app.testing.FakeSpeciesRepository
+import com.wingmark.app.testing.MainDispatcherRule
+import com.wingmark.app.testing.sampleSpecies
+import com.wingmark.core.model.IdSource
+import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SyncStatus
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class SaveSightingViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun prepareSetsSpeciesAndDefaultObservedTime() {
+        val viewModel = createViewModel()
+
+        viewModel.prepare("sp1", "Синица", "Parus major")
+
+        val state = viewModel.uiState.value
+        assertEquals("sp1", state.speciesId)
+        assertEquals("Синица", state.commonNameRu)
+        assertTrue(state.observedAtEpochMillis > 0L)
+        assertTrue(state.canSave)
+    }
+
+    @Test
+    fun prepareFromSoundIdSetsBirdnetMetadata() {
+        val viewModel = createViewModel()
+
+        viewModel.prepare(
+            speciesId = "sp1",
+            commonNameRu = "Синица",
+            scientificName = "Parus major",
+            audioFilePath = "/data/audio/clip.wav",
+            idConfidence = 0.87f,
+            idSource = IdSource.BIRDNET,
+        )
+
+        val state = viewModel.uiState.value
+        assertEquals("/data/audio/clip.wav", state.preservedAudioFilePath)
+        assertEquals(0.87f, state.preservedIdConfidence)
+        assertEquals(IdSource.BIRDNET, state.preservedIdSource)
+    }
+
+    @Test
+    fun saveInsertsManualSightingAndCallsSuccess() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val viewModel = createViewModel(repository = repository)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.onNoteChange("  у парка  ")
+            viewModel.fetchLocation()
+            advanceUntilIdle()
+
+            var success = false
+            viewModel.save { success = true }
+            advanceUntilIdle()
+
+            assertTrue(success)
+            assertEquals(1, repository.saved.size)
+            val saved = repository.saved.single()
+            assertEquals("sp1", saved.speciesId)
+            assertEquals("у парка", saved.note)
+            assertEquals(IdSource.MANUAL, saved.idSource)
+            assertEquals(SyncStatus.LOCAL, saved.syncStatus)
+            assertFalse(viewModel.uiState.value.isSaving)
+        }
+
+    @Test
+    fun saveFromSoundIdPersistsAudioAndBirdnetFields() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val viewModel = createViewModel(repository = repository)
+            viewModel.prepare(
+                speciesId = "sp1",
+                commonNameRu = "Синица",
+                scientificName = "Parus major",
+                audioFilePath = "/data/audio/clip.wav",
+                idConfidence = 0.42f,
+                idSource = IdSource.BIRDNET,
+            )
+
+            viewModel.save { }
+            advanceUntilIdle()
+
+            val saved = repository.saved.single()
+            assertEquals("/data/audio/clip.wav", saved.audioFilePath)
+            assertEquals(0.42f, saved.idConfidence)
+            assertEquals(IdSource.BIRDNET, saved.idSource)
+        }
+
+    @Test
+    fun fetchLocationUpdatesCoordinatesWhenReaderReturnsFix() =
+        runTest {
+            val viewModel =
+                createViewModel(
+                    locationReader =
+                        DeviceLocationReader {
+                            GeoCoordinates(latitude = 59.93, longitude = 30.31)
+                        },
+                )
+            viewModel.prepare("sp1", "Синица", "Parus major")
+
+            viewModel.fetchLocation()
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.location is SightingLocationUi.Coordinates)
+            assertEquals(59.93, state.latitude, 0.0001)
+            assertEquals(30.31, state.longitude, 0.0001)
+        }
+
+    @Test
+    fun loadForEditPopulatesStateFromExistingSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val speciesRepo = FakeSpeciesRepository()
+            speciesRepo.put(sampleSpecies(id = "sp1", commonNameRu = "Дятел"))
+            val existing =
+                Sighting(
+                    id = "sg-edit",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1234L,
+                    latitude = 1.0,
+                    longitude = 2.0,
+                    placeLabel = "лес",
+                    note = "стук",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                )
+            repository.save(existing)
+
+            val viewModel =
+                createViewModel(repository = repository, speciesRepository = speciesRepo)
+            viewModel.loadForEdit("sg-edit")
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertEquals("sg-edit", state.editingSightingId)
+            assertEquals("Дятел", state.commonNameRu)
+            assertEquals("стук", state.note)
+            assertEquals(1234L, state.observedAtEpochMillis)
+        }
+
+    private fun createViewModel(
+        repository: FakeSightingRepository = FakeSightingRepository(),
+        speciesRepository: FakeSpeciesRepository = FakeSpeciesRepository(),
+        locationReader: DeviceLocationReader = DeviceLocationReader { null },
+    ): SaveSightingViewModel =
+        SaveSightingViewModel(
+            saveSightingUseCase = SaveSightingUseCase(repository),
+            getSightingUseCase = GetSightingUseCase(repository),
+            getSpeciesUseCase = GetSpeciesUseCase(speciesRepository),
+            deviceLocationReader = locationReader,
+        )
+}

@@ -1,0 +1,502 @@
+[
+  {
+    "catalog_id": "eutkne1",
+    "scientific_name": "Burhinus oedicnemus",
+    "birdnet_label": "Burhinus oedicnemus_Eurasian Thick-knee"
+  },
+  {
+    "catalog_id": "pitsni",
+    "scientific_name": "Gallinago stenura",
+    "birdnet_label": "Gallinago stenura_Pin-tailed Snipe"
+  },
+  {
+    "catalog_id": "asidow1",
+    "scientific_name": "Limnodromus semipalmatus",
+    "birdnet_label": "Limnodromus semipalmatus_Asian Dowitcher"
+  },
+  {
+    "catalog_id": "casauk",
+    "scientific_name": "Ptychoramphus aleuticus",
+    "birdnet_label": "Ptychoramphus aleuticus_Cassin's Auklet"
+  },
+  {
+    "catalog_id": "altsno1",
+    "scientific_name": "Tetraogallus altaicus",
+    "birdnet_label": "Tetraogallus altaicus_Altai Snowcock"
+  },
+  {
+    "catalog_id": "yebcho1",
+    "scientific_name": "Pyrrhocorax graculus",
+    "birdnet_label": "Pyrrhocorax graculus_Yellow-billed Chough"
+  },
+  {
+    "catalog_id": "alpacc1",
+    "scientific_name": "Prunella collaris",
+    "birdnet_label": "Prunella collaris_Alpine Accentor"
+  },
+  {
+    "catalog_id": "amgplo",
+    "scientific_name": "Pluvialis dominica",
+    "birdnet_label": "Pluvialis dominica_American Golden-Plover"
+  },
+  {
+    "catalog_id": "rudduc",
+    "scientific_name": "Oxyura jamaicensis",
+    "birdnet_label": "Oxyura jamaicensis_Ruddy Duck"
+  },
+  {
+    "catalog_id": "amewig",
+    "scientific_name": "Mareca americana",
+    "birdnet_label": "Mareca americana_American Wigeon"
+  },
+  {
+    "catalog_id": "blksco2",
+    "scientific_name": "Melanitta americana",
+    "birdnet_label": "Melanitta americana_Black Scoter"
+  },
+  {
+    "catalog_id": "mewgul2",
+    "scientific_name": "Larus brachyrhynchus",
+    "birdnet_label": "Larus brachyrhynchus_Short-billed Gull"
+  },
+  {
+    "catalog_id": "wilsni1",
+    "scientific_name": "Gallinago delicata",
+    "birdnet_label": "Gallinago delicata_Wilson's Snipe"
+  },
+  {
+    "catalog_id": "lobdow",
+    "scientific_name": "Limnodromus scolopaceus",
+    "birdnet_label": "Limnodromus scolopaceus_Long-billed Dowitcher"
+  },
+  {
+    "catalog_id": "gcrfin",
+    "scientific_name": "Leucosticte tephrocotis",
+    "birdnet_label": "Leucosticte tephrocotis_Gray-crowned Rosy-Finch"
+  },
+  {
+    "catalog_id": "tunswa",
+    "scientific_name": "Cygnus columbianus",
+    "birdnet_label": "Cygnus columbianus_Tundra Swan"
+  },
+  {
+    "catalog_id": "redhea",
+    "scientific_name": "Aythya americana",
+    "birdnet_label": "Aythya americana_Redhead"
+  },
+  {
+    "catalog_id": "wantat1",
+    "scientific_name": "Tringa incana",
+    "birdnet_label": "Tringa incana_Wandering Tattler"
+  },
+  {
+    "catalog_id": "amupaf1",
+    "scientific_name": "Terpsiphone incei",
+    "birdnet_label": "Terpsiphone incei_Amur Paradise-Flycatcher"
+  },
+  {
+    "catalog_id": "schbit1",
+    "scientific_name": "Botaurus eurhythmus",
+    "birdnet_label": "Botaurus eurhythmus_Schrenck's Bittern"
+  },
+  {
+    "catalog_id": "amufal1",
+    "scientific_name": "Falco amurensis",
+    "birdnet_label": "Falco amurensis_Amur Falcon"
+  },
+  {
+    "catalog_id": "whwgro1",
+    "scientific_name": "Mycerobas carnipes",
+    "birdnet_label": "Mycerobas carnipes_White-winged Grosbeak"
+  },
+  {
+    "catalog_id": "remros1",
+    "scientific_name": "Carpodacus rhodochlamys",
+    "birdnet_label": "Carpodacus rhodochlamys_Red-mantled Rosefinch"
+  },
+  {
+    "catalog_id": "purswa2",
+    "scientific_name": "Porphyrio madagascariensis",
+    "birdnet_label": "Porphyrio madagascariensis_African Swamphen"
+  },
+  {
+    "catalog_id": "sakfal1",
+    "scientific_name": "Falco cherrug",
+    "birdnet_label": "Falco cherrug_Saker Falcon"
+  },
+  {
+    "catalog_id": "jabwar",
+    "scientific_name": "Horornis diphone",
+    "birdnet_label": "Horornis diphone_Japanese Bush Warbler"
+  },
+  {
+    "catalog_id": "crccou1",
+    "scientific_name": "Cursorius cursor",
+    "birdnet_label": "Cursorius cursor_Cream-colored Courser"
+  },
+  {
+    "catalog_id": "comsni",
+    "scientific_name": "Gallinago gallinago",
+    "birdnet_label": "Gallinago gallinago_Common Snipe"
+  },
+  {
+    "catalog_id": "wilpta",
+    "scientific_name": "Lagopus lagopus",
+    "birdnet_label": "Lagopus lagopus_Willow Ptarmigan"
+  },
+  {
+    "catalog_id": "azutit2",
+    "scientific_name": "Cyanistes cyanus",
+    "birdnet_label": "Cyanistes cyanus_Azure Tit"
+  },
+  {
+    "catalog_id": "mckbun",
+    "scientific_name": "Plectrophenax hyperboreus",
+    "birdnet_label": "Plectrophenax hyperboreus_McKay's Bunting"
+  },
+  {
+    "catalog_id": "snoowl1",
+    "scientific_name": "Bubo scandiacus",
+    "birdnet_label": "Bubo scandiacus_Snowy Owl"
+  },
+  {
+    "catalog_id": "whiwag",
+    "scientific_name": "Motacilla alba",
+    "birdnet_label": "Motacilla alba_White Wagtail"
+  },
+  {
+    "catalog_id": "ivogul",
+    "scientific_name": "Pagophila eburnea",
+    "birdnet_label": "Pagophila eburnea_Ivory Gull"
+  },
+  {
+    "catalog_id": "whcspa",
+    "scientific_name": "Zonotrichia leucophrys",
+    "birdnet_label": "Zonotrichia leucophrys_White-crowned Sparrow"
+  },
+  {
+    "catalog_id": "redwin",
+    "scientific_name": "Turdus iliacus",
+    "birdnet_label": "Turdus iliacus_Redwing"
+  },
+  {
+    "catalog_id": "japthr1",
+    "scientific_name": "Turdus cardis",
+    "birdnet_label": "Turdus cardis_Japanese Thrush"
+  },
+  {
+    "catalog_id": "pitsan1",
+    "scientific_name": "Pterocles alchata",
+    "birdnet_label": "Pterocles alchata_Pin-tailed Sandgrouse"
+  },
+  {
+    "catalog_id": "alpswi1",
+    "scientific_name": "Tachymarptis melba",
+    "birdnet_label": "Tachymarptis melba_Alpine Swift"
+  },
+  {
+    "catalog_id": "parauk",
+    "scientific_name": "Aethia psittacula",
+    "birdnet_label": "Aethia psittacula_Parakeet Auklet"
+  },
+  {
+    "catalog_id": "ferduc",
+    "scientific_name": "Aythya nyroca",
+    "birdnet_label": "Aythya nyroca_Ferruginous Duck"
+  },
+  {
+    "catalog_id": "baleag",
+    "scientific_name": "Haliaeetus leucocephalus",
+    "birdnet_label": "Haliaeetus leucocephalus_Bald Eagle"
+  },
+  {
+    "catalog_id": "eurgri1",
+    "scientific_name": "Gyps fulvus",
+    "birdnet_label": "Gyps fulvus_Eurasian Griffon"
+  },
+  {
+    "catalog_id": "wtrthr1",
+    "scientific_name": "Monticola gularis",
+    "birdnet_label": "Monticola gularis_White-throated Rock-Thrush"
+  },
+  {
+    "catalog_id": "whbwat1",
+    "scientific_name": "Amaurornis phoenicurus",
+    "birdnet_label": "Amaurornis phoenicurus_White-breasted Waterhen"
+  },
+  {
+    "catalog_id": "rinouz1",
+    "scientific_name": "Turdus torquatus",
+    "birdnet_label": "Turdus torquatus_Ring Ouzel"
+  },
+  {
+    "catalog_id": "yebloo",
+    "scientific_name": "Gavia adamsii",
+    "birdnet_label": "Gavia adamsii_Yellow-billed Loon"
+  },
+  {
+    "catalog_id": "whwter",
+    "scientific_name": "Chlidonias leucopterus",
+    "birdnet_label": "Chlidonias leucopterus_White-winged Tern"
+  },
+  {
+    "catalog_id": "swirai1",
+    "scientific_name": "Coturnicops exquisitus",
+    "birdnet_label": "Coturnicops exquisitus_Swinhoe's Rail"
+  },
+  {
+    "catalog_id": "chpher1",
+    "scientific_name": "Ardeola bacchus",
+    "birdnet_label": "Ardeola bacchus_Chinese Pond-Heron"
+  },
+  {
+    "catalog_id": "whwlar1",
+    "scientific_name": "Alauda leucoptera",
+    "birdnet_label": "Alauda leucoptera_White-winged Lark"
+  },
+  {
+    "catalog_id": "whwcro",
+    "scientific_name": "Loxia leucoptera",
+    "birdnet_label": "Loxia leucoptera_White-winged Crossbill"
+  },
+  {
+    "catalog_id": "whwsco2",
+    "scientific_name": "Melanitta deglandi",
+    "birdnet_label": "Melanitta deglandi_White-winged Scoter"
+  },
+  {
+    "catalog_id": "cliswa",
+    "scientific_name": "Petrochelidon pyrrhonota",
+    "birdnet_label": "Petrochelidon pyrrhonota_Cliff Swallow"
+  },
+  {
+    "catalog_id": "gwfgoo",
+    "scientific_name": "Anser albifrons",
+    "birdnet_label": "Anser albifrons_Greater White-fronted Goose"
+  },
+  {
+    "catalog_id": "stseag",
+    "scientific_name": "Haliaeetus pelagicus",
+    "birdnet_label": "Haliaeetus pelagicus_Steller's Sea-Eagle"
+  },
+  {
+    "catalog_id": "fotswi",
+    "scientific_name": "Apus pacificus",
+    "birdnet_label": "Apus pacificus_Pacific Swift"
+  },
+  {
+    "catalog_id": "shtalb",
+    "scientific_name": "Phoebastria albatrus",
+    "birdnet_label": "Phoebastria albatrus_Short-tailed Albatross"
+  },
+  {
+    "catalog_id": "whbwoo1",
+    "scientific_name": "Dendrocopos leucotos",
+    "birdnet_label": "Dendrocopos leucotos_White-backed Woodpecker"
+  },
+  {
+    "catalog_id": "menwar1",
+    "scientific_name": "Curruca mystacea",
+    "birdnet_label": "Curruca mystacea_Menetries's Warbler"
+  },
+  {
+    "catalog_id": "whtlap1",
+    "scientific_name": "Vanellus leucurus",
+    "birdnet_label": "Vanellus leucurus_White-tailed Lapwing"
+  },
+  {
+    "catalog_id": "temsti",
+    "scientific_name": "Calidris temminckii",
+    "birdnet_label": "Calidris temminckii_Temminck's Stint"
+  },
+  {
+    "catalog_id": "pinbun",
+    "scientific_name": "Emberiza leucocephalos",
+    "birdnet_label": "Emberiza leucocephalos_Pine Bunting"
+  },
+  {
+    "catalog_id": "pacloo",
+    "scientific_name": "Gavia pacifica",
+    "birdnet_label": "Gavia pacifica_Pacific Loon"
+  },
+  {
+    "catalog_id": "bargoo",
+    "scientific_name": "Branta leucopsis",
+    "birdnet_label": "Branta leucopsis_Barnacle Goose"
+  },
+  {
+    "catalog_id": "whiter2",
+    "scientific_name": "Chlidonias hybrida",
+    "birdnet_label": "Chlidonias hybrida_Whiskered Tern"
+  },
+  {
+    "catalog_id": "whisto1",
+    "scientific_name": "Ciconia ciconia",
+    "birdnet_label": "Ciconia ciconia_White Stork"
+  },
+  {
+    "catalog_id": "snogoo",
+    "scientific_name": "Anser caerulescens",
+    "birdnet_label": "Anser caerulescens_Snow Goose"
+  },
+  {
+    "catalog_id": "whrvul1",
+    "scientific_name": "Gyps bengalensis",
+    "birdnet_label": "Gyps bengalensis_White-rumped Vulture"
+  },
+  {
+    "catalog_id": "banswa",
+    "scientific_name": "Riparia riparia",
+    "birdnet_label": "Riparia riparia_Bank Swallow"
+  },
+  {
+    "catalog_id": "eaywag",
+    "scientific_name": "Motacilla tschutschensis",
+    "birdnet_label": "Motacilla tschutschensis_Eastern Yellow Wagtail"
+  },
+  {
+    "catalog_id": "rocsan",
+    "scientific_name": "Calidris ptilocnemis",
+    "birdnet_label": "Calidris ptilocnemis_Rock Sandpiper"
+  },
+  {
+    "catalog_id": "pelcor",
+    "scientific_name": "Urile pelagicus",
+    "birdnet_label": "Urile pelagicus_Pelagic Cormorant"
+  },
+  {
+    "catalog_id": "goleag",
+    "scientific_name": "Aquila chrysaetos",
+    "birdnet_label": "Aquila chrysaetos_Golden Eagle"
+  },
+  {
+    "catalog_id": "greauk",
+    "scientific_name": "Pinguinus impennis",
+    "birdnet_label": "Pinguinus impennis_Great Auk"
+  },
+  {
+    "catalog_id": "zapfly1",
+    "scientific_name": "Cyanoptila cumatilis",
+    "birdnet_label": "Cyanoptila cumatilis_Zappey's Flycatcher"
+  },
+  {
+    "catalog_id": "pasmar1",
+    "scientific_name": "Riparia diluta",
+    "birdnet_label": "Riparia diluta_Pale Martin"
+  },
+  {
+    "catalog_id": "broacc1",
+    "scientific_name": "Prunella fulvescens",
+    "birdnet_label": "Prunella fulvescens_Brown Accentor"
+  },
+  {
+    "catalog_id": "eaowar1",
+    "scientific_name": "Iduna pallida",
+    "birdnet_label": "Iduna pallida_Eastern Olivaceous Warbler"
+  },
+  {
+    "catalog_id": "pllwar1",
+    "scientific_name": "Phylloscopus tenellipes",
+    "birdnet_label": "Phylloscopus tenellipes_Pale-legged Leaf Warbler"
+  },
+  {
+    "catalog_id": "flfshe",
+    "scientific_name": "Ardenna carneipes",
+    "birdnet_label": "Ardenna carneipes_Flesh-footed Shearwater"
+  },
+  {
+    "catalog_id": "palthr1",
+    "scientific_name": "Turdus pallidus",
+    "birdnet_label": "Turdus pallidus_Pale Thrush"
+  },
+  {
+    "catalog_id": "swaspa",
+    "scientific_name": "Melospiza georgiana",
+    "birdnet_label": "Melospiza georgiana_Swamp Sparrow"
+  },
+  {
+    "catalog_id": "marwar3",
+    "scientific_name": "Acrocephalus palustris",
+    "birdnet_label": "Acrocephalus palustris_Marsh Warbler"
+  },
+  {
+    "catalog_id": "sheowl",
+    "scientific_name": "Asio flammeus",
+    "birdnet_label": "Asio flammeus_Short-eared Owl"
+  },
+  {
+    "catalog_id": "wemhar1",
+    "scientific_name": "Circus aeruginosus",
+    "birdnet_label": "Circus aeruginosus_Western Marsh Harrier"
+  },
+  {
+    "catalog_id": "greegr",
+    "scientific_name": "Ardea alba",
+    "birdnet_label": "Ardea alba_Great Egret"
+  },
+  {
+    "catalog_id": "grebit1",
+    "scientific_name": "Botaurus stellaris",
+    "birdnet_label": "Botaurus stellaris_Eurasian Bittern"
+  },
+  {
+    "catalog_id": "ortdov",
+    "scientific_name": "Streptopelia orientalis",
+    "birdnet_label": "Streptopelia orientalis_Oriental Turtle-Dove"
+  },
+  {
+    "catalog_id": "creauk",
+    "scientific_name": "Aethia cristatella",
+    "birdnet_label": "Aethia cristatella_Crested Auklet"
+  },
+  {
+    "catalog_id": "purmar",
+    "scientific_name": "Progne subis",
+    "birdnet_label": "Progne subis_Purple Martin"
+  },
+  {
+    "catalog_id": "gretit1",
+    "scientific_name": "Parus major",
+    "birdnet_label": "Parus major_Great Tit"
+  },
+  {
+    "catalog_id": "greros1",
+    "scientific_name": "Carpodacus rubicilla",
+    "birdnet_label": "Carpodacus rubicilla_Great Rosefinch"
+  },
+  {
+    "catalog_id": "labcro1",
+    "scientific_name": "Corvus macrorhynchos",
+    "birdnet_label": "Corvus macrorhynchos_Large-billed Crow"
+  },
+  {
+    "catalog_id": "grecor",
+    "scientific_name": "Phalacrocorax carbo",
+    "birdnet_label": "Phalacrocorax carbo_Great Cormorant"
+  },
+  {
+    "catalog_id": "bktgod",
+    "scientific_name": "Limosa limosa",
+    "birdnet_label": "Limosa limosa_Black-tailed Godwit"
+  },
+  {
+    "catalog_id": "grynig1",
+    "scientific_name": "Caprimulgus jotaka",
+    "birdnet_label": "Caprimulgus jotaka_Gray Nightjar"
+  },
+  {
+    "catalog_id": "eurcur",
+    "scientific_name": "Numenius arquata",
+    "birdnet_label": "Numenius arquata_Eurasian Curlew"
+  },
+  {
+    "catalog_id": "commer",
+    "scientific_name": "Mergus merganser",
+    "birdnet_label": "Mergus merganser_Common Merganser"
+  },
+  {
+    "catalog_id": "gycwoo1",
+    "scientific_name": "Yungipicus canicapillus",
+    "birdnet_label": "Yungipicus canicapillus_Gray-capped Pygmy Woodpecker"
+  }
+]

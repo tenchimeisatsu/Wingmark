@@ -1,0 +1,102 @@
+package com.wingmark.app.ui.components
+import com.wingmark.app.ui.theme.WingmarkTheme
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Eco
+import com.wingmark.app.ui.components.WingmarkIcon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import com.wingmark.app.ui.theme.WingmarkDimens
+import com.wingmark.core.model.Species
+
+@Composable
+fun SpeciesRow(
+    species: Species,
+    modifier: Modifier = Modifier,
+    metaLine: String? = null,
+    showChevron: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
+    SpeciesRow(
+        speciesId = species.id,
+        thumbnailAsset = species.thumbnailAsset,
+        commonNameRu = species.commonNameRu,
+        scientificName = species.scientificName,
+        metaLine = metaLine,
+        showChevron = showChevron,
+        modifier = modifier,
+        onClick = onClick,
+    )
+}
+
+@Composable
+fun SpeciesRow(
+    commonNameRu: String,
+    scientificName: String,
+    modifier: Modifier = Modifier,
+    speciesId: String? = null,
+    thumbnailAsset: String? = null,
+    metaLine: String? = null,
+    showChevron: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
+    WingmarkListRow(
+        modifier = modifier,
+        headline = commonNameRu,
+        supporting = scientificName,
+        supportingStyle =
+            WingmarkTheme.typography.bodyMedium.copy(
+                fontStyle = FontStyle.Italic,
+            ),
+        meta = metaLine,
+        onClick = onClick,
+        leading = {
+            if (speciesId != null) {
+                SpeciesThumbnail(
+                    speciesId = speciesId,
+                    thumbnailAsset = thumbnailAsset,
+                    scientificName = scientificName,
+                )
+            } else {
+                WingmarkSurface(
+                    modifier = Modifier.size(WingmarkDimens.iconAvatarSize),
+                    shape = CircleShape,
+                    color = WingmarkTheme.colors.primaryContainer,
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        WingmarkIcon(
+                            imageVector = Icons.Outlined.Eco,
+                            contentDescription = null,
+                            tint = WingmarkTheme.colors.onPrimaryContainer,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                }
+            }
+        },
+        trailing =
+            if (showChevron && onClick != null) {
+                {
+                    WingmarkIcon(
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = WingmarkTheme.colors.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+            } else {
+                null
+            },
+    )
+}

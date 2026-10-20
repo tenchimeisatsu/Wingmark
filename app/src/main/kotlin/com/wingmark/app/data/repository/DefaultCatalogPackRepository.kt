@@ -1,0 +1,215 @@
+package com.wingmark.app.data.repository
+
+import android.content.Context
+import com.wingmark.app.BuildConfig
+import com.wingmark.app.catalog.CatalogImporter
+import com.wingmark.app.catalog.CatalogPackDownloader
+import com.wingmark.app.catalog.CatalogPackException
+import com.wingmark.app.catalog.CatalogPackImporter
+import com.wingmark.app.catalog.CatalogZipExtractor
+import com.wingmark.app.catalog.SpeciesIllustrationBulkDownloader
+import com.wingmark.app.catalog.SpeciesIllustrationDiskCache
+import com.wingmark.app.data.AppPreferences
+import com.wingmark.app.domain.repository.CatalogPackRepository
+import com.wingmark.app.domain.repository.CatalogPackStatus
+import com.wingmark.app.network.AndroidNetworkStatusProvider
+import com.wingmark.core.database.dao.SpeciesDao
+import com.wingmark.core.database.dao.SpeciesTraitDao
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class DefaultCatalogPackRepository
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+        private val speciesDao: SpeciesDao,
+        private val speciesTraitDao: SpeciesTraitDao,
+        private val catalogImporter: CatalogImporter,
+        private val appPreferences: AppPreferences,
+        private val packImporter: CatalogPackImporter,
+        private val packDownloader: CatalogPackDownloader,
+        private val networkStatus: AndroidNetworkStatusProvider,
+        private val illustrationBulkDownloader: SpeciesIllustrationBulkDownloader,
+        private val illustrationDiskCache: SpeciesIllustrationDiskCache,
+    ) : CatalogPackRepository {
+        private val _status = MutableStateFlow(CatalogPackStatus())
+        override val status: StateFlow<CatalogPackStatus> = _status.asStateFlow()
+
+        private val catalogRoot: File
+            get() = File(context.filesDir, CATALOG_DIR)
+
+        override fun observeCatalogVersion(): Flow<String?> = appPreferences.catalogVersion
+
+        override fun observeDownloadCompleted(): Flow<Boolean> = appPreferences.catalogDownloadCompleted
+
+        override suspend fun refreshStatus() {
+            val speciesCount = speciesDao.count()
+            val version = appPreferences.getCatalogVersionOrNull()
+            val illustrationCount = illustrationDiskCache.countLocalImages()
+            val fullPack =
+                appPreferences.isCatalogDownloadCompleted() && illustrationCount > 0
+            val size = installedSizeBytes()
+            _status.update {
+                it.copy(
+                    speciesCount = speciesCount,
+                    catalogVersion = version,
+                    fullPackInstalled = fullPack,
+                    illustrationCount = illustrationCount,
+                    installedSizeBytes = size,
+                    packUrlConfigured = packUrl.isNotBlank() && packSha256.isNotBlank(),
+                    downloadInProgress = false,
+                    downloadProgress = null,
+                )
+            }
+        }
+
+        override suspend fun downloadAndImport() {
+            if (!networkStatus.isOnline()) {
+                throw CatalogPackException.NoNetwork
+            }
+            if (packUrl.isNotBlank()) {
+                downloadZipPackAndImport()
+            } else {
+                downloadIllustrationsFromInternet()
+            }
+        }
+
+        private suspend fun downloadZipPackAndImport() {
+            val url = packUrl
+            val sha = packSha256
+            if (sha.isBlank()) {
+                throw CatalogPackException.Sha256NotConfigured
+            }
+
+            _status.update {
+                it.copy(
+                    downloadInProgress = true,
+                    downloadProgress = 0f,
+                    lastError = null,
+                )
+            }
+
+            try {
+                withContext(Dispatchers.IO) {
+                    val cacheDir = File(context.cacheDir, "catalog_download")
+                    cacheDir.mkdirs()
+                    val zipFile = File(cacheDir, "wingmark-catalog.zip")
+
+                    packDownloader.download(url, zipFile) { bytesRead, contentLength ->
+                        val progress =
+                            if (contentLength != null && contentLength > 0) {
+                                (bytesRead.toFloat() / contentLength).coerceIn(0f, 1f)
+                            } else {
+                                null
+                            }
+                        _status.update { state ->
+                            state.copy(downloadProgress = progress)
+                        }
+                    }
+
+                    packDownloader.verifySha256(zipFile, sha)
+                    CatalogZipExtractor.unzip(zipFile, catalogRoot)
+                    zipFile.delete()
+
+                    val result = packImporter.importFromDirectory(catalogRoot)
+                    appPreferences.setCatalogVersion(result.catalogVersion)
+                    appPreferences.setCatalogDownloadCompleted(true)
+                    appPreferences.setCatalogImported(true)
+                }
+                refreshStatus()
+            } catch (e: CatalogPackException) {
+                _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
+                throw e
+            } catch (e: Exception) {
+                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Download failed")
+                _status.update {
+                    it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
+                }
+                throw wrapped
+            }
+        }
+
+        private suspend fun downloadIllustrationsFromInternet() {
+            _status.update {
+                it.copy(
+                    downloadInProgress = true,
+                    downloadProgress = 0f,
+                    lastError = null,
+                )
+            }
+            try {
+                withContext(Dispatchers.IO) {
+                    val result =
+                        illustrationBulkDownloader.downloadAll { progress ->
+                            val fraction =
+                                if (progress.total > 0) {
+                                    progress.completed.toFloat() / progress.total
+                                } else {
+                                    0f
+                                }
+                            _status.update { state ->
+                                state.copy(downloadProgress = fraction.coerceIn(0f, 1f))
+                            }
+                        }
+                    if (result.saved == 0) {
+                        throw CatalogPackException.DownloadFailed(
+                            "Не удалось сохранить ни одного фото. Проверьте интернет и попробуйте снова.",
+                        )
+                    }
+                    appPreferences.setCatalogDownloadCompleted(true)
+                }
+                refreshStatus()
+            } catch (e: CatalogPackException) {
+                _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
+                throw e
+            } catch (e: Exception) {
+                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Download failed")
+                _status.update {
+                    it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
+                }
+                throw wrapped
+            }
+        }
+
+        override suspend fun removeDownloadedPack() {
+            withContext(Dispatchers.IO) {
+                if (catalogRoot.exists()) {
+                    catalogRoot.deleteRecursively()
+                }
+                speciesTraitDao.deleteAll()
+                catalogImporter.reimportFromAssets()
+                appPreferences.setCatalogDownloadCompleted(false)
+            }
+            refreshStatus()
+        }
+
+        override suspend fun installedSizeBytes(): Long =
+            withContext(Dispatchers.IO) {
+                directorySize(catalogRoot)
+            }
+
+        private fun directorySize(dir: File): Long {
+            if (!dir.isDirectory) return 0L
+            return dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        }
+
+        companion object {
+            const val CATALOG_DIR = "catalog"
+        }
+
+        private val packUrl: String
+            get() = BuildConfig.CATALOG_PACK_URL.trim()
+
+        private val packSha256: String
+            get() = BuildConfig.CATALOG_PACK_SHA256.trim()
+    }

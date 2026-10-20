@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-label="Wingmark — услышал, узнал, в дневник">
+  <defs>
+    <linearGradient id="wm-sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8F5E9"/>
+      <stop offset="100%" stop-color="#F8FAF9"/>
+    </linearGradient>
+    <linearGradient id="wm-wing" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2D6A4F"/>
+      <stop offset="100%" stop-color="#40916C"/>
+    </linearGradient>
+  </defs>
+  <rect width="920" height="220" rx="16" fill="url(#wm-sky)"/>
+  <path d="M0 180 Q230 120 460 165 T920 150 L920 220 L0 220 Z" fill="#52B788" opacity="0.25"/>
+  <path d="M0 195 Q280 155 520 185 T920 170 L920 220 L0 220 Z" fill="#2D6A4F" opacity="0.12"/>
+  <g transform="translate(56,0)">
+    <path d="M16 118 C39 88 74 78 102 92 C86 108 72 128 64 148 C42 138 26 128 16 118 Z" fill="url(#wm-wing)"/>
+    <path d="M102 92 C129 72 159 68 182 82 C162 98 139 112 119 122 C112 108 106 98 102 92 Z" fill="#40916C" opacity="0.88"/>
+    <path fill="none" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+          d="M212 108 L222 86 L232 118 L242 76 L252 130 L262 94 L272 108"/>
+  </g>
+  <text x="308" y="102" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="54" font-weight="700" fill="#1B4332" letter-spacing="-0.5">Wingmark</text>
+  <text x="310" y="138" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="500" fill="#40916C" letter-spacing="0.02em">Услышал — узнал — в дневник</text>
+  <circle cx="798" cy="62" r="28" fill="#D4A373" opacity="0.35"/>
+  <path d="M780 58 L812 58 L796 78 Z" fill="#D4A373" opacity="0.5"/>
+</svg>

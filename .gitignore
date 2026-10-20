@@ -1,0 +1,36 @@
+# Android / Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+*.class
+
+# Secrets
+*.jks
+*.keystore
+google-services.json
+mapkit_key.txt
+
+# Downloaded ML models (dev)
+models/
+*.onnx
+*.tflite
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup samples
+*.wingmark.zip
+
+# catalog-builder caches (regenerated via build_catalog.py)
+tools/catalog-builder/data/cache_ebird_taxonomy*.csv
+tools/catalog-builder/data/.wiki_ru_birds.json
+tools/catalog-builder/data/.cache_*

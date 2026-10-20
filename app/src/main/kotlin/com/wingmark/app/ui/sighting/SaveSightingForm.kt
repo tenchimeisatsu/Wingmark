@@ -1,0 +1,183 @@
+package com.wingmark.app.ui.sighting
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.wingmark.app.ui.components.WingmarkPrimaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryButton
+import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.WingmarkTextField
+import com.wingmark.app.ui.components.WingmarkTonalButton
+import com.wingmark.app.ui.theme.WingmarkDimens
+import com.wingmark.app.ui.theme.WingmarkTheme
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val formDateTimeFormatter =
+    DateTimeFormatter
+        .ofPattern("d MMM yyyy, HH:mm", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
+
+@Composable
+fun SaveSightingForm(
+    uiState: SaveSightingUiState,
+    onNoteChange: (String) -> Unit,
+    onPickDate: () -> Unit,
+    onPickTime: () -> Unit,
+    onRequestLocationPermission: () -> Unit,
+    onRetryLocation: () -> Unit,
+    onCancel: () -> Unit,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
+    showSpeciesSummary: Boolean = true,
+    hasLocationPermission: Boolean = false,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        WingmarkText(
+            text =
+                if (uiState.isEditing) {
+                    "Изменить встречу"
+                } else {
+                    "Новая встреча"
+                },
+            style = WingmarkTheme.typography.titleLarge,
+        )
+        if (showSpeciesSummary) {
+            WingmarkText(
+                "Вид",
+                style = WingmarkTheme.typography.labelLarge,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+            WingmarkTextField(
+                value = uiState.commonNameRu,
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            WingmarkText(
+                text = uiState.scientificName,
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        WingmarkText(
+            "Дата и время",
+            style = WingmarkTheme.typography.labelLarge,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+        )
+        WingmarkTextField(
+            value =
+                formDateTimeFormatter.format(
+                    Instant.ofEpochMilli(uiState.observedAtEpochMillis),
+                ),
+            onValueChange = {},
+            readOnly = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WingmarkSecondaryButton(
+                text = "Дата",
+                onClick = onPickDate,
+                modifier = Modifier.weight(1f),
+                fillMaxWidth = false,
+            )
+            WingmarkSecondaryButton(
+                text = "Время",
+                onClick = onPickTime,
+                modifier = Modifier.weight(1f),
+                fillMaxWidth = false,
+            )
+        }
+        val placeText =
+            when (val location = uiState.location) {
+                SightingLocationUi.Loading -> "Ищем место…"
+                SightingLocationUi.PermissionDenied -> "Нет доступа к геолокации"
+                SightingLocationUi.Unavailable -> "Место не определилось"
+                is SightingLocationUi.Coordinates ->
+                    formatFormCoordinates(location.latitude, location.longitude)
+            }
+        WingmarkText(
+            "Место",
+            style = WingmarkTheme.typography.labelLarge,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+        )
+        WingmarkTextField(
+            value = placeText,
+            onValueChange = {},
+            readOnly = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (uiState.location is SightingLocationUi.PermissionDenied) {
+            WingmarkTonalButton(
+                text = "Разрешить геолокацию",
+                onClick = onRequestLocationPermission,
+            )
+        }
+        if (uiState.location is SightingLocationUi.Unavailable && hasLocationPermission) {
+            WingmarkTonalButton(
+                text = "Определить место снова",
+                onClick = onRetryLocation,
+            )
+        }
+        WingmarkText(
+            "Заметка",
+            style = WingmarkTheme.typography.labelLarge,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+        )
+        WingmarkTextField(
+            value = uiState.note,
+            onValueChange = onNoteChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = false,
+            minLines = 2,
+        )
+        uiState.errorMessage?.let { message ->
+            WingmarkText(
+                text = message,
+                color = WingmarkTheme.colors.error,
+                style = WingmarkTheme.typography.bodySmall,
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            WingmarkSecondaryButton(
+                text = "Отмена",
+                onClick = onCancel,
+                modifier = Modifier.weight(1f),
+                enabled = !uiState.isSaving,
+                fillMaxWidth = false,
+            )
+            WingmarkPrimaryButton(
+                text = if (uiState.isSaving) "Сохранение…" else "Сохранить",
+                onClick = onSave,
+                modifier = Modifier.weight(1f),
+                enabled = uiState.canSave && !uiState.isSaving,
+                loading = uiState.isSaving,
+                fillMaxWidth = false,
+            )
+        }
+    }
+}
+
+internal fun formatFormCoordinates(
+    latitude: Double,
+    longitude: Double,
+): String = "%.5f, %.5f".format(Locale.US, latitude, longitude)
