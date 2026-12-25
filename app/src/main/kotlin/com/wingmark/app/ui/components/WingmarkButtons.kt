@@ -90,7 +90,7 @@ fun WingmarkSecondaryButton(
             style = WingmarkTheme.typography.titleMedium,
             color = if (enabled) WingmarkTheme.colors.onSurface else WingmarkTheme.colors.onSurface.copy(alpha = 0.38f),
             maxLines = 1,
-            overflow = TextOverflow.Clip,
+            overflow = TextOverflow.Ellipsis,
             softWrap = false,
             textAlign = TextAlign.Center,
         )

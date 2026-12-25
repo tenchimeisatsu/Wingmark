@@ -112,7 +112,7 @@ class DefaultCatalogPackRepository
                 it.copy(
                     downloadInProgress = true,
                     downloadProgress = 0f,
-                    downloadStage = "Скачиваем пакет справочника",
+                    downloadStage = "Скачиваем справочник",
                     downloadDetail = "Получаем архив со списком видов и фото",
                     lastError = null,
                 )
@@ -124,6 +124,7 @@ class DefaultCatalogPackRepository
                     cacheDir.mkdirs()
                     val zipFile = File(cacheDir, "wingmark-catalog.zip")
 
+                    val speedMeter = com.wingmark.app.catalog.DownloadSpeedMeter()
                     packDownloader.download(url, zipFile) { bytesRead, contentLength ->
                         val progress =
                             if (contentLength != null && contentLength > 0) {
@@ -131,16 +132,23 @@ class DefaultCatalogPackRepository
                             } else {
                                 null
                             }
-                        val detail =
+                        val speed = speedMeter.label(speedMeter.onTotal(bytesRead))
+                        val sizePart =
                             if (contentLength != null && contentLength > 0) {
                                 "Скачано ${formatMegabytes(bytesRead)} из ${formatMegabytes(contentLength)}"
                             } else {
                                 "Скачано ${formatMegabytes(bytesRead)}"
                             }
+                        val detail =
+                            if (speed.isNotBlank()) {
+                                "$sizePart · $speed"
+                            } else {
+                                sizePart
+                            }
                         _status.update { state ->
                             state.copy(
                                 downloadProgress = progress,
-                                downloadStage = "Скачиваем пакет справочника",
+                                downloadStage = "Скачиваем справочник",
                                 downloadDetail = detail,
                             )
                         }
@@ -297,6 +305,8 @@ class DefaultCatalogPackRepository
         }
 
         private fun formatIllustrationProgress(progress: com.wingmark.app.catalog.IllustrationBulkProgress): String {
+            val connection =
+                progress.speedLabel.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
             val speed =
                 if (progress.photosPerMinute > 0) {
                     " · ${progress.photosPerMinute} фото/мин"
@@ -307,7 +317,7 @@ class DefaultCatalogPackRepository
                 progress.remainingMinutes?.let { minutes ->
                     if (minutes <= 1) " · осталось около минуты" else " · осталось ~$minutes мин"
                 }.orEmpty()
-            return "Фото ${progress.completed} из ${progress.total}$speed$eta"
+            return "Фото ${progress.completed} из ${progress.total}$connection$speed$eta"
         }
 
         private fun formatMegabytes(bytes: Long): String {

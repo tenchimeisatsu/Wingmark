@@ -203,7 +203,7 @@ private fun ManualWizardStepContent(
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        if (WingmarkTheme.compactWidth) {
+        if (WingmarkTheme.compactWidth || WingmarkTheme.coverWidth) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

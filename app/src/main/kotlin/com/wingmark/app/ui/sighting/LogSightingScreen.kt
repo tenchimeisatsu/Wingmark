@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -126,7 +127,10 @@ fun LogSightingScreen(
             ) {
                 species?.let { item ->
                     WingmarkSurface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(onClick = onNavigateBack),
                         shape = WingmarkTheme.shapes.large,
                         color = WingmarkTheme.colors.surface,
                     ) {
@@ -158,20 +162,26 @@ fun LogSightingScreen(
                 }
 
                 FieldLabel("Когда")
+                WingmarkText(
+                    text =
+                        "${dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis))}, " +
+                            timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+                    style = WingmarkTheme.typography.titleMedium,
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WingmarkSecondaryButton(
-                        text = dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+                        text = "Дата",
                         onClick = { showDatePicker = true },
-                        modifier = Modifier.weight(1.3f),
+                        modifier = Modifier.weight(1f),
                         fillMaxWidth = false,
                     )
                     WingmarkSecondaryButton(
-                        text = timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+                        text = "Время",
                         onClick = { showTimePicker = true },
-                        modifier = Modifier.weight(0.7f),
+                        modifier = Modifier.weight(1f),
                         fillMaxWidth = false,
                     )
                 }
@@ -193,10 +203,13 @@ fun LogSightingScreen(
                 )
                 WingmarkText(
                     text =
-                        if (uiState.location is SightingLocationUi.Coordinates && uiState.placeLabel.isNotBlank()) {
-                            "Точка сохранена"
-                        } else {
-                            locationHint
+                        when {
+                            uiState.location is SightingLocationUi.Coordinates &&
+                                uiState.placeLabel.isNotBlank() -> "Точка сохранена"
+                            uiState.location is SightingLocationUi.PermissionDenied ||
+                                uiState.location is SightingLocationUi.Unavailable ->
+                                "Место не сохранится, если не указать название"
+                            else -> locationHint
                         },
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,

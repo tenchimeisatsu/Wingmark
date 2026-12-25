@@ -15,6 +15,7 @@ import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,6 +30,9 @@ class SpeciesIllustrationDiskCache
     ) {
         private val remoteUrlCache = ConcurrentHashMap<String, String>()
         private val resolveSemaphore = Semaphore(3)
+        private val downloadedBytes = AtomicLong(0)
+
+        fun consumeDownloadedBytes(): Long = downloadedBytes.getAndSet(0)
 
         fun localImageFile(speciesId: String): File =
             File(imagesDir(), "$speciesId.webp")
@@ -130,7 +134,9 @@ class SpeciesIllustrationDiskCache
             return try {
                 okHttpClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) return null
-                    response.body?.bytes()?.takeIf { it.isNotEmpty() }
+                    response.body?.bytes()?.takeIf { it.isNotEmpty() }?.also { bytes ->
+                        downloadedBytes.addAndGet(bytes.size.toLong())
+                    }
                 }
             } catch (_: Exception) {
                 null

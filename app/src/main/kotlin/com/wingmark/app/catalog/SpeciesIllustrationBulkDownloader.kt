@@ -19,6 +19,8 @@ data class IllustrationBulkProgress(
     val saved: Int,
     val photosPerMinute: Int = 0,
     val remainingMinutes: Int? = null,
+    val bytesPerSecond: Double = 0.0,
+    val speedLabel: String = "",
 )
 
 @Singleton
@@ -37,6 +39,8 @@ class SpeciesIllustrationBulkDownloader
                 val saved = AtomicInteger(0)
                 val completed = AtomicInteger(0)
                 val startedAt = AtomicLong(System.currentTimeMillis())
+                val speedMeter = DownloadSpeedMeter()
+                diskCache.consumeDownloadedBytes()
                 val semaphore = Semaphore(PARALLELISM)
                 species.map { row ->
                     async {
@@ -63,6 +67,7 @@ class SpeciesIllustrationBulkDownloader
                                 } else {
                                     null
                                 }
+                            val bytesPerSecond = speedMeter.add(diskCache.consumeDownloadedBytes())
                             onProgress(
                                 IllustrationBulkProgress(
                                     completed = done,
@@ -70,6 +75,8 @@ class SpeciesIllustrationBulkDownloader
                                     saved = saved.get(),
                                     photosPerMinute = perMinute,
                                     remainingMinutes = remaining,
+                                    bytesPerSecond = bytesPerSecond,
+                                    speedLabel = speedMeter.label(bytesPerSecond),
                                 ),
                             )
                         }
