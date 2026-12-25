@@ -2,6 +2,8 @@ package com.wingmark.app.ui.identify
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wingmark.app.catalog.CatalogImportProgress
+import com.wingmark.app.catalog.CatalogImportSnapshot
 import com.wingmark.core.database.SpeciesFtsQuery
 import com.wingmark.core.database.dao.SpeciesDao
 import com.wingmark.core.database.entity.SpeciesEntity
@@ -24,10 +26,18 @@ class SpeciesSearchViewModel
     @Inject
     constructor(
         private val speciesDao: SpeciesDao,
+        catalogImportProgress: CatalogImportProgress,
     ) : ViewModel() {
         private val _query = MutableStateFlow("")
 
         val query: StateFlow<String> = _query.asStateFlow()
+
+        val catalogImport: StateFlow<CatalogImportSnapshot> =
+            catalogImportProgress.snapshot.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = CatalogImportSnapshot(),
+            )
 
         val species: StateFlow<List<SpeciesEntity>> =
             _query

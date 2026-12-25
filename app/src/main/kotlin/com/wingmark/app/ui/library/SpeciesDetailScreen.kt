@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.catalog.SpeciesPhoto
-import com.wingmark.app.catalog.SpeciesWikiExtract
+import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.components.SpeciesPhotoGallery
 import com.wingmark.app.ui.components.WingmarkChoiceChip
@@ -63,16 +63,18 @@ fun SpeciesDetailScreen(
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val photos by viewModel.photos.collectAsStateWithLifecycle()
-    val wiki by viewModel.wiki.collectAsStateWithLifecycle()
+    val article by viewModel.article.collectAsStateWithLifecycle()
     val traitChips by viewModel.traitChips.collectAsStateWithLifecycle()
+    val fieldNotes by viewModel.fieldNotes.collectAsStateWithLifecycle()
     val referenceLoading by viewModel.referenceLoading.collectAsStateWithLifecycle()
 
     SpeciesDetailContent(
         species = species,
         sightings = sightings,
         photos = photos,
-        wiki = wiki,
+        article = article,
         traitChips = traitChips,
+        fieldNotes = fieldNotes,
         referenceLoading = referenceLoading,
         mapProvider = viewModel.mapProvider,
         mapViewState = mapViewState,
@@ -89,8 +91,9 @@ fun SpeciesDetailContent(
     species: Species?,
     sightings: List<Sighting>,
     photos: List<SpeciesPhoto>,
-    wiki: SpeciesWikiExtract?,
+    article: SpeciesReferenceArticle?,
     traitChips: List<String>,
+    fieldNotes: List<Pair<String, String>>,
     referenceLoading: Boolean,
     mapProvider: MapProvider,
     mapViewState: MapViewState,
@@ -185,37 +188,81 @@ fun SpeciesDetailContent(
                                         vertical = 16.dp,
                                     ),
                         ) {
-                            when {
-                                wiki != null -> {
+                            if (fieldNotes.isNotEmpty()) {
+                                WingmarkText(
+                                    text = "Полевые признаки",
+                                    style = WingmarkTheme.typography.titleMedium,
+                                )
+                                fieldNotes.forEach { (title, value) ->
                                     WingmarkText(
-                                        text = wiki.text,
-                                        style = WingmarkTheme.typography.bodyLarge,
-                                        color = WingmarkTheme.colors.onSurface,
+                                        text = title,
+                                        style = WingmarkTheme.typography.labelLarge,
+                                        color = WingmarkTheme.colors.primary,
+                                        modifier = Modifier.padding(top = 10.dp),
                                     )
                                     WingmarkText(
-                                        text = "Источник: ${wiki.sourceTitle}, Wikipedia",
+                                        text = value,
+                                        style = WingmarkTheme.typography.bodyLarge,
+                                    )
+                                }
+                                WingmarkText(
+                                    text = "Источник: полевой справочник Wingmark",
+                                    style = WingmarkTheme.typography.bodySmall,
+                                    color = WingmarkTheme.colors.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
+                                )
+                            }
+                            when {
+                                article != null -> {
+                                    if (article.lead.isNotBlank()) {
+                                        WingmarkText(
+                                            text = "Описание",
+                                            style = WingmarkTheme.typography.titleMedium,
+                                        )
+                                        WingmarkText(
+                                            text = article.lead,
+                                            style = WingmarkTheme.typography.bodyLarge,
+                                            color = WingmarkTheme.colors.onSurface,
+                                            modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
+                                        )
+                                    }
+                                    article.sections.forEach { section ->
+                                        WingmarkText(
+                                            text = wikiSectionTitleRu(section.title),
+                                            style = WingmarkTheme.typography.titleMedium,
+                                            modifier = Modifier.padding(top = 10.dp),
+                                        )
+                                        WingmarkText(
+                                            text = section.body,
+                                            style = WingmarkTheme.typography.bodyLarge,
+                                            color = WingmarkTheme.colors.onSurface,
+                                            modifier = Modifier.padding(top = 6.dp),
+                                        )
+                                    }
+                                    WingmarkText(
+                                        text = "Источник: ${article.sourceTitle}, ${article.sourceName}",
                                         style = WingmarkTheme.typography.bodySmall,
                                         color = WingmarkTheme.colors.primary,
                                         modifier =
                                             Modifier
-                                                .padding(top = 8.dp)
+                                                .padding(top = 12.dp)
                                                 .clickable {
                                                     context.startActivity(
-                                                        Intent(Intent.ACTION_VIEW, Uri.parse(wiki.sourceUrl)),
+                                                        Intent(Intent.ACTION_VIEW, Uri.parse(article.sourceUrl)),
                                                     )
                                                 },
                                     )
                                 }
                                 referenceLoading -> {
                                     WingmarkText(
-                                        text = "Загружаем краткую справку…",
+                                        text = "Загружаем справку: описание, ареал, голос и поведение…",
                                         style = WingmarkTheme.typography.bodyMedium,
                                         color = WingmarkTheme.colors.onSurfaceVariant,
                                     )
                                 }
-                                else -> {
+                                fieldNotes.isEmpty() -> {
                                     WingmarkText(
-                                        text = "Краткой справки Wikipedia сейчас нет. Ориентируйтесь на фото и полевые признаки.",
+                                        text = "Справки Wikipedia сейчас нет. Ориентируйтесь на фото.",
                                         style = WingmarkTheme.typography.bodyMedium,
                                         color = WingmarkTheme.colors.onSurfaceVariant,
                                     )
@@ -362,6 +409,20 @@ private fun SpeciesMapStrip(
                 vertical = 6.dp,
             ),
     )
+}
+
+private fun wikiSectionTitleRu(title: String): String {
+    val key = title.lowercase()
+    return when {
+        key.contains("описан") || key.contains("description") || key.contains("внешн") -> "Описание"
+        key.contains("ареал") || key.contains("распростран") || key.contains("distribution") || key.contains("range") -> "Ареал"
+        key.contains("поведен") || key.contains("образ жизни") || key.contains("behavior") || key.contains("behaviour") -> "Поведение"
+        key.contains("голос") || key.contains("пени") || key.contains("voice") || key.contains("song") || key.contains("vocal") -> "Голос"
+        key.contains("местооб") || key.contains("среда") || key.contains("habitat") -> "Места"
+        key.contains("сезон") || key.contains("миграц") || key.contains("размнож") || key.contains("breeding") || key.contains("nest") -> "Сезон"
+        key.contains("питан") || key.contains("пища") || key.contains("diet") || key.contains("food") -> "Питание"
+        else -> title
+    }
 }
 
 private fun breedingStatusLabel(species: Species): String =

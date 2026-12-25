@@ -20,9 +20,10 @@ class SpeciesIllustrationSource
         fun resolveRemoteImageUrl(scientificName: String): String? {
             val name = scientificName.trim()
             if (name.isEmpty()) return null
+            fetchGallery(name, limit = 1).firstOrNull()?.url?.let { return it }
+            fetchINaturalistPhoto(name)?.let { return it }
             fetchWikipediaSummaryImage(name, "en")?.let { return it }
             fetchWikipediaSummaryImage(name, "ru")?.let { return it }
-            fetchINaturalistPhoto(name)?.let { return it }
             return SpeciesImageResolver.wikimediaFallbackUrlForSpecies(name)
         }
 
@@ -42,7 +43,12 @@ class SpeciesIllustrationSource
                 }
             }
             if (photos.isEmpty()) {
-                resolveRemoteImageUrl(name)?.let { url ->
+                val fallback =
+                    fetchINaturalistPhoto(name)
+                        ?: fetchWikipediaSummaryImage(name, "en")
+                        ?: fetchWikipediaSummaryImage(name, "ru")
+                        ?: SpeciesImageResolver.wikimediaFallbackUrlForSpecies(name)
+                fallback?.let { url ->
                     photos[url] =
                         SpeciesPhoto(
                             url = url,
@@ -56,10 +62,22 @@ class SpeciesIllustrationSource
         }
 
         fun fetchWikiExtract(scientificName: String): SpeciesWikiExtract? {
+            val article = fetchReferenceArticle(scientificName) ?: return null
+            return SpeciesWikiExtract(
+                text = article.lead,
+                sourceTitle = article.sourceTitle,
+                sourceUrl = article.sourceUrl,
+                language = article.language,
+            )
+        }
+
+        fun fetchReferenceArticle(scientificName: String): SpeciesReferenceArticle? {
             val name = scientificName.trim()
             if (name.isEmpty()) return null
-            parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")?.let { return it }
-            return parseWikiExtract(fetchWikipediaSummaryJson(name, "en"), "en")
+            parseWikiArticle(fetchWikipediaExtractJson(name, "ru"), "ru")?.let { return it }
+            parseWikiArticle(fetchWikipediaExtractJson(name, "en"), "en")?.let { return it }
+            parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")?.toArticle()?.let { return it }
+            return parseWikiExtract(fetchWikipediaSummaryJson(name, "en"), "en")?.toArticle()
         }
 
         internal fun fetchWikipediaSummaryImage(
@@ -115,7 +133,49 @@ class SpeciesIllustrationSource
             val title = scientificName.trim().replace(' ', '_')
             val encoded = URLEncoder.encode(title, StandardCharsets.UTF_8).replace("+", "%20")
             val url = "https://$lang.wikipedia.org/api/rest_v1/page/summary/$encoded"
+            getJson(url)?.let { return it }
+            val searchTitle = searchWikipediaTitle(scientificName, lang) ?: return null
+            val searchEncoded = URLEncoder.encode(searchTitle.replace(' ', '_'), StandardCharsets.UTF_8).replace("+", "%20")
+            return getJson("https://$lang.wikipedia.org/api/rest_v1/page/summary/$searchEncoded")
+        }
+
+        private fun fetchWikipediaExtractJson(
+            scientificName: String,
+            lang: String,
+        ): String? {
+            val title = scientificName.trim()
+            queryWikipediaExtract(title, lang)?.let { json ->
+                if (parseWikiArticle(json, lang) != null) return json
+            }
+            val summary = parseWikiExtract(fetchWikipediaSummaryJson(title, lang), lang)
+            if (summary != null) {
+                queryWikipediaExtract(summary.sourceTitle, lang)?.let { return it }
+            }
+            val searchTitle = searchWikipediaTitle(title, lang) ?: return null
+            return queryWikipediaExtract(searchTitle, lang)
+        }
+
+        private fun queryWikipediaExtract(
+            title: String,
+            lang: String,
+        ): String? {
+            val encoded = URLEncoder.encode(title.trim(), StandardCharsets.UTF_8)
+            val url =
+                "https://$lang.wikipedia.org/w/api.php?action=query&format=json&redirects=1" +
+                    "&prop=extracts|info&inprop=url&explaintext=1&exsectionformat=wiki&titles=$encoded"
             return getJson(url)
+        }
+
+        private fun searchWikipediaTitle(
+            scientificName: String,
+            lang: String,
+        ): String? {
+            val encoded = URLEncoder.encode(scientificName.trim(), StandardCharsets.UTF_8)
+            val url =
+                "https://$lang.wikipedia.org/w/api.php?action=query&format=json&list=search" +
+                    "&srlimit=1&srsearch=$encoded"
+            val json = getJson(url) ?: return null
+            return parseWikipediaSearchTitle(json)
         }
 
         private fun getJson(url: String): String? {
@@ -169,6 +229,101 @@ class SpeciesIllustrationSource
                     sourceUrl = pageUrl,
                     language = language,
                 )
+            }
+
+            internal fun parseWikipediaSearchTitle(json: String): String? {
+                val search = JSONObject(json).optJSONObject("query")?.optJSONArray("search") ?: return null
+                if (search.length() == 0) return null
+                return search.getJSONObject(0).optString("title").trim().takeIf { it.isNotEmpty() }
+            }
+
+            internal fun parseWikiArticle(
+                json: String?,
+                language: String,
+            ): SpeciesReferenceArticle? {
+                if (json.isNullOrBlank()) return null
+                val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages") ?: return null
+                val keys = pages.keys()
+                var page: JSONObject? = null
+                while (keys.hasNext()) {
+                    val candidate = pages.optJSONObject(keys.next()) ?: continue
+                    if (candidate.optInt("pageid", 0) > 0 || candidate.has("extract")) {
+                        page = candidate
+                        break
+                    }
+                }
+                val extract = page?.optString("extract")?.trim().orEmpty()
+                if (extract.isEmpty()) return null
+                val title = page?.optString("title").orEmpty().ifBlank { "Wikipedia" }
+                val pageUrl =
+                    page?.optString("fullurl")?.trim().orEmpty().ifBlank {
+                        "https://$language.wikipedia.org/wiki/${title.replace(' ', '_')}"
+                    }
+                val parsed = splitWikiSections(extract)
+                return SpeciesReferenceArticle(
+                    lead = parsed.first,
+                    sections = parsed.second,
+                    sourceTitle = title,
+                    sourceUrl = pageUrl,
+                    language = language,
+                )
+            }
+
+            internal fun splitWikiSections(extract: String): Pair<String, List<SpeciesWikiSection>> {
+                val heading = Regex("^==+\\s*(.+?)\\s*==+\\s*$")
+                val lead = StringBuilder()
+                val sections = ArrayList<SpeciesWikiSection>()
+                var currentTitle: String? = null
+                val currentBody = StringBuilder()
+                extract.lineSequence().forEach { raw ->
+                    val line = raw.trimEnd()
+                    val match = heading.matchEntire(line.trim())
+                    if (match != null) {
+                        if (currentTitle != null) {
+                            val body = currentBody.toString().trim()
+                            if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
+                                sections.add(SpeciesWikiSection(currentTitle!!, body.take(1200)))
+                            }
+                        }
+                        currentTitle = match.groupValues[1].trim()
+                        currentBody.clear()
+                    } else if (currentTitle == null) {
+                        if (line.isNotBlank()) {
+                            if (lead.isNotEmpty()) lead.append('\n')
+                            lead.append(line.trim())
+                        }
+                    } else if (line.isNotBlank()) {
+                        if (currentBody.isNotEmpty()) currentBody.append('\n')
+                        currentBody.append(line.trim())
+                    }
+                }
+                if (currentTitle != null) {
+                    val body = currentBody.toString().trim()
+                    if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
+                        sections.add(SpeciesWikiSection(currentTitle!!, body.take(1200)))
+                    }
+                }
+                return lead.toString().trim() to sections.take(8)
+            }
+
+            private fun isUsefulWikiSection(title: String): Boolean {
+                val key = title.lowercase()
+                val skip =
+                    listOf(
+                        "литератур",
+                        "ссылк",
+                        "примечан",
+                        "источник",
+                        "см. также",
+                        "see also",
+                        "references",
+                        "notes",
+                        "external",
+                        "bibliography",
+                        "галере",
+                        "gallery",
+                    )
+                return skip.none { key.contains(it) }
             }
 
             internal fun parseINaturalistPhoto(json: String): String? {

@@ -29,4 +29,28 @@ data class SpeciesWikiExtract(
     val sourceTitle: String,
     val sourceUrl: String,
     val language: String,
+) {
+    fun toArticle(): SpeciesReferenceArticle =
+        SpeciesReferenceArticle(
+            lead = text,
+            sections = emptyList(),
+            sourceTitle = sourceTitle,
+            sourceUrl = sourceUrl,
+            language = language,
+        )
+}
+
+data class SpeciesWikiSection(
+    val title: String,
+    val body: String,
+)
+
+/** Развёрнутая справка для страницы птицы: разделы и источник. */
+data class SpeciesReferenceArticle(
+    val lead: String,
+    val sections: List<SpeciesWikiSection>,
+    val sourceTitle: String,
+    val sourceUrl: String,
+    val language: String,
+    val sourceName: String = "Wikipedia",
 )

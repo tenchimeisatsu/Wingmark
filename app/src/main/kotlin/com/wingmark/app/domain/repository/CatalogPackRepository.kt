@@ -27,6 +27,8 @@ data class CatalogPackStatus(
     val illustrationCount: Int = 0,
     val downloadInProgress: Boolean = false,
     val downloadProgress: Float? = null,
+    val downloadStage: String = "",
+    val downloadDetail: String = "",
     val lastError: CatalogPackException? = null,
     val installedSizeBytes: Long = 0L,
     /** ZIP pack CDN (optional); without it, photos load from the internet into local storage. */

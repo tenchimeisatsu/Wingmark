@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.WingmarkLinearProgress
 import com.wingmark.app.ui.components.WingmarkMark
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
@@ -182,17 +183,11 @@ private fun CatalogStepContent(
     )
     CatalogOnboardingStatus(status = status)
     if (status.downloadInProgress) {
-        if (status.downloadProgress != null) {
-            WingmarkLinearProgress(
-                progress = { status.downloadProgress!! },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            WingmarkLinearProgress(
-                progress = { 0.35f },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        CatalogLoadStatus(
+            stage = status.downloadStage,
+            detail = status.downloadDetail,
+            progress = status.downloadProgress,
+        )
     } else if (!status.fullPackInstalled) {
         WingmarkPrimaryButton(
             text = "Скачать фото птиц",

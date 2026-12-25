@@ -3,9 +3,10 @@ package com.wingmark.app.ui.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wingmark.app.catalog.SpeciesIllustrationDiskCache
 import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.catalog.SpeciesReferenceLoader
-import com.wingmark.app.catalog.SpeciesWikiExtract
 import com.wingmark.app.domain.manual.SpeciesTraitKeys
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.ObserveSightingsForSpeciesUseCase
@@ -37,6 +38,7 @@ class SpeciesDetailViewModel
         observeSightingsForSpeciesUseCase: ObserveSightingsForSpeciesUseCase,
         private val speciesTraitDao: SpeciesTraitDao,
         private val referenceLoader: SpeciesReferenceLoader,
+        private val illustrationDiskCache: SpeciesIllustrationDiskCache,
         val mapProvider: MapProvider,
     ) : ViewModel() {
         val speciesId: String = checkNotNull(savedStateHandle["speciesId"])
@@ -69,11 +71,14 @@ class SpeciesDetailViewModel
         private val _traitChips = MutableStateFlow<List<String>>(emptyList())
         val traitChips: StateFlow<List<String>> = _traitChips.asStateFlow()
 
+        private val _fieldNotes = MutableStateFlow<List<Pair<String, String>>>(emptyList())
+        val fieldNotes: StateFlow<List<Pair<String, String>>> = _fieldNotes.asStateFlow()
+
         private val _photos = MutableStateFlow<List<SpeciesPhoto>>(emptyList())
         val photos: StateFlow<List<SpeciesPhoto>> = _photos.asStateFlow()
 
-        private val _wiki = MutableStateFlow<SpeciesWikiExtract?>(null)
-        val wiki: StateFlow<SpeciesWikiExtract?> = _wiki.asStateFlow()
+        private val _article = MutableStateFlow<SpeciesReferenceArticle?>(null)
+        val article: StateFlow<SpeciesReferenceArticle?> = _article.asStateFlow()
 
         private val _referenceLoading = MutableStateFlow(true)
         val referenceLoading: StateFlow<Boolean> = _referenceLoading.asStateFlow()
@@ -82,9 +87,19 @@ class SpeciesDetailViewModel
             viewModelScope.launch {
                 val loaded = getSpeciesUseCase(speciesId)
                 _traitChips.value = loadTraitChips(speciesId)
+                _fieldNotes.value = loadFieldNotes(speciesId)
                 if (loaded != null) {
-                    _photos.value = referenceLoader.loadGallery(loaded.scientificName)
-                    _wiki.value = referenceLoader.loadWikiExtract(loaded.scientificName)
+                    val gallery = referenceLoader.loadGallery(loaded.scientificName)
+                    _photos.value = gallery
+                    gallery.firstOrNull()?.url?.let { url ->
+                        illustrationDiskCache.rememberRemoteUrl(loaded.scientificName, url)
+                        illustrationDiskCache.persistFromUrl(
+                            speciesId = loaded.id,
+                            imageUrl = url,
+                            overwrite = true,
+                        )
+                    }
+                    _article.value = referenceLoader.loadReferenceArticle(loaded.scientificName)
                 }
                 _referenceLoading.value = false
             }
@@ -109,6 +124,27 @@ class SpeciesDetailViewModel
                 .mapNotNull { row -> labelsByKeyValue[row.traitKey to row.traitValue] }
                 .distinct()
                 .take(8)
+        }
+
+        private suspend fun loadFieldNotes(id: String): List<Pair<String, String>> {
+            val labelsByKeyValue =
+                ManualWizardSteps.all.flatMap { step ->
+                    step.options.map { option -> (step.traitKey to option.value) to option.labelRu }
+                }.toMap()
+            val rows = speciesTraitDao.getBySpeciesId(id)
+            fun labels(key: String): String =
+                rows.filter { it.traitKey == key }
+                    .mapNotNull { labelsByKeyValue[it.traitKey to it.traitValue] }
+                    .distinct()
+                    .joinToString(", ")
+            return listOf(
+                "Размер" to labels(SpeciesTraitKeys.SIZE),
+                "Места" to labels(SpeciesTraitKeys.HABITAT),
+                "Окраска" to labels(SpeciesTraitKeys.PRIMARY_COLOR),
+                "Клюв" to labels(SpeciesTraitKeys.BEAK_SHAPE),
+                "Сезон" to labels(SpeciesTraitKeys.SEASON_HINT),
+                "Ноги" to labels(SpeciesTraitKeys.LEG_COLOR),
+            ).filter { it.second.isNotBlank() }
         }
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
 import com.wingmark.app.ui.components.WingmarkIcon
@@ -32,9 +33,14 @@ fun SpeciesSearchScreen(
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val species by viewModel.species.collectAsStateWithLifecycle()
+    val catalogImport by viewModel.catalogImport.collectAsStateWithLifecycle()
     SpeciesSearchContent(
         query = query,
         species = species,
+        catalogImportInProgress = catalogImport.inProgress,
+        catalogImportStage = catalogImport.stage,
+        catalogImportDetail = catalogImport.detail,
+        catalogImportProgress = catalogImport.progress,
         onQueryChange = viewModel::onQueryChange,
         onSpeciesClick = onSpeciesClick,
         modifier = modifier,
@@ -48,6 +54,10 @@ fun SpeciesSearchContent(
     onQueryChange: (String) -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
+    catalogImportInProgress: Boolean = false,
+    catalogImportStage: String = "",
+    catalogImportDetail: String = "",
+    catalogImportProgress: Float? = null,
 ) {
     WingmarkTabScreen(modifier = modifier) {
         LazyColumn(
@@ -89,6 +99,25 @@ fun SpeciesSearchContent(
                                 Modifier
                                     .fillMaxWidth()
                                     .padding(top = 24.dp),
+                        )
+                    }
+                }
+                species.isEmpty() && catalogImportInProgress -> {
+                    item {
+                        CatalogLoadStatus(
+                            stage = catalogImportStage.ifBlank { "Загружаем справочник" },
+                            detail =
+                                catalogImportDetail.ifBlank {
+                                    "Читаем список видов и полевые признаки"
+                                },
+                            progress = catalogImportProgress,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = WingmarkTheme.screenHorizontal,
+                                        vertical = 24.dp,
+                                    ),
                         )
                     }
                 }

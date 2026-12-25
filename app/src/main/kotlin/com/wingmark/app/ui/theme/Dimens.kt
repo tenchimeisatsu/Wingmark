@@ -15,9 +15,9 @@ object WingmarkDimens {
     /** Нижний отступ над системной навигацией, удобный для большого пальца. */
     val interactionBottom = 28.dp
     val listGroupBottom = 16.dp
-    val bottomBarHorizontal = 20.dp
-    val bottomBarOuter = 14.dp
+    val bottomBarHorizontal = 12.dp
+    val bottomBarOuter = 16.dp
     /** Минимальная высота нижней панели; каркас учитывает её при отступе содержимого. */
-    val bottomBarHeight = 76.dp
-    val bottomBarIconSlot = 32.dp
+    val bottomBarHeight = 88.dp
+    val bottomBarIconSlot = 36.dp
 }

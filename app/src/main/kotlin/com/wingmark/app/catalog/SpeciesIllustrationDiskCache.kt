@@ -38,14 +38,25 @@ class SpeciesIllustrationDiskCache
         suspend fun persistFromUrl(
             speciesId: String,
             imageUrl: String,
+            overwrite: Boolean = false,
         ): File? =
             withContext(Dispatchers.IO) {
-                if (hasLocalImage(speciesId)) {
+                if (!overwrite && hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
                 val bytes = downloadBytes(imageUrl) ?: return@withContext null
                 saveBytesAsWebp(speciesId, bytes)
             }
+
+        fun rememberRemoteUrl(
+            scientificName: String,
+            url: String,
+        ) {
+            val name = scientificName.trim()
+            if (name.isNotEmpty() && url.isNotBlank()) {
+                remoteUrlCache[name] = url
+            }
+        }
 
         suspend fun persistFromBitmap(
             speciesId: String,

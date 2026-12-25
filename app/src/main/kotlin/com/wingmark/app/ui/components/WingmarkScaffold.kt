@@ -70,7 +70,7 @@ fun WingmarkAppScaffold(
             navigationBottom +
                 WingmarkDimens.bottomBarHeight +
                 WingmarkDimens.bottomBarOuter +
-                12.dp
+                20.dp
         } else {
             0.dp
         }

@@ -7,9 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.WingmarkDialog
-import com.wingmark.app.ui.components.WingmarkLinearProgress
-import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -68,17 +67,11 @@ fun CatalogPackScreen(
             CatalogStatusSection(status = status)
 
             if (status.downloadInProgress) {
-                if (status.downloadProgress != null) {
-                    WingmarkLinearProgress(
-                        progress = { status.downloadProgress!! },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    WingmarkLinearProgress(
-                        progress = { 0.35f },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                CatalogLoadStatus(
+                    stage = status.downloadStage,
+                    detail = status.downloadDetail,
+                    progress = status.downloadProgress,
+                )
             }
 
             if (!status.fullPackInstalled && !status.downloadInProgress) {
@@ -141,9 +134,6 @@ private fun CatalogStatusSection(status: CatalogPackStatus) {
                 color = WingmarkTheme.colors.error,
                 style = WingmarkTheme.typography.bodyMedium,
             )
-        }
-        if (status.downloadInProgress && status.downloadProgress == null) {
-            WingmarkLoadingIndicator()
         }
     }
 }

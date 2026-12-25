@@ -69,6 +69,8 @@ class DefaultCatalogPackRepository
                     packUrlConfigured = packUrl.isNotBlank() && packSha256.isNotBlank(),
                     downloadInProgress = false,
                     downloadProgress = null,
+                    downloadStage = "",
+                    downloadDetail = "",
                 )
             }
         }
@@ -95,6 +97,8 @@ class DefaultCatalogPackRepository
                 it.copy(
                     downloadInProgress = true,
                     downloadProgress = 0f,
+                    downloadStage = "Скачиваем пакет справочника",
+                    downloadDetail = "Получаем архив со списком видов и фото",
                     lastError = null,
                 )
             }
@@ -112,15 +116,44 @@ class DefaultCatalogPackRepository
                             } else {
                                 null
                             }
+                        val detail =
+                            if (contentLength != null && contentLength > 0) {
+                                "Скачано ${formatMegabytes(bytesRead)} из ${formatMegabytes(contentLength)}"
+                            } else {
+                                "Скачано ${formatMegabytes(bytesRead)}"
+                            }
                         _status.update { state ->
-                            state.copy(downloadProgress = progress)
+                            state.copy(
+                                downloadProgress = progress,
+                                downloadStage = "Скачиваем пакет справочника",
+                                downloadDetail = detail,
+                            )
                         }
                     }
 
+                    _status.update {
+                        it.copy(
+                            downloadStage = "Проверяем файл",
+                            downloadDetail = "Сверяем контрольную сумму архива",
+                            downloadProgress = 1f,
+                        )
+                    }
                     packDownloader.verifySha256(zipFile, sha)
+                    _status.update {
+                        it.copy(
+                            downloadStage = "Распаковываем справочник",
+                            downloadDetail = "Достаём список видов и фото из архива",
+                        )
+                    }
                     CatalogZipExtractor.unzip(zipFile, catalogRoot)
                     zipFile.delete()
 
+                    _status.update {
+                        it.copy(
+                            downloadStage = "Записываем виды",
+                            downloadDetail = "Обновляем локальную базу справочника",
+                        )
+                    }
                     val result = packImporter.importFromDirectory(catalogRoot)
                     appPreferences.setCatalogVersion(result.catalogVersion)
                     appPreferences.setCatalogDownloadCompleted(true)
@@ -128,12 +161,26 @@ class DefaultCatalogPackRepository
                 }
                 refreshStatus()
             } catch (e: CatalogPackException) {
-                _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
+                _status.update {
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                        lastError = e,
+                    )
+                }
                 throw e
             } catch (e: Exception) {
                 val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
                 _status.update {
-                    it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                        lastError = wrapped,
+                    )
                 }
                 throw wrapped
             }
@@ -144,6 +191,8 @@ class DefaultCatalogPackRepository
                 it.copy(
                     downloadInProgress = true,
                     downloadProgress = 0f,
+                    downloadStage = "Скачиваем фото птиц",
+                    downloadDetail = "Берём снимки из iNaturalist, Wikipedia и Wikimedia",
                     lastError = null,
                 )
             }
@@ -158,7 +207,12 @@ class DefaultCatalogPackRepository
                                     0f
                                 }
                             _status.update { state ->
-                                state.copy(downloadProgress = fraction.coerceIn(0f, 1f))
+                                state.copy(
+                                    downloadProgress = fraction.coerceIn(0f, 1f),
+                                    downloadStage = "Скачиваем фото птиц",
+                                    downloadDetail =
+                                        "Обработано ${progress.completed} из ${progress.total}. Сохранено: ${progress.saved}",
+                                )
                             }
                         }
                     if (result.saved == 0) {
@@ -170,12 +224,26 @@ class DefaultCatalogPackRepository
                 }
                 refreshStatus()
             } catch (e: CatalogPackException) {
-                _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
+                _status.update {
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                        lastError = e,
+                    )
+                }
                 throw e
             } catch (e: Exception) {
                 val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
                 _status.update {
-                    it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                        lastError = wrapped,
+                    )
                 }
                 throw wrapped
             }
@@ -201,6 +269,15 @@ class DefaultCatalogPackRepository
         private fun directorySize(dir: File): Long {
             if (!dir.isDirectory) return 0L
             return dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        }
+
+        private fun formatMegabytes(bytes: Long): String {
+            val mb = bytes / (1024.0 * 1024.0)
+            return if (mb >= 10) {
+                "${mb.toInt()} МБ"
+            } else {
+                String.format("%.1f МБ", mb)
+            }
         }
 
         companion object {

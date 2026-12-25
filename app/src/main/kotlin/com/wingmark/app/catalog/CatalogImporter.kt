@@ -19,13 +19,16 @@ class CatalogImporter
         private val speciesTraitDao: SpeciesTraitDao,
         private val appPreferences: AppPreferences,
         private val catalogSpeciesIndexSource: RoomCatalogSpeciesIndexSource,
+        private val importProgress: CatalogImportProgress,
     ) {
         suspend fun importIfNeeded() {
             val assetVersion = readAssetCatalogVersion()
             val storedVersion = appPreferences.getCatalogVersionOrNull()
             val packInstalled = appPreferences.isCatalogDownloadCompleted()
             if (appPreferences.isCatalogImported() && (packInstalled || storedVersion == assetVersion)) {
+                importProgress.start("Проверяем справочник", "Сверяем признаки видов")
                 importTraitsFromAssetsIfEmpty()
+                importProgress.finish()
                 return
             }
             reimportFromAssets(markImported = true)
@@ -44,6 +47,7 @@ class CatalogImporter
             }
 
         suspend fun reimportFromAssets(markImported: Boolean = false) {
+            importProgress.start("Загружаем справочник", "Читаем список видов из приложения")
             try {
                 val json =
                     context.assets
@@ -51,7 +55,17 @@ class CatalogImporter
                         .bufferedReader()
                         .use { it.readText() }
                 val parsed = CatalogJsonParser.parseSpeciesCatalog(json)
+                importProgress.update(
+                    stage = "Записываем виды",
+                    detail = "В базу попадут ${parsed.species.size} видов птиц России",
+                    progress = 0.45f,
+                )
                 speciesDao.importCatalog(parsed.species)
+                importProgress.update(
+                    stage = "Записываем признаки",
+                    detail = "Размер, места, окраска, клюв и сезон",
+                    progress = 0.8f,
+                )
                 importTraitsFromAssets()
                 catalogSpeciesIndexSource.invalidate()
                 appPreferences.setCatalogVersion(parsed.catalogVersion)
@@ -64,8 +78,10 @@ class CatalogImporter
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "Catalog import failed", e)
+                importProgress.finish()
                 throw e
             }
+            importProgress.finish()
         }
 
         private suspend fun importTraitsFromAssetsIfEmpty() {

@@ -121,4 +121,47 @@ class SpeciesIllustrationSourceTest {
         assertEquals("Автор", photos[0].author)
         assertEquals("CC BY-SA 4.0", photos[0].license)
     }
+
+    @Test
+    fun splitWikiSections_keepsBirdwatcherHeadings() {
+        val extract =
+            """
+            Большая синица — певчая птица.
+            == Описание ==
+            Крупная синица с чёрной шапочкой.
+            == Распространение ==
+            Европа и Азия.
+            == Голос ==
+            Звонкое «ци-ци-фи».
+            == Литература ==
+            Не показывать.
+            """.trimIndent()
+        val (lead, sections) = SpeciesIllustrationSource.splitWikiSections(extract)
+        assertEquals("Большая синица — певчая птица.", lead)
+        assertEquals(listOf("Описание", "Распространение", "Голос"), sections.map { it.title })
+        assertTrue(sections.none { it.title == "Литература" })
+    }
+
+    @Test
+    fun parseWikiArticle_readsExtractAndUrl() {
+        val json =
+            """
+            {
+              "query": {
+                "pages": {
+                  "12": {
+                    "pageid": 12,
+                    "title": "Большая синица",
+                    "fullurl": "https://ru.wikipedia.org/wiki/Большая_синица",
+                    "extract": "Певчая птица.\n== Ареал ==\nПалеарктика."
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        val article = SpeciesIllustrationSource.parseWikiArticle(json, "ru")
+        assertEquals("Певчая птица.", article?.lead)
+        assertEquals("Ареал", article?.sections?.first()?.title)
+        assertEquals("https://ru.wikipedia.org/wiki/Большая_синица", article?.sourceUrl)
+    }
 }

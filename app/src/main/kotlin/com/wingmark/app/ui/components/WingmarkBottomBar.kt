@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ripple
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkText
@@ -55,7 +56,7 @@ fun WingmarkBottomBar(
                 .padding(
                     start = WingmarkDimens.bottomBarHorizontal,
                     end = WingmarkDimens.bottomBarHorizontal,
-                    top = 6.dp,
+                    top = 8.dp,
                     bottom = WingmarkDimens.bottomBarOuter,
                 ),
         shape = WingmarkTheme.shapes.extraLarge,
@@ -67,7 +68,7 @@ fun WingmarkBottomBar(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = WingmarkDimens.bottomBarHeight)
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                    .padding(horizontal = 6.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -118,13 +119,12 @@ private fun WingmarkBottomBarItem(
             },
         label = "bottomBarLabel",
     )
-    val compact = WingmarkTheme.compactWidth
 
-    Box(
+    Column(
         modifier =
             modifier
                 .padding(horizontal = 2.dp)
-                .clip(WingmarkTheme.shapes.extraLarge)
+                .clip(RoundedCornerShape(20.dp))
                 .background(pillColor)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -134,47 +134,38 @@ private fun WingmarkBottomBarItem(
                 .semantics {
                     role = Role.Tab
                 }
-                .padding(vertical = 6.dp, horizontal = 2.dp),
-        contentAlignment = Alignment.Center,
+                .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+        Box(
+            modifier = Modifier.size(WingmarkDimens.bottomBarIconSlot),
+            contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier.size(WingmarkDimens.bottomBarIconSlot),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (selected) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .clip(CircleShape)
-                                .background(WingmarkTheme.colors.primary.copy(alpha = 0.12f)),
-                    )
-                }
-                WingmarkIcon(
-                    imageVector = if (selected) destination.selectedIcon else destination.icon,
-                    contentDescription = destination.title,
-                    tint = iconTint,
-                    modifier = Modifier.size(24.dp),
+            if (selected) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(WingmarkDimens.bottomBarIconSlot)
+                            .clip(CircleShape)
+                            .background(WingmarkTheme.colors.primary.copy(alpha = 0.12f)),
                 )
             }
-            WingmarkText(
-                text = destination.title,
-                style =
-                    if (compact) {
-                        WingmarkTheme.typography.labelSmall
-                    } else {
-                        WingmarkTheme.typography.labelMedium
-                    },
-                color = labelTint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+            WingmarkIcon(
+                imageVector = if (selected) destination.selectedIcon else destination.icon,
+                contentDescription = destination.title,
+                tint = iconTint,
+                modifier = Modifier.size(24.dp),
             )
         }
+        WingmarkText(
+            text = destination.title,
+            style = WingmarkTheme.typography.labelSmall,
+            color = labelTint,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

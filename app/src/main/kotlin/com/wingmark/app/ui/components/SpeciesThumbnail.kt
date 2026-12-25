@@ -55,8 +55,8 @@ fun SpeciesThumbnail(
     val resolver = rememberOptionalSpeciesImageResolver()
     val diskCache = rememberOptionalSpeciesIllustrationDiskCache()
     val scope = rememberCoroutineScope()
-    val syncModel =
-        remember(speciesId, thumbnailAsset, scientificName) {
+    val localModel =
+        remember(speciesId, thumbnailAsset) {
             thumbnailAsset?.let { path ->
                 val file = File(path)
                 if (file.isFile) file else null
@@ -71,22 +71,19 @@ fun SpeciesThumbnail(
     var resolvingRemote by remember(speciesId, thumbnailAsset, scientificName) {
         mutableStateOf(false)
     }
-    LaunchedEffect(speciesId, thumbnailAsset, scientificName, syncModel) {
+    LaunchedEffect(speciesId, thumbnailAsset, scientificName) {
         remoteModel = null
-        if (syncModel != null) {
-            resolvingRemote = false
-            return@LaunchedEffect
-        }
         val name = scientificName?.trim().orEmpty()
         if (name.isEmpty() || diskCache == null) {
             resolvingRemote = false
             return@LaunchedEffect
         }
-        resolvingRemote = true
+        resolvingRemote = localModel == null
         remoteModel = diskCache.resolveRemoteDisplayUrl(name)
         resolvingRemote = false
     }
-    val model = syncModel ?: remoteModel
+    // Сначала URL галереи страницы вида, локальный файл — запасной офлайн-кадр.
+    val model = remoteModel ?: localModel
     val clipShape =
         when (shape) {
             SpeciesThumbnailShape.Circle -> RoundedCornerShape(16.dp)

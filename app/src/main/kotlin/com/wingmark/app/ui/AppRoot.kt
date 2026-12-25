@@ -2,14 +2,16 @@ package com.wingmark.app.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.navigation.WingmarkNavHost
-import com.wingmark.app.ui.components.WingmarkLoadingIndicator
+import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.onboarding.FirstRunWizardScreen
 
 @Composable
@@ -22,10 +24,14 @@ fun AppRoot(
     when (firstRunCompleted) {
         null ->
             Box(
-                modifier = modifier.fillMaxSize(),
+                modifier = modifier.fillMaxSize().padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                WingmarkLoadingIndicator()
+                CatalogLoadStatus(
+                    stage = "Открываем Wingmark",
+                    detail = "Читаем настройки и готовим справочник птиц",
+                    progress = null,
+                )
             }
         false ->
             FirstRunWizardScreen(modifier = modifier)

@@ -20,4 +20,9 @@ class SpeciesReferenceLoader
             withContext(Dispatchers.IO) {
                 illustrationSource.fetchWikiExtract(scientificName)
             }
+
+        suspend fun loadReferenceArticle(scientificName: String): SpeciesReferenceArticle? =
+            withContext(Dispatchers.IO) {
+                illustrationSource.fetchReferenceArticle(scientificName)
+            }
     }
