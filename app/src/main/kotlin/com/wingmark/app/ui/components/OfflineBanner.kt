@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wingmark.app.ui.theme.WingmarkTheme
 
-/** Slim offline bar under top bar ([docs/DESIGN_SYSTEM.md], SCREENS_AND_FLOWS §5). */
+/** Узкая полоска «нет сети» под верхней панелью. */
 @Composable
 fun OfflineBanner(
     modifier: Modifier = Modifier,

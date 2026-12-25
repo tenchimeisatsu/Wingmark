@@ -13,7 +13,7 @@ internal object WildEchoResponseParser {
                 when {
                     root.has("predictions") -> root.getJSONArray("predictions")
                     root.has("results") -> root.getJSONArray("results")
-                    else -> return invalid("В ответе нет списка predictions.")
+                    else -> return invalid("В ответе сервера нет списка совпадений.")
                 }
             val predictions =
                 buildList {

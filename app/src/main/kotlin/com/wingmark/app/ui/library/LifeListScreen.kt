@@ -37,7 +37,21 @@ fun LifeListScreen(
     viewModel: LifeListViewModel = hiltViewModel(),
 ) {
     val entries by viewModel.entries.collectAsStateWithLifecycle()
+    LifeListContent(
+        entries = entries,
+        onNavigateToIdentify = onNavigateToIdentify,
+        onSpeciesClick = onSpeciesClick,
+        modifier = modifier,
+    )
+}
 
+@Composable
+fun LifeListContent(
+    entries: List<LifeListEntry>,
+    onNavigateToIdentify: () -> Unit,
+    onSpeciesClick: (speciesId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     WingmarkTabScreen(modifier = modifier) {
         if (entries.isEmpty()) {
             WingmarkScreenHeader(

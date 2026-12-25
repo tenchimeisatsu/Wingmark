@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Sound ID confidence per [docs/DESIGN_SYSTEM.md]: always show %; color is supplementary.
+ * Уверенность распознавания: всегда показывать проценты, цвет только дополняет.
  */
 @Composable
 fun ConfidenceChip(

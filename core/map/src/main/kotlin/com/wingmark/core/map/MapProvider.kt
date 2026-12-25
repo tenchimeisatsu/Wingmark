@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Map backend facade: OpenStreetMap tiles online, coordinate list offline.
+ * Фасад карты: тайлы OpenStreetMap при сети, список координат без сети.
  */
 interface MapProvider {
     val implementation: MapImplementation
 
-    /** Interactive OSM tiles when network is available. */
+    /** Интерактивные тайлы OSM, когда есть сеть. */
     fun canShowInteractiveMap(isNetworkAvailable: Boolean): Boolean
 
     @Composable
@@ -19,7 +19,7 @@ interface MapProvider {
         onPinClick: (MapPin) -> Unit = {},
     )
 
-    /** External maps URI (geo: / OpenStreetMap). */
+    /** URI внешней карты (geo: / OpenStreetMap). */
     fun externalMapsUri(
         latitude: Double,
         longitude: Double,
@@ -28,9 +28,9 @@ interface MapProvider {
 }
 
 enum class MapImplementation {
-    /** Coordinate list without tiles. */
+    /** Список координат без тайлов. */
     NoOp,
 
-    /** OpenStreetMap raster tiles via osmdroid. */
+    /** Растровые тайлы OpenStreetMap через osmdroid. */
     OpenStreetMap,
 }

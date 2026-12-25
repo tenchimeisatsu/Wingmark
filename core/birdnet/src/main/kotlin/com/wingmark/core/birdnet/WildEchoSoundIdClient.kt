@@ -14,8 +14,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 
 /**
- * Free public Sound ID: POST multipart `file` to WildEcho `/v1/identify`.
- * No API key. Rate-limited community server; failures stay honest.
+ * Бесплатное распознавание: POST multipart `file` на WildEcho `/v1/identify`.
+ * Ключ API не нужен. Публичный сервер ограничивает частоту запросов; ошибки показываются честно.
  */
 class WildEchoSoundIdClient(
     private val okHttpClient: OkHttpClient,

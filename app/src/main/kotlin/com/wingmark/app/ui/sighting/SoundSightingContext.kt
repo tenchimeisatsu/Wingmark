@@ -1,6 +1,6 @@
 package com.wingmark.app.ui.sighting
 
-/** Prefill for SaveSightingSheet after Sound ID «Это она». */
+/** Предзаполнение формы встречи после распознавания и выбора «Это она». */
 data class SoundSightingContext(
     val speciesId: String,
     val commonNameRu: String,

@@ -26,6 +26,7 @@ import com.wingmark.app.ui.components.WingmarkTextField
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
+import com.wingmark.core.database.entity.SpeciesEntity
 
 @Composable
 fun SpeciesSearchScreen(
@@ -38,7 +39,29 @@ fun SpeciesSearchScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val species by viewModel.species.collectAsStateWithLifecycle()
     val soundIdOnline = rememberNetworkOnline()
+    SpeciesSearchContent(
+        query = query,
+        species = species,
+        soundIdOnline = soundIdOnline,
+        onQueryChange = viewModel::onQueryChange,
+        onNavigateToSoundRecord = onNavigateToSoundRecord,
+        onNavigateToManualWizard = onNavigateToManualWizard,
+        onSpeciesClick = onSpeciesClick,
+        modifier = modifier,
+    )
+}
 
+@Composable
+fun SpeciesSearchContent(
+    query: String,
+    species: List<SpeciesEntity>,
+    soundIdOnline: Boolean,
+    onQueryChange: (String) -> Unit,
+    onNavigateToSoundRecord: () -> Unit,
+    onNavigateToManualWizard: () -> Unit,
+    onSpeciesClick: (speciesId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     WingmarkTabScreen(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -64,7 +87,7 @@ fun SpeciesSearchScreen(
                 )
                 WingmarkTextField(
                     value = query,
-                    onValueChange = viewModel::onQueryChange,
+                    onValueChange = onQueryChange,
                     modifier =
                         Modifier
                             .fillMaxWidth()

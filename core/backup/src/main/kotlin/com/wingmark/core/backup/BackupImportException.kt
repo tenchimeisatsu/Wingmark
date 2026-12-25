@@ -6,14 +6,14 @@ sealed class BackupImportException(
 ) : Exception(message, cause) {
     class UnsupportedFormatVersion(
         val version: Int,
-    ) : BackupImportException("Unsupported backup format version: $version")
+    ) : BackupImportException("Неподдерживаемая версия архива: $version")
 
     class InvalidArchive(
         detail: String,
         cause: Throwable? = null,
-    ) : BackupImportException("Invalid backup archive: $detail", cause)
+    ) : BackupImportException("Повреждённый архив: $detail", cause)
 
     class MissingEntry(
         entryName: String,
-    ) : BackupImportException("Missing required entry: $entryName")
+    ) : BackupImportException("В архиве нет обязательного файла: $entryName")
 }

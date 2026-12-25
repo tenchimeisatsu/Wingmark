@@ -31,7 +31,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 
-/** Interactive OpenStreetMap tiles. No API key; needs network for fresh tiles. */
+/** Интерактивная карта OpenStreetMap без ключа API; для свежих тайлов нужна сеть. */
 class OsmMapProvider : MapProvider {
     override val implementation: MapImplementation = MapImplementation.OpenStreetMap
 

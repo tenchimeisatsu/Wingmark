@@ -131,7 +131,7 @@ class DefaultCatalogPackRepository
                 _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
                 throw e
             } catch (e: Exception) {
-                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Download failed")
+                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
                 _status.update {
                     it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
                 }
@@ -173,7 +173,7 @@ class DefaultCatalogPackRepository
                 _status.update { it.copy(downloadInProgress = false, downloadProgress = null, lastError = e) }
                 throw e
             } catch (e: Exception) {
-                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Download failed")
+                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
                 _status.update {
                     it.copy(downloadInProgress = false, downloadProgress = null, lastError = wrapped)
                 }

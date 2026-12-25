@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Offline map UX: no tiles — scrollable coordinates per sighting pin.
+ * Карта без сети: прокручиваемый список координат точек наблюдений.
  */
 @Composable
 fun OfflineMapCoordinatesList(

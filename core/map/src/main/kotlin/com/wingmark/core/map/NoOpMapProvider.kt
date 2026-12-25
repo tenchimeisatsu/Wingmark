@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Offline fallback: no tiles, coordinate list for saved pins.
+ * Запасной режим без тайлов: список координат сохранённых точек.
  */
 class NoOpMapProvider : MapProvider {
     override val implementation: MapImplementation = MapImplementation.NoOp

@@ -4,7 +4,7 @@ import android.content.Context
 import org.osmdroid.config.Configuration
 import java.io.File
 
-/** One-time osmdroid setup: User-Agent and cache dirs. No API key. */
+/** Однократная настройка osmdroid: User-Agent и каталоги кэша. Ключ API не нужен. */
 object OsmBootstrap {
     @Volatile
     private var configured = false

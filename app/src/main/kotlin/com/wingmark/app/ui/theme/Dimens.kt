@@ -10,14 +10,14 @@ object WingmarkDimens {
     val primaryButtonHeight = 52.dp
     val screenTitleBottom = 8.dp
     val iconAvatarSize = 56.dp
-    /** Divider inset aligned with list row leading photo (row pad + photo + gap). */
+    /** Отступ разделителя под фото в строке списка. */
     val listRowDividerIndent = 86.dp
-    /** Thumb-friendly bottom padding above system nav (One UI interaction zone). */
+    /** Нижний отступ над системной навигацией, удобный для большого пальца. */
     val interactionBottom = 28.dp
     val listGroupBottom = 16.dp
     val bottomBarHorizontal = 20.dp
     val bottomBarOuter = 14.dp
-    /** Min height of bottom bar row (icon + label); scaffold uses this for content inset. */
+    /** Минимальная высота нижней панели; каркас учитывает её при отступе содержимого. */
     val bottomBarHeight = 76.dp
     val bottomBarIconSlot = 32.dp
 }

@@ -1,6 +1,6 @@
 package com.wingmark.core.map
 
-/** Placemark for a sighting (or cluster) on the map. */
+/** Метка наблюдения или группы наблюдений на карте. */
 data class MapPin(
     val id: String,
     val latitude: Double,

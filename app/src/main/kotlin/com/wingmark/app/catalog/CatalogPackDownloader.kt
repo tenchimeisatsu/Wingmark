@@ -24,10 +24,10 @@ class CatalogPackDownloader
             okHttpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw CatalogPackException.DownloadFailed(
-                        "HTTP ${response.code}: ${response.message}",
+                        "Сервер ответил кодом ${response.code}",
                     )
                 }
-                val body = response.body ?: throw CatalogPackException.DownloadFailed("Empty response body")
+                val body = response.body ?: throw CatalogPackException.DownloadFailed("Пустой ответ сервера")
                 val contentLength = body.contentLength().takeIf { it >= 0 }
                 destination.parentFile?.mkdirs()
                 body.byteStream().use { input ->

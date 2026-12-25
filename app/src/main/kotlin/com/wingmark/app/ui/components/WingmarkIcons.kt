@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-/** Coherent 24dp stroke icons for Wingmark navigation, actions and empty states. */
+/** Единый набор контурных иконок 24dp для навигации, действий и пустых состояний. */
 object WingmarkIcons {
     val Find: ImageVector by lazy { strokeIcon("Find") {
         moveTo(10.2f, 10.2f)

@@ -1,6 +1,6 @@
 package com.wingmark.core.map
 
-/** Shared URI builder for opening a point in the system maps app or OpenStreetMap. */
+/** Сборка URI, чтобы открыть точку в системных картах или на OpenStreetMap. */
 object OpenStreetMapLinks {
     fun uri(
         latitude: Double,

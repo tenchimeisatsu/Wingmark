@@ -67,8 +67,33 @@ fun SpeciesDetailScreen(
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabs = SpeciesDetailTab.entries
 
+    SpeciesDetailContent(
+        species = species,
+        sightings = sightings,
+        mapProvider = viewModel.mapProvider,
+        mapViewState = mapViewState,
+        selectedTabIndex = selectedTabIndex,
+        onTabSelected = { selectedTabIndex = it },
+        onNavigateBack = onNavigateBack,
+        onSightingClick = onSightingClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun SpeciesDetailContent(
+    species: Species?,
+    sightings: List<Sighting>,
+    mapProvider: MapProvider,
+    mapViewState: MapViewState,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    onNavigateBack: () -> Unit,
+    onSightingClick: (sightingId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tabs = SpeciesDetailTab.entries
     WingmarkSecondaryScaffold(
         modifier = modifier,
         title = species?.commonNameRu ?: "Вид",
@@ -84,9 +109,9 @@ fun SpeciesDetailScreen(
             WingmarkTabBar(
                 labels = tabs.map { it.title },
                 selectedIndex = selectedTabIndex,
-                onTabSelected = { selectedTabIndex = it },
+                onTabSelected = onTabSelected,
             )
-            when (tabs[selectedTabIndex]) {
+            when (tabs[selectedTabIndex.coerceIn(0, tabs.lastIndex)]) {
                 SpeciesDetailTab.Sightings ->
                     SightingsTimeline(
                         sightings = sightings,
@@ -94,7 +119,7 @@ fun SpeciesDetailScreen(
                     )
                 SpeciesDetailTab.Map ->
                     SpeciesMapTab(
-                        mapProvider = viewModel.mapProvider,
+                        mapProvider = mapProvider,
                         mapViewState = mapViewState,
                         onPinClick = { pin -> onSightingClick(pin.id) },
                     )

@@ -256,7 +256,7 @@ private fun WingmarkPickerDialogShell(
                         fillMaxWidth = false,
                     )
                     WingmarkPrimaryButton(
-                        text = "OK",
+                        text = "Готово",
                         onClick = onConfirm,
                         modifier = Modifier.weight(1f),
                         fillMaxWidth = false,

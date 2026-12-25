@@ -3,7 +3,7 @@ package com.wingmark.core.birdnet
 import java.io.File
 
 /**
- * App-facing entry for identify-by-sound: network gate + [SoundIdClient].
+ * Точка входа для определения по голосу: проверка сети и [SoundIdClient].
  */
 interface BirdIdEngine {
     suspend fun identify(
@@ -17,7 +17,7 @@ sealed interface BirdIdResult {
         val predictions: List<SoundPrediction>,
     ) : BirdIdResult
 
-    /** No connectivity — Sound ID is unavailable (offline UX). */
+    /** Нет сети — определение по голосу недоступно. */
     data object UnavailableOffline : BirdIdResult
 
     data class Error(

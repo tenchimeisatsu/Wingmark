@@ -9,7 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Free photo sources: Wikipedia summary, iNaturalist open data, then Wikimedia FilePath.
+ * Бесплатные источники фото: краткое описание Wikipedia, открытые данные iNaturalist, затем Wikimedia FilePath.
  */
 @Singleton
 class SpeciesIllustrationSource

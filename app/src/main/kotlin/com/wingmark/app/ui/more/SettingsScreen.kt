@@ -40,7 +40,25 @@ fun SettingsScreen(
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val themePalette by viewModel.themePalette.collectAsStateWithLifecycle()
+    SettingsContent(
+        themeMode = themeMode,
+        themePalette = themePalette,
+        onThemeMode = viewModel::setThemeMode,
+        onThemePalette = viewModel::setThemePalette,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+    )
+}
 
+@Composable
+fun SettingsContent(
+    themeMode: ThemeMode,
+    themePalette: ThemePalette,
+    onThemeMode: (ThemeMode) -> Unit,
+    onThemePalette: (ThemePalette) -> Unit,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     WingmarkSecondaryScaffold(
         modifier = modifier,
         title = "Настройки",
@@ -70,7 +88,7 @@ fun SettingsScreen(
                         PaletteChoiceRow(
                             palette = palette,
                             selected = palette == themePalette,
-                            onClick = { viewModel.setThemePalette(palette) },
+                            onClick = { onThemePalette(palette) },
                         )
                     }
                 }
@@ -94,7 +112,7 @@ fun SettingsScreen(
                             ThemeMode.DARK to "Тёмная",
                         ),
                         selected = themeMode,
-                        onSelected = viewModel::setThemeMode,
+                        onSelected = onThemeMode,
                     )
                 }
             }
