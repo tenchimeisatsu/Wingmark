@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Eco
 import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -76,7 +73,7 @@ fun SpeciesRow(
                         contentAlignment = Alignment.Center,
                     ) {
                         WingmarkIcon(
-                            imageVector = Icons.Outlined.Eco,
+                            imageVector = WingmarkIcons.Bird,
                             contentDescription = null,
                             tint = WingmarkTheme.colors.onPrimaryContainer,
                             modifier = Modifier.size(24.dp),
@@ -89,7 +86,7 @@ fun SpeciesRow(
             if (showChevron && onClick != null) {
                 {
                     WingmarkIcon(
-                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        imageVector = WingmarkIcons.Chevron,
                         contentDescription = null,
                         tint = WingmarkTheme.colors.onSurfaceVariant,
                         modifier = Modifier.size(24.dp),

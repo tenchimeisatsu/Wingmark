@@ -1,7 +1,7 @@
 package com.wingmark.core.birdnet
 
 /**
- * Keeps only candidates that map to a species id in the local RU checklist (offline catalog).
+ * Оставляет только кандидатов, которые есть в локальном справочнике птиц РФ.
  */
 object RuChecklistPredictionFilter {
     const val MAX_CANDIDATES = 5

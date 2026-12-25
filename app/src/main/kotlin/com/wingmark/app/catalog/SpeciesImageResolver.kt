@@ -11,8 +11,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Resolves a Coil [model] for species illustrations: local pack file, explicit URL in catalog,
- * CDN base from BuildConfig. Online Wikipedia/Wikimedia resolution is done in [SpeciesThumbnail].
+ * Подбирает модель Coil для фото вида: локальный файл пакета, URL из справочника
+ * или база CDN из BuildConfig. Онлайн-поиск Wikipedia/Wikimedia выполняется в [SpeciesThumbnail].
  */
 @Singleton
 class SpeciesImageResolver

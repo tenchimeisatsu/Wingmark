@@ -15,7 +15,7 @@ data class BackupManifest(
 data class BackupSightingImport(
     val sighting: Sighting,
     val weather: WeatherSnapshot?,
-    /** Путь внутри ZIP, например `audio/{id}.flac`. */
+    /** Путь внутри ZIP, например `audio/{filename}.wav`. */
     val audioZipPath: String?,
 )
 

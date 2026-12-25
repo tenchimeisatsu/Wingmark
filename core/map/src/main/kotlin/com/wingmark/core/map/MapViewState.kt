@@ -1,6 +1,6 @@
 package com.wingmark.core.map
 
-/** Camera target for the map viewport. */
+/** Цель камеры для области карты. */
 data class MapCamera(
     val latitude: Double,
     val longitude: Double,
@@ -11,7 +11,7 @@ data class MapCamera(
     }
 }
 
-/** Input for [MapProvider.MapView]. */
+/** Входные данные для [MapProvider.MapView]. */
 data class MapViewState(
     val pins: List<MapPin> = emptyList(),
     val camera: MapCamera? = null,

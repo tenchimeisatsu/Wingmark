@@ -1,14 +1,8 @@
 package com.wingmark.app.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.MenuBook
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Search
 import com.wingmark.app.ui.components.WingmarkAppScaffold
+import com.wingmark.app.ui.components.WingmarkIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,20 +37,20 @@ private val topLevelDestinations =
         WingmarkBottomBarDestination(
             route = Routes.IDENTIFY,
             title = "Найти",
-            icon = Icons.Outlined.Search,
-            selectedIcon = Icons.Filled.Search,
+            icon = WingmarkIcons.Find,
+            selectedIcon = WingmarkIcons.Find,
         ),
         WingmarkBottomBarDestination(
             route = Routes.LIBRARY,
             title = "Журнал",
-            icon = Icons.Outlined.MenuBook,
-            selectedIcon = Icons.Filled.MenuBook,
+            icon = WingmarkIcons.Journal,
+            selectedIcon = WingmarkIcons.Journal,
         ),
         WingmarkBottomBarDestination(
             route = Routes.MORE,
             title = "Ещё",
-            icon = Icons.Outlined.MoreHoriz,
-            selectedIcon = Icons.Filled.MoreHoriz,
+            icon = WingmarkIcons.More,
+            selectedIcon = WingmarkIcons.More,
         ),
     )
 

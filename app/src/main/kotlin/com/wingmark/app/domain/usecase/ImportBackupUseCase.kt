@@ -41,7 +41,7 @@ class ImportBackupUseCase
                 )
             context.contentResolver.openInputStream(uri)?.use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
-            } ?: error("Cannot open backup file")
+            } ?: error("Не удалось открыть файл резервной копии")
             return target
         }
     }

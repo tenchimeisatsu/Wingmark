@@ -37,12 +37,26 @@ fun LifeListScreen(
     viewModel: LifeListViewModel = hiltViewModel(),
 ) {
     val entries by viewModel.entries.collectAsStateWithLifecycle()
+    LifeListContent(
+        entries = entries,
+        onNavigateToIdentify = onNavigateToIdentify,
+        onSpeciesClick = onSpeciesClick,
+        modifier = modifier,
+    )
+}
 
+@Composable
+fun LifeListContent(
+    entries: List<LifeListEntry>,
+    onNavigateToIdentify: () -> Unit,
+    onSpeciesClick: (speciesId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     WingmarkTabScreen(modifier = modifier) {
         if (entries.isEmpty()) {
             WingmarkScreenHeader(
                 title = "Журнал",
-                subtitle = "Виды, которых вы уже встречали",
+                subtitle = "Личный список встреченных видов",
             )
             EmptyState(
                 title = "Пока пусто",
@@ -58,7 +72,7 @@ fun LifeListScreen(
         } else {
             WingmarkScreenHeader(
                 title = "Журнал",
-                subtitle = "Виды, которых вы уже встречали",
+                subtitle = journalSubtitle(entries),
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -81,6 +95,34 @@ fun LifeListScreen(
                 }
             }
         }
+    }
+}
+
+private fun journalSubtitle(entries: List<LifeListEntry>): String {
+    val speciesCount = entries.size
+    val sightings = entries.sumOf { it.sightingCount }
+    return "$speciesCount ${speciesWord(speciesCount)} · $sightings ${sightingWord(sightings)}"
+}
+
+private fun speciesWord(count: Int): String {
+    val mod100 = count % 100
+    val mod10 = count % 10
+    return when {
+        mod100 in 11..14 -> "видов"
+        mod10 == 1 -> "вид"
+        mod10 in 2..4 -> "вида"
+        else -> "видов"
+    }
+}
+
+private fun sightingWord(count: Int): String {
+    val mod100 = count % 100
+    val mod10 = count % 10
+    return when {
+        mod100 in 11..14 -> "встреч"
+        mod10 == 1 -> "встреча"
+        mod10 in 2..4 -> "встречи"
+        else -> "встреч"
     }
 }
 

@@ -26,4 +26,31 @@ class SpeciesIllustrationSourceTest {
     fun parseSummaryThumbnail_missing() {
         assertNull(SpeciesIllustrationSource.parseSummaryThumbnail("{}"))
     }
+
+    @Test
+    fun parseSummaryImage_prefersOriginal() {
+        val json =
+            """
+            {
+              "originalimage": {"source": "https://upload.wikimedia.org/original.jpg"},
+              "thumbnail": {"source": "https://upload.wikimedia.org/thumb.jpg"}
+            }
+            """.trimIndent()
+        assertEquals(
+            "https://upload.wikimedia.org/original.jpg",
+            SpeciesIllustrationSource.parseSummaryImage(json),
+        )
+    }
+
+    @Test
+    fun parseINaturalistPhoto_readsMediumUrl() {
+        val json =
+            """
+            {"results":[{"default_photo":{"medium_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"}}]}
+            """.trimIndent()
+        assertEquals(
+            "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg",
+            SpeciesIllustrationSource.parseINaturalistPhoto(json),
+        )
+    }
 }

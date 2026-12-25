@@ -9,8 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mic
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
@@ -70,7 +69,7 @@ fun SoundResultsScreen(
                     message =
                         "По этой записи нет подходящих видов из списка РФ. " +
                             "Попробуйте записать ещё раз или подберите вид по описанию.",
-                    icon = Icons.Outlined.Mic,
+                    icon = WingmarkIcons.Mic,
                     primaryActionLabel = "Подбор по описанию",
                     onPrimaryAction = {
                         viewModel.prepareManualWizardFullCatalog()
@@ -93,7 +92,7 @@ fun SoundResultsScreen(
                 ) {
                     item {
                         WingmarkText(
-                            text = "До пяти ближайших вариантов — только виды из списка РФ",
+                            text = "До пяти вариантов из списка РФ. Сверьте вид по справочнику — сервис может ошибаться.",
                             style = WingmarkTheme.typography.bodyMedium,
                             color = WingmarkTheme.colors.onSurfaceVariant,
                             modifier =

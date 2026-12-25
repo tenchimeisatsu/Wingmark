@@ -239,8 +239,8 @@ def build_species_records(
                 f"No Cyrillic common name: {scientific} ({common_ru})",
             )
         description = (
-            f"{common_ru} ({scientific}) — вид из орнитологического checklist России, "
-            "доступен offline в справочнике Wingmark."
+            f"{common_ru} ({scientific}) — {family_ru_name}. "
+            "Краткое описание собрано из справочника Wingmark."
         )
 
         species.append(

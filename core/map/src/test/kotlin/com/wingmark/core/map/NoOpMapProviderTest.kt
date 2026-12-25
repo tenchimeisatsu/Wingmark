@@ -14,9 +14,9 @@ class NoOpMapProviderTest {
     }
 
     @Test
-    fun externalMapsUri_usesYandexDeepLink() {
+    fun externalMapsUri_usesGeoScheme() {
         assertEquals(
-            "yandexmaps://maps.yandex.ru/?pt=37.6,55.75&z=14&l=map",
+            "geo:55.75,37.6?z=14&q=55.75,37.6",
             provider.externalMapsUri(latitude = 55.75, longitude = 37.6, zoom = 14),
         )
     }

@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Offline map UX: no tiles — scrollable coordinates per sighting pin (step 4.3).
+ * Карта без сети: прокручиваемый список координат точек наблюдений.
  */
 @Composable
 fun OfflineMapCoordinatesList(
@@ -42,7 +42,7 @@ fun OfflineMapCoordinatesList(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
             )
             Text(
-                text = "Карта без сети недоступна — точки сохранены на устройстве.",
+                text = "Без сети тайлы карты недоступны — точки сохранены на устройстве.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =

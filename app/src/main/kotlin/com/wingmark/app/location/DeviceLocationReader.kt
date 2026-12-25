@@ -5,7 +5,7 @@ data class GeoCoordinates(
     val longitude: Double,
 )
 
-/** Reads a recent device fix; caller must hold location permission. */
+/** Читает недавнюю геопозицию; у вызывающего должно быть разрешение на местоположение. */
 fun interface DeviceLocationReader {
     suspend fun readCurrentLocation(): GeoCoordinates?
 }

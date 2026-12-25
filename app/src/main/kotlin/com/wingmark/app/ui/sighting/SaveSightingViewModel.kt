@@ -6,6 +6,7 @@ import com.wingmark.app.domain.usecase.GetSightingUseCase
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
 import com.wingmark.app.location.DeviceLocationReader
+import com.wingmark.app.location.PlaceNameResolver
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.Sighting
 import com.wingmark.core.model.SyncStatus
@@ -41,6 +42,7 @@ data class SaveSightingUiState(
     val note: String = "",
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
+    val placeLabel: String = "",
     val location: SightingLocationUi = SightingLocationUi.Loading,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
@@ -66,6 +68,7 @@ class SaveSightingViewModel
         private val getSightingUseCase: GetSightingUseCase,
         private val getSpeciesUseCase: GetSpeciesUseCase,
         private val deviceLocationReader: DeviceLocationReader,
+        private val placeNameResolver: PlaceNameResolver,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SaveSightingUiState())
         val uiState: StateFlow<SaveSightingUiState> = _uiState.asStateFlow()
@@ -104,6 +107,7 @@ class SaveSightingViewModel
                         note = sighting.note,
                         latitude = sighting.latitude,
                         longitude = sighting.longitude,
+                        placeLabel = sighting.placeLabel,
                         location =
                             if (hasCoords) {
                                 SightingLocationUi.Coordinates(
@@ -127,6 +131,10 @@ class SaveSightingViewModel
             _uiState.update { it.copy(note = note) }
         }
 
+        fun onPlaceLabelChange(placeLabel: String) {
+            _uiState.update { it.copy(placeLabel = placeLabel) }
+        }
+
         fun onLocationPermissionDenied() {
             _uiState.update {
                 it.copy(
@@ -143,24 +151,28 @@ class SaveSightingViewModel
                     it.copy(location = SightingLocationUi.Loading)
                 }
                 val coords = deviceLocationReader.readCurrentLocation()
-                _uiState.update { state ->
-                    if (coords != null) {
-                        state.copy(
-                            latitude = coords.latitude,
-                            longitude = coords.longitude,
-                            location =
-                                SightingLocationUi.Coordinates(
-                                    latitude = coords.latitude,
-                                    longitude = coords.longitude,
-                                ),
-                        )
-                    } else {
+                if (coords == null) {
+                    _uiState.update { state ->
                         state.copy(
                             latitude = 0.0,
                             longitude = 0.0,
                             location = SightingLocationUi.Unavailable,
                         )
                     }
+                    return@launch
+                }
+                val resolved = placeNameResolver.resolve(coords.latitude, coords.longitude)
+                _uiState.update { state ->
+                    state.copy(
+                        latitude = coords.latitude,
+                        longitude = coords.longitude,
+                        placeLabel = state.placeLabel.ifBlank { resolved },
+                        location =
+                            SightingLocationUi.Coordinates(
+                                latitude = coords.latitude,
+                                longitude = coords.longitude,
+                            ),
+                    )
                 }
             }
         }
@@ -218,12 +230,7 @@ class SaveSightingViewModel
                             observedAtEpoch = state.observedAtEpochMillis,
                             latitude = state.latitude,
                             longitude = state.longitude,
-                            placeLabel =
-                                if (state.isEditing) {
-                                    state.preservedPlaceLabel
-                                } else {
-                                    ""
-                                },
+                            placeLabel = state.placeLabel.trim(),
                             note = state.note.trim(),
                             audioFilePath = state.preservedAudioFilePath,
                             idConfidence = state.preservedIdConfidence,

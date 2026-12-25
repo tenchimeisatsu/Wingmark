@@ -1,5 +1,7 @@
 package com.wingmark.app.ui.components
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -7,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,12 +56,15 @@ fun SpeciesThumbnail(
     contentScale: ContentScale = ContentScale.Crop,
     scientificName: String? = null,
 ) {
-    val resolver = rememberSpeciesImageResolver()
-    val diskCache = rememberSpeciesIllustrationDiskCache()
+    val resolver = rememberOptionalSpeciesImageResolver()
+    val diskCache = rememberOptionalSpeciesIllustrationDiskCache()
     val scope = rememberCoroutineScope()
     val syncModel =
         remember(speciesId, thumbnailAsset, scientificName) {
-            resolver.imageModel(
+            thumbnailAsset?.let { path ->
+                val file = java.io.File(path)
+                if (file.isFile) file else null
+            } ?: resolver?.imageModel(
                 speciesId = speciesId,
                 thumbnailAsset = thumbnailAsset,
             )
@@ -78,7 +82,7 @@ fun SpeciesThumbnail(
             return@LaunchedEffect
         }
         val name = scientificName?.trim().orEmpty()
-        if (name.isEmpty()) {
+        if (name.isEmpty() || diskCache == null) {
             resolvingRemote = false
             return@LaunchedEffect
         }
@@ -89,8 +93,8 @@ fun SpeciesThumbnail(
     val model = syncModel ?: remoteModel
     val clipShape =
         when (shape) {
-            SpeciesThumbnailShape.Circle -> CircleShape
-            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(12.dp)
+            SpeciesThumbnailShape.Circle -> RoundedCornerShape(16.dp)
+            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(22.dp)
         }
     val boundsModifier =
         if (modifier == Modifier) {
@@ -110,7 +114,21 @@ fun SpeciesThumbnail(
     ) {
         val widthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
         val heightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
+        val localBitmap =
+            remember(model) {
+                (model as? File)?.let { file ->
+                    BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+                }
+            }
         when {
+            localBitmap != null -> {
+                Image(
+                    bitmap = localBitmap,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                )
+            }
             model == null && resolvingRemote -> {
                 WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
             }
@@ -127,7 +145,8 @@ fun SpeciesThumbnail(
                         .crossfade(true)
                         .listener(
                             onSuccess = { _, result ->
-                                if (model is File || diskCache.hasLocalImage(speciesId)) {
+                                val cache = diskCache
+                                if (model is File || cache == null || cache.hasLocalImage(speciesId)) {
                                     return@listener
                                 }
                                 scope.launch {
@@ -135,7 +154,7 @@ fun SpeciesThumbnail(
                                         withContext(Dispatchers.Default) {
                                             result.drawable.toBitmap()
                                         }
-                                    diskCache.persistFromBitmap(
+                                    cache.persistFromBitmap(
                                         speciesId = speciesId,
                                         bitmap = bitmap,
                                     )
@@ -189,31 +208,35 @@ fun SpeciesThumbnail(
 }
 
 @Composable
-private fun rememberSpeciesImageResolver(): SpeciesImageResolver {
+private fun rememberOptionalSpeciesImageResolver(): SpeciesImageResolver? {
     val context = LocalContext.current.applicationContext
     return remember {
-        EntryPointAccessors.fromApplication(
-            context,
-            SpeciesImageResolverEntryPoint::class.java,
-        ).speciesImageResolver()
+        runCatching {
+            EntryPointAccessors.fromApplication(
+                context,
+                SpeciesImageResolverEntryPoint::class.java,
+            ).speciesImageResolver()
+        }.getOrNull()
     }
 }
 
 @Composable
-private fun rememberSpeciesIllustrationDiskCache(): SpeciesIllustrationDiskCache {
+private fun rememberOptionalSpeciesIllustrationDiskCache(): SpeciesIllustrationDiskCache? {
     val context = LocalContext.current.applicationContext
     return remember {
-        EntryPointAccessors.fromApplication(
-            context,
-            SpeciesImageResolverEntryPoint::class.java,
-        ).speciesIllustrationDiskCache()
+        runCatching {
+            EntryPointAccessors.fromApplication(
+                context,
+                SpeciesImageResolverEntryPoint::class.java,
+            ).speciesIllustrationDiskCache()
+        }.getOrNull()
     }
 }
 
 @Composable
 private fun SpeciesThumbnailPlaceholder(modifier: Modifier = Modifier) {
     WingmarkIcon(
-        imageVector = Icons.Outlined.Eco,
+        imageVector = WingmarkIcons.Bird,
         contentDescription = null,
         tint = WingmarkTheme.colors.onPrimaryContainer,
         modifier = modifier,

@@ -5,6 +5,7 @@ import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
 import com.wingmark.app.location.DeviceLocationReader
 import com.wingmark.app.location.GeoCoordinates
+import com.wingmark.app.location.PlaceNameResolver
 import com.wingmark.app.testing.FakeSightingRepository
 import com.wingmark.app.testing.FakeSpeciesRepository
 import com.wingmark.app.testing.MainDispatcherRule
@@ -122,6 +123,28 @@ class SaveSightingViewModelTest {
             assertTrue(state.location is SightingLocationUi.Coordinates)
             assertEquals(59.93, state.latitude, 0.0001)
             assertEquals(30.31, state.longitude, 0.0001)
+            assertEquals("Санкт-Петербург", state.placeLabel)
+        }
+
+    @Test
+    fun savePersistsResolvedPlaceLabel() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val viewModel =
+                createViewModel(
+                    repository = repository,
+                    locationReader =
+                        DeviceLocationReader {
+                            GeoCoordinates(latitude = 55.75, longitude = 37.62)
+                        },
+                )
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.fetchLocation()
+            advanceUntilIdle()
+            viewModel.save { }
+            advanceUntilIdle()
+
+            assertEquals("Москва", repository.saved.single().placeLabel)
         }
 
     @Test
@@ -160,11 +183,16 @@ class SaveSightingViewModelTest {
         repository: FakeSightingRepository = FakeSightingRepository(),
         speciesRepository: FakeSpeciesRepository = FakeSpeciesRepository(),
         locationReader: DeviceLocationReader = DeviceLocationReader { null },
+        placeNameResolver: PlaceNameResolver =
+            PlaceNameResolver { lat, _ ->
+                if (lat > 59.0) "Санкт-Петербург" else "Москва"
+            },
     ): SaveSightingViewModel =
         SaveSightingViewModel(
             saveSightingUseCase = SaveSightingUseCase(repository),
             getSightingUseCase = GetSightingUseCase(repository),
             getSpeciesUseCase = GetSpeciesUseCase(speciesRepository),
             deviceLocationReader = locationReader,
+            placeNameResolver = placeNameResolver,
         )
 }

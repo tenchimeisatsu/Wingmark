@@ -14,8 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkRadioRow
 import com.wingmark.app.ui.components.WingmarkLinearProgress
@@ -78,7 +77,7 @@ fun ManualWizardScreen(
                 EmptyState(
                     title = "Справочник недоступен",
                     message = uiState.loadError ?: "Не удалось загрузить данные для подбора.",
-                    icon = Icons.Outlined.Search,
+                    icon = WingmarkIcons.Search,
                     primaryActionLabel = "Закрыть",
                     onPrimaryAction = onNavigateBack,
                     modifier =
@@ -251,7 +250,7 @@ private fun ManualResultsContent(
                 EmptyState(
                     title = "Ничего не подошло",
                     message = "Пропустите шаг или выберите менее строгие варианты.",
-                    icon = Icons.Outlined.Search,
+                    icon = WingmarkIcons.Search,
                     primaryActionLabel = "Искать по названию",
                     onPrimaryAction = onNameSearch,
                     modifier = Modifier.fillMaxSize(),

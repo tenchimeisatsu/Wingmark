@@ -1,6 +1,10 @@
 package com.wingmark.app.ui.library
 import com.wingmark.app.ui.theme.WingmarkTheme
 
+import android.content.Intent
+import android.media.MediaPlayer
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,8 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Map
+import com.wingmark.app.ui.components.WingmarkIcons
+import com.wingmark.app.ui.components.SpeciesThumbnail
+import com.wingmark.app.ui.components.SpeciesThumbnailShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.ContentScale
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkDialog
@@ -23,17 +30,21 @@ import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.theme.WingmarkDimens
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.sighting.SaveSightingSheet
+import com.wingmark.core.map.OpenStreetMapLinks
 import com.wingmark.core.model.IdSource
+import java.io.File
 import com.wingmark.core.model.Sighting
 import com.wingmark.core.model.WeatherSnapshot
 import java.time.Instant
@@ -162,7 +173,7 @@ private fun SightingDetailBody(
         else -> {
             SightingDetailContent(
                 sighting = uiState.sighting,
-                speciesScientificName = uiState.species?.scientificName,
+                species = uiState.species,
                 weather = uiState.weather,
                 modifier =
                     Modifier
@@ -178,13 +189,24 @@ private fun SightingDetailBody(
 @Composable
 private fun SightingDetailContent(
     sighting: Sighting,
-    speciesScientificName: String?,
+    species: com.wingmark.core.model.Species?,
     weather: WeatherSnapshot?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.padding(WingmarkTheme.screenHorizontal)) {
+        species?.let { item ->
+            SpeciesThumbnail(
+                species = item,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp)
+                    .height(240.dp),
+                shape = SpeciesThumbnailShape.RoundedRect,
+                contentScale = ContentScale.Crop,
+            )
+        }
         WingmarkListGroup {
             Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
         DetailSection(title = "Дата и время") {
@@ -206,21 +228,34 @@ private fun SightingDetailContent(
                 style = WingmarkTheme.typography.bodyLarge,
             )
             if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
+                val context = LocalContext.current
                 Row(
-                    modifier = Modifier.padding(top = 12.dp),
+                    modifier =
+                        Modifier
+                            .padding(top = 12.dp)
+                            .clickable {
+                                val uri =
+                                    Uri.parse(
+                                        OpenStreetMapLinks.uri(
+                                            latitude = sighting.latitude,
+                                            longitude = sighting.longitude,
+                                        ),
+                                    )
+                                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                            },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WingmarkIcon(
-                        imageVector = Icons.Outlined.Map,
+                        imageVector = WingmarkIcons.Map,
                         contentDescription = null,
-                        tint = WingmarkTheme.colors.onSurfaceVariant,
+                        tint = WingmarkTheme.colors.primary,
                         modifier = Modifier.size(22.dp),
                     )
                     WingmarkText(
-                        text = "Карта появится в одном из следующих обновлений.",
+                        text = "Открыть точку на карте",
                         style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
+                        color = WingmarkTheme.colors.primary,
                     )
                 }
             }
@@ -275,11 +310,7 @@ private fun SightingDetailContent(
         }
         if (!sighting.audioFilePath.isNullOrBlank()) {
             DetailSection(title = "Аудио") {
-                WingmarkText(
-                    text = "Аудио сохранено. Прослушивание добавим позже.",
-                    style = WingmarkTheme.typography.bodyMedium,
-                    color = WingmarkTheme.colors.onSurfaceVariant,
-                )
+                SightingAudioPlayer(path = sighting.audioFilePath!!)
             }
         }
             }
@@ -302,6 +333,70 @@ private fun SightingDetailContent(
                 modifier = Modifier.weight(1f),
             )
         }
+    }
+}
+
+@Composable
+private fun SightingAudioPlayer(path: String) {
+    val fileExists = remember(path) { File(path).isFile }
+    var playing by remember { mutableStateOf(false) }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+
+    DisposableEffect(path) {
+        onDispose {
+            player?.release()
+            player = null
+        }
+    }
+
+    if (!fileExists) {
+        WingmarkText(
+            text = "Файл записи не найден на устройстве.",
+            style = WingmarkTheme.typography.bodyMedium,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+        )
+        return
+    }
+
+    Row(
+        modifier =
+            Modifier.clickable {
+                val current = player
+                if (playing && current != null) {
+                    current.stop()
+                    current.release()
+                    player = null
+                    playing = false
+                } else {
+                    val next =
+                        MediaPlayer().apply {
+                            setDataSource(path)
+                            setOnCompletionListener {
+                                playing = false
+                                release()
+                                player = null
+                            }
+                            prepare()
+                            start()
+                        }
+                    player = next
+                    playing = true
+                }
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        WingmarkIcon(
+            imageVector = if (playing) WingmarkIcons.Stop else WingmarkIcons.Play,
+            contentDescription = if (playing) "Остановить" else "Слушать запись",
+            tint = WingmarkTheme.colors.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        WingmarkText(
+            text = if (playing) "Остановить запись" else "Слушать запись",
+            style = WingmarkTheme.typography.bodyLarge,
+            color = WingmarkTheme.colors.primary,
+        )
     }
 }
 

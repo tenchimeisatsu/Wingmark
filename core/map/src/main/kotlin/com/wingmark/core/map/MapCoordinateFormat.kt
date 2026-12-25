@@ -2,7 +2,7 @@ package com.wingmark.core.map
 
 import java.util.Locale
 
-/** Human-readable WGS84 pair for offline map fallback (INTEGRATIONS.md). */
+/** Пара координат WGS84 для запасного списка без тайлов. */
 object MapCoordinateFormat {
     fun format(
         latitude: Double,

@@ -30,6 +30,7 @@ private val formDateTimeFormatter =
 fun SaveSightingForm(
     uiState: SaveSightingUiState,
     onNoteChange: (String) -> Unit,
+    onPlaceLabelChange: (String) -> Unit,
     onPickDate: () -> Unit,
     onPickTime: () -> Unit,
     onRequestLocationPermission: () -> Unit,
@@ -104,7 +105,7 @@ fun SaveSightingForm(
                 fillMaxWidth = false,
             )
         }
-        val placeText =
+        val locationHint =
             when (val location = uiState.location) {
                 SightingLocationUi.Loading -> "Ищем место…"
                 SightingLocationUi.PermissionDenied -> "Нет доступа к геолокации"
@@ -118,11 +119,18 @@ fun SaveSightingForm(
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
         WingmarkTextField(
-            value = placeText,
-            onValueChange = {},
-            readOnly = true,
+            value = uiState.placeLabel,
+            onValueChange = onPlaceLabelChange,
             modifier = Modifier.fillMaxWidth(),
+            placeholder = locationHint,
         )
+        if (uiState.location is SightingLocationUi.Coordinates) {
+            WingmarkText(
+                text = locationHint,
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
         if (uiState.location is SightingLocationUi.PermissionDenied) {
             WingmarkTonalButton(
                 text = "Разрешить геолокацию",

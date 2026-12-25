@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wingmark.app.data.AppPreferences
 import com.wingmark.app.data.ThemeMode
+import com.wingmark.app.data.ThemePalette
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,5 +30,12 @@ class AppRootViewModel
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = ThemeMode.SYSTEM,
+            )
+
+        val themePalette: StateFlow<ThemePalette> =
+            appPreferences.themePalette.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = ThemePalette.FIELD,
             )
     }

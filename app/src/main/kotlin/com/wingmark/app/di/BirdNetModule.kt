@@ -7,12 +7,12 @@ import com.wingmark.app.network.AndroidNetworkStatusProvider
 import com.wingmark.core.birdnet.BirdIdEngine
 import com.wingmark.core.birdnet.CatalogSpeciesIndexSource
 import com.wingmark.core.birdnet.DefaultBirdIdEngine
-import com.wingmark.core.birdnet.FakeSoundIdClient
 import com.wingmark.core.birdnet.HttpSoundIdClient
 import com.wingmark.core.birdnet.LabelMappingLogger
 import com.wingmark.core.birdnet.NetworkStatusProvider
 import com.wingmark.core.birdnet.SoundIdClient
 import com.wingmark.core.birdnet.SpeciesLabelMapper
+import com.wingmark.core.birdnet.WildEchoSoundIdClient
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -44,7 +44,7 @@ abstract class BirdNetModule {
         fun provideSoundIdClient(okHttpClient: OkHttpClient): SoundIdClient {
             val baseUrl = BuildConfig.SOUND_ID_API_BASE_URL.trim()
             return if (baseUrl.isEmpty()) {
-                FakeSoundIdClient()
+                WildEchoSoundIdClient(okHttpClient = okHttpClient)
             } else {
                 HttpSoundIdClient(
                     okHttpClient = okHttpClient,

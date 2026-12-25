@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import com.wingmark.app.ui.components.WingmarkText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -132,7 +130,7 @@ private fun WingmarkCheckboxIndicator(
     ) {
         if (selected) {
             WingmarkIcon(
-                imageVector = Icons.Outlined.Check,
+                imageVector = WingmarkIcons.Check,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = WingmarkTheme.colors.onPrimary,

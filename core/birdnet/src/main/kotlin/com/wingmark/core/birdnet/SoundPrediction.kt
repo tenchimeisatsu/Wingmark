@@ -1,9 +1,9 @@
 package com.wingmark.core.birdnet
 
 /**
- * One candidate from the Sound ID API (BirdNET-compatible shape).
+ * Один кандидат из сервиса распознавания голоса.
  *
- * [catalogSpeciesId] is filled by [FakeSoundIdClient] or [SpeciesLabelMapper] (step 2.6), not by the HTTP API.
+ * [catalogSpeciesId] заполняет [SpeciesLabelMapper] после ответа HTTP API.
  */
 data class SoundPrediction(
     val label: String,

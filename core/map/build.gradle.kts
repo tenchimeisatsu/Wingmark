@@ -35,7 +35,7 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.yandex.maps.mobile)
+    implementation(libs.osmdroid.android)
 
     testImplementation(libs.junit)
 }

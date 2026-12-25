@@ -1,6 +1,6 @@
 package com.wingmark.core.map
 
-/** Builds [MapViewState] from geotagged sightings for species map tab. */
+/** Собирает [MapViewState] из встреч с координатами для вкладки карты вида. */
 object MapViewStateBuilder {
     private const val DEFAULT_LAT = 55.7522
     private const val DEFAULT_LNG = 37.6156
