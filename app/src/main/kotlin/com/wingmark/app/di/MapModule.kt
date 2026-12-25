@@ -2,10 +2,9 @@ package com.wingmark.app.di
 
 import android.content.Context
 import com.wingmark.app.BuildConfig
-import com.wingmark.core.map.MapKitBootstrap
 import com.wingmark.core.map.MapProvider
-import com.wingmark.core.map.NoOpMapProvider
-import com.wingmark.core.map.YandexMapKitMapProvider
+import com.wingmark.core.map.OsmBootstrap
+import com.wingmark.core.map.OsmMapProvider
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,12 +20,10 @@ object MapModule {
     fun provideMapProvider(
         @ApplicationContext context: Context,
     ): MapProvider {
-        val apiKey = BuildConfig.YANDEX_MAPKIT_API_KEY
-        return if (apiKey.isNotBlank()) {
-            MapKitBootstrap.ensureInitialized(context, apiKey)
-            YandexMapKitMapProvider()
-        } else {
-            NoOpMapProvider()
-        }
+        OsmBootstrap.ensureInitialized(
+            context = context,
+            userAgent = "Wingmark/${BuildConfig.VERSION_NAME} (personal birdwatching)",
+        )
+        return OsmMapProvider()
     }
 }

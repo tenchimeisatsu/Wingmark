@@ -102,6 +102,13 @@ fun SoundRecordScreen(
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
                 )
+                WingmarkText(
+                    text =
+                        "Распознавание идёт через бесплатный сервис WildEcho и требует интернет. " +
+                            "Это подсказка, а не окончательное определение.",
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.onSurfaceVariant,
+                )
 
                 WingmarkSurface(
                     modifier =
@@ -215,7 +222,7 @@ fun SoundRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        WingmarkLoadingBlock(message = "Слушаем запись…")
+                        WingmarkLoadingBlock(message = "Отправляем запись на распознавание…")
                     }
                 }
             }
@@ -261,12 +268,7 @@ fun SoundWaveformStrip(
     isActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val stripBackground =
-        if (isSystemInDarkTheme()) {
-            SoundWaveformStripDark
-        } else {
-            SoundWaveformStripLight
-        }
+    val stripBackground = com.wingmark.app.ui.theme.LocalWingmarkWaveform.current
     val barColor = WingmarkTheme.colors.primary
     val displaySamples =
         remember(samples, isActive) {

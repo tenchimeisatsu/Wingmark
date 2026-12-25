@@ -133,6 +133,7 @@ fun LogSightingScreen(
                 SaveSightingForm(
                     uiState = uiState,
                     onNoteChange = saveViewModel::onNoteChange,
+                    onPlaceLabelChange = saveViewModel::onPlaceLabelChange,
                     onPickDate = { showDatePicker = true },
                     onPickTime = { showTimePicker = true },
                     onRequestLocationPermission = {

@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Search
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,7 +47,7 @@ fun SpeciesSearchScreen(
             item {
                 WingmarkScreenHeader(
                     title = "Найти",
-                    subtitle = "Запись пения, поиск по названию и подбор по описанию",
+                    subtitle = "Справочник птиц России: голос, имя или короткий опрос",
                 )
             }
             item {
@@ -73,7 +72,7 @@ fun SpeciesSearchScreen(
                     placeholder = "Название на русском или латыни",
                     leadingIcon = {
                         WingmarkIcon(
-                            imageVector = Icons.Outlined.Search,
+                            imageVector = WingmarkIcons.Search,
                             contentDescription = null,
                             modifier = Modifier.size(22.dp),
                         )
@@ -86,7 +85,7 @@ fun SpeciesSearchScreen(
                         EmptyState(
                             title = "Ничего не найдено",
                             message = "Проверьте написание или подберите вид по описанию.",
-                            icon = Icons.Outlined.Search,
+                            icon = WingmarkIcons.Search,
                             modifier =
                                 Modifier
                                     .fillMaxWidth()

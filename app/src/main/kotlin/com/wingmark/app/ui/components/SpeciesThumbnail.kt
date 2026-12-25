@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -89,8 +87,8 @@ fun SpeciesThumbnail(
     val model = syncModel ?: remoteModel
     val clipShape =
         when (shape) {
-            SpeciesThumbnailShape.Circle -> CircleShape
-            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(12.dp)
+            SpeciesThumbnailShape.Circle -> RoundedCornerShape(16.dp)
+            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(22.dp)
         }
     val boundsModifier =
         if (modifier == Modifier) {
@@ -213,7 +211,7 @@ private fun rememberSpeciesIllustrationDiskCache(): SpeciesIllustrationDiskCache
 @Composable
 private fun SpeciesThumbnailPlaceholder(modifier: Modifier = Modifier) {
     WingmarkIcon(
-        imageVector = Icons.Outlined.Eco,
+        imageVector = WingmarkIcons.Bird,
         contentDescription = null,
         tint = WingmarkTheme.colors.onPrimaryContainer,
         modifier = modifier,

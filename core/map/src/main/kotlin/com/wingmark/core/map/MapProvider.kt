@@ -4,13 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Map backend facade ([YandexMapKitMapProvider] online, [NoOpMapProvider] fallback).
- * Wingmark does not persist map tiles; offline UX uses coordinate lists (step 4.3).
+ * Map backend facade: OpenStreetMap tiles online, coordinate list offline.
  */
 interface MapProvider {
     val implementation: MapImplementation
 
-    /** Interactive tiles (MapKit) when network and SDK are available. */
+    /** Interactive OSM tiles when network is available. */
     fun canShowInteractiveMap(isNetworkAvailable: Boolean): Boolean
 
     @Composable
@@ -20,7 +19,7 @@ interface MapProvider {
         onPinClick: (MapPin) -> Unit = {},
     )
 
-    /** Deep link / web fallback per INTEGRATIONS.md. */
+    /** External maps URI (geo: / OpenStreetMap). */
     fun externalMapsUri(
         latitude: Double,
         longitude: Double,
@@ -29,9 +28,9 @@ interface MapProvider {
 }
 
 enum class MapImplementation {
-    /** Placeholder until MapKit is wired (step 4.1). */
+    /** Coordinate list without tiles. */
     NoOp,
 
-    /** Yandex MapKit online (step 4.2). */
-    YandexMapKit,
+    /** OpenStreetMap raster tiles via osmdroid. */
+    OpenStreetMap,
 }

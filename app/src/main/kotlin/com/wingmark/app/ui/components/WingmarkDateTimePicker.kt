@@ -9,11 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import com.wingmark.app.ui.components.WingmarkIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,7 +61,7 @@ fun WingmarkDatePickerDialog(
         ) {
             WingmarkIconButton(
                 onClick = { visibleMonth = visibleMonth.minusMonths(1) },
-                icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                icon = WingmarkIcons.Back,
                 contentDescription = "Предыдущий месяц",
             )
             WingmarkText(
@@ -80,7 +76,7 @@ fun WingmarkDatePickerDialog(
             )
             WingmarkIconButton(
                 onClick = { visibleMonth = visibleMonth.plusMonths(1) },
-                icon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                icon = WingmarkIcons.Chevron,
                 contentDescription = "Следующий месяц",
             )
         }
@@ -201,7 +197,7 @@ private fun TimeSpinnerColumn(
         )
         WingmarkIconButton(
             onClick = { onValueChange(if (value >= range.last) range.first else value + 1) },
-            icon = Icons.Outlined.KeyboardArrowUp,
+            icon = WingmarkIcons.Chevron,
             contentDescription = "Увеличить",
         )
         WingmarkText(
@@ -214,7 +210,7 @@ private fun TimeSpinnerColumn(
         )
         WingmarkIconButton(
             onClick = { onValueChange(if (value <= range.first) range.last else value - 1) },
-            icon = Icons.Outlined.KeyboardArrowDown,
+            icon = WingmarkIcons.Back,
             contentDescription = "Уменьшить",
         )
     }

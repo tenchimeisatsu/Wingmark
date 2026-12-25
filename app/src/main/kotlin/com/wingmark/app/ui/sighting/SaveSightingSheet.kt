@@ -110,6 +110,7 @@ fun SaveSightingSheet(
             SaveSightingForm(
                 uiState = uiState,
                 onNoteChange = viewModel::onNoteChange,
+                onPlaceLabelChange = viewModel::onPlaceLabelChange,
                 onPickDate = { showDatePicker = true },
                 onPickTime = { showTimePicker = true },
                 onRequestLocationPermission = {

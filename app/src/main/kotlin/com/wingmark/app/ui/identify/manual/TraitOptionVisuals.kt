@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.wingmark.app.R
 import com.wingmark.app.domain.manual.SpeciesTraitKeys
 import com.wingmark.app.ui.components.WingmarkIcon
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.theme.WingmarkTheme
 
 private val LeadingSlotSize = 32.dp
@@ -187,36 +188,23 @@ private fun iconForTraitValue(
         SpeciesTraitKeys.HABITAT -> habitatIcon(value)
         SpeciesTraitKeys.BEAK_SHAPE -> beakIcon(value)
         SpeciesTraitKeys.SEASON_HINT -> seasonIcon(value)
-        else -> Icons.Outlined.MoreHoriz
+        else -> WingmarkIcons.Tune
     }
 
 private fun habitatIcon(value: String): ImageVector =
     when (value) {
-        "forest" -> Icons.Outlined.Forest
-        "wetland" -> Icons.Outlined.WaterDrop
-        "water" -> Icons.Outlined.Water
-        "field" -> Icons.Outlined.Grass
-        "urban" -> Icons.Outlined.LocationCity
-        "mountain" -> Icons.Outlined.Terrain
-        "tundra" -> Icons.Outlined.AcUnit
-        else -> Icons.Outlined.Landscape
+        "forest", "wetland", "water", "field", "urban", "mountain", "tundra" -> WingmarkIcons.Map
+        else -> WingmarkIcons.Map
     }
 
 private fun beakIcon(value: String): ImageVector =
     when (value) {
-        "thin" -> Icons.Outlined.HorizontalRule
-        "medium" -> Icons.Outlined.MoreHoriz
-        "hooked" -> Icons.AutoMirrored.Outlined.CallMade
-        "flat" -> Icons.Outlined.ViewAgenda
-        "crossbill" -> Icons.Outlined.Close
-        else -> Icons.Outlined.HorizontalRule
+        "thin", "medium", "hooked", "flat", "crossbill" -> WingmarkIcons.Bird
+        else -> WingmarkIcons.Bird
     }
 
 private fun seasonIcon(value: String): ImageVector =
     when (value) {
-        SpeciesTraitKeys.SEASON_ANY -> Icons.Outlined.AllInclusive
-        "breeding" -> Icons.Outlined.Home
-        "winter" -> Icons.Outlined.AcUnit
-        "migration" -> Icons.Outlined.FlightTakeoff
-        else -> Icons.Outlined.AllInclusive
+        SpeciesTraitKeys.SEASON_ANY, "breeding", "winter", "migration" -> WingmarkIcons.Journal
+        else -> WingmarkIcons.Journal
     }

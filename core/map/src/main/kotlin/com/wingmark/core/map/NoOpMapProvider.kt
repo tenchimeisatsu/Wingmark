@@ -12,7 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Stub [MapProvider]: no MapKit SDK, no tiles. UI layers show coordinate fallback when offline (step 4.3).
+ * Offline fallback: no tiles, coordinate list for saved pins.
  */
 class NoOpMapProvider : MapProvider {
     override val implementation: MapImplementation = MapImplementation.NoOp
@@ -31,7 +31,7 @@ class NoOpMapProvider : MapProvider {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Карта будет доступна онлайн",
+                    text = "Карта появится, когда будет интернет",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -51,6 +51,5 @@ class NoOpMapProvider : MapProvider {
         latitude: Double,
         longitude: Double,
         zoom: Int,
-    ): String = YandexMapsLinks.uri(latitude, longitude, zoom)
-
+    ): String = OpenStreetMapLinks.uri(latitude, longitude, zoom)
 }

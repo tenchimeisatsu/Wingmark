@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -27,18 +25,10 @@ android {
             project.findProperty("wingmark.catalogImagesBaseUrl") as String? ?: ""
         val soundIdApiBaseUrl =
             project.findProperty("wingmark.soundIdApiBaseUrl") as String? ?: ""
-        val localProperties = Properties()
-        val localPropertiesFile = rootProject.file("local.properties")
-        if (localPropertiesFile.exists()) {
-            localPropertiesFile.inputStream().use { localProperties.load(it) }
-        }
-        val yandexMapkitApiKey =
-            localProperties.getProperty("yandex.mapkit.api.key", "")?.trim().orEmpty()
         buildConfigField("String", "CATALOG_PACK_URL", "\"$catalogPackUrl\"")
         buildConfigField("String", "CATALOG_PACK_SHA256", "\"$catalogPackSha256\"")
         buildConfigField("String", "CATALOG_IMAGES_BASE_URL", "\"$catalogImagesBaseUrl\"")
         buildConfigField("String", "SOUND_ID_API_BASE_URL", "\"$soundIdApiBaseUrl\"")
-        buildConfigField("String", "YANDEX_MAPKIT_API_KEY", "\"$yandexMapkitApiKey\"")
     }
 
     buildTypes {
@@ -107,4 +97,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    testImplementation(libs.org.json)
 }

@@ -1,6 +1,7 @@
 package com.wingmark.core.map
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -25,22 +26,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.yandex.mapkit.geometry.Point
-import com.yandex.mapkit.map.CameraPosition
-import com.yandex.mapkit.map.MapObjectTapListener
-import com.yandex.mapkit.map.PlacemarkMapObject
-import com.yandex.mapkit.mapview.MapView
-import java.lang.ref.WeakReference
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 
-/**
- * Online Yandex MapKit tiles + placemarks. Does not cache offline tiles (step 4.3).
- * Yandex copyright logo must stay visible — avoid overlays in the bottom-left corner.
- */
-class YandexMapKitMapProvider : MapProvider {
-    override val implementation: MapImplementation = MapImplementation.YandexMapKit
+/** Interactive OpenStreetMap tiles. No API key; needs network for fresh tiles. */
+class OsmMapProvider : MapProvider {
+    override val implementation: MapImplementation = MapImplementation.OpenStreetMap
 
-    override fun canShowInteractiveMap(isNetworkAvailable: Boolean): Boolean =
-        isNetworkAvailable && MapKitBootstrap.isConfigured
+    override fun canShowInteractiveMap(isNetworkAvailable: Boolean): Boolean = isNetworkAvailable
 
     @Composable
     override fun MapView(
@@ -50,46 +45,51 @@ class YandexMapKitMapProvider : MapProvider {
     ) {
         val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
-        val onPinClickState by rememberUpdatedState(onPinClick)
-        val mapView = remember { MapView(context) }
-        var appliedState by remember { mutableStateOf<MapViewState?>(null) }
+        var mapView by remember { mutableStateOf<MapView?>(null) }
 
         DisposableEffect(lifecycleOwner, mapView) {
+            val view = mapView
             val observer =
                 LifecycleEventObserver { _, event ->
                     when (event) {
-                        Lifecycle.Event.ON_START -> {
-                            MapKitFactoryHolder.onStart(mapView)
-                        }
-                        Lifecycle.Event.ON_STOP -> {
-                            MapKitFactoryHolder.onStop(mapView)
-                        }
+                        Lifecycle.Event.ON_RESUME -> view?.onResume()
+                        Lifecycle.Event.ON_PAUSE -> view?.onPause()
                         else -> Unit
                     }
                 }
             lifecycleOwner.lifecycle.addObserver(observer)
             onDispose {
                 lifecycleOwner.lifecycle.removeObserver(observer)
-                MapKitFactoryHolder.onStop(mapView)
+                view?.onPause()
             }
         }
 
-        Column(modifier = modifier) {
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-            ) {
+        Column(modifier = modifier.fillMaxSize()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
-                    factory = { mapView },
-                    update = { view ->
-                        if (appliedState != state) {
-                            applyMapState(view, state, onPinClickState)
-                            appliedState = state
+                    factory = { ctx ->
+                        MapView(ctx).apply {
+                            setTileSource(TileSourceFactory.MAPNIK)
+                            setMultiTouchControls(true)
+                            isTilesScaledToDpi = true
+                            minZoomLevel = 3.0
+                            maxZoomLevel = 19.0
+                            controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
+                            mapView = this
                         }
                     },
+                    update = { view ->
+                        applyMapState(view, state, onPinClick)
+                    },
+                )
+                Text(
+                    text = "© OpenStreetMap",
+                    color = androidx.compose.ui.graphics.Color.DarkGray,
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(8.dp),
                 )
             }
             state.camera?.let { camera ->
@@ -114,7 +114,7 @@ class YandexMapKitMapProvider : MapProvider {
                             )
                         },
                     ) {
-                        Text("Открыть в Картах")
+                        Text("Открыть в картах")
                     }
                 }
             }
@@ -125,19 +125,7 @@ class YandexMapKitMapProvider : MapProvider {
         latitude: Double,
         longitude: Double,
         zoom: Int,
-    ): String = YandexMapsLinks.uri(latitude, longitude, zoom)
-
-    private object MapKitFactoryHolder {
-        fun onStart(mapView: MapView) {
-            com.yandex.mapkit.MapKitFactory.getInstance().onStart()
-            mapView.onStart()
-        }
-
-        fun onStop(mapView: MapView) {
-            mapView.onStop()
-            com.yandex.mapkit.MapKitFactory.getInstance().onStop()
-        }
-    }
+    ): String = OpenStreetMapLinks.uri(latitude, longitude, zoom)
 }
 
 private fun applyMapState(
@@ -145,34 +133,24 @@ private fun applyMapState(
     state: MapViewState,
     onPinClick: (MapPin) -> Unit,
 ) {
-    val map = mapView.mapWindow.map
     state.camera?.let { camera ->
-        map.move(
-            CameraPosition(
-                Point(camera.latitude, camera.longitude),
-                camera.zoom,
-                0f,
-                0f,
-            ),
-        )
+        mapView.controller.setZoom(camera.zoom.toDouble())
+        mapView.controller.setCenter(GeoPoint(camera.latitude, camera.longitude))
     }
-
-    map.mapObjects.clear()
+    mapView.overlays.removeAll { it is Marker }
     state.pins.forEach { pin ->
-        val placemark: PlacemarkMapObject =
-            map.mapObjects.addPlacemark(
-                Point(pin.latitude, pin.longitude),
-            )
-        pin.title?.let { placemark.setText(it) }
-        placemark.userData = pin
-        placemark.addTapListener(
-            WeakReference(
-                MapObjectTapListener { mapObject, _ ->
-                    val clicked = mapObject.userData as? MapPin ?: return@MapObjectTapListener true
-                    onPinClick(clicked)
+        val marker =
+            Marker(mapView).apply {
+                position = GeoPoint(pin.latitude, pin.longitude)
+                title = pin.title ?: "Наблюдение"
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                setOnMarkerClickListener { _, _ ->
+                    onPinClick(pin)
                     true
-                },
-            ),
-        )
+                }
+            }
+        marker.icon?.setTint(Color.parseColor("#0A8F63"))
+        mapView.overlays.add(marker)
     }
+    mapView.invalidate()
 }

@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Eco
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkListRow
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -100,7 +98,10 @@ fun SpeciesDetailScreen(
                         mapViewState = mapViewState,
                         onPinClick = { pin -> onSightingClick(pin.id) },
                     )
-                SpeciesDetailTab.About -> AboutSpecies(description = species?.descriptionShort)
+                SpeciesDetailTab.About ->
+                    AboutSpecies(
+                        species = species,
+                    )
             }
         }
     }
@@ -114,9 +115,9 @@ private fun speciesHeader(species: Species) {
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp)
-                .height(220.dp),
+                .height(280.dp),
         shape = SpeciesThumbnailShape.RoundedRect,
-        contentScale = ContentScale.Fit,
+        contentScale = ContentScale.Crop,
     )
     WingmarkListCard {
         Column(
@@ -159,7 +160,7 @@ private fun SightingsTimeline(
         EmptyState(
             title = "Нет встреч",
             message = "Сохраните встречу с этим видом через поиск или запись пения.",
-            icon = Icons.Outlined.Eco,
+            icon = WingmarkIcons.Bird,
             modifier = modifier.fillMaxSize(),
         )
         return
@@ -234,7 +235,7 @@ private fun SpeciesMapTab(
         EmptyState(
             title = "Нет точек на карте",
             message = "При сохранении встречи разрешите доступ к местоположению.",
-            icon = Icons.Outlined.Map,
+            icon = WingmarkIcons.Map,
             modifier = modifier.fillMaxSize(),
         )
         return
@@ -261,7 +262,7 @@ private fun SpeciesMapTab(
 
 @Composable
 private fun AboutSpecies(
-    description: String?,
+    species: Species?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -276,21 +277,40 @@ private fun AboutSpecies(
             color = WingmarkTheme.colors.onSurface,
             modifier = Modifier.padding(bottom = 8.dp),
         )
-        if (description.isNullOrBlank()) {
+        if (species == null) {
             EmptyState(
                 title = "Описание недоступно",
-                message = "Скачайте полный пакет в разделе Ещё → Справочник.",
-                icon = Icons.Outlined.Eco,
+                message = "Вид не найден в локальном справочнике.",
+                icon = WingmarkIcons.Bird,
             )
         } else {
             WingmarkText(
-                text = description,
+                text = species.familyRu,
+                style = WingmarkTheme.typography.bodyMedium,
+                color = WingmarkTheme.colors.primary,
+            )
+            WingmarkText(
+                text = breedingStatusLabel(species),
+                style = WingmarkTheme.typography.bodyMedium,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+            )
+            WingmarkText(
+                text = species.descriptionShort.ifBlank { "Краткое описание пока не заполнено." },
                 style = WingmarkTheme.typography.bodyLarge,
                 color = WingmarkTheme.colors.onSurfaceVariant,
             )
         }
     }
 }
+
+private fun breedingStatusLabel(species: Species): String =
+    when (species.breedingStatus) {
+        com.wingmark.core.model.BreedingStatus.NESTING -> "Гнездится в России"
+        com.wingmark.core.model.BreedingStatus.MIGRANT -> "Пролётный вид"
+        com.wingmark.core.model.BreedingStatus.VAGRANT -> "Залётный вид"
+        com.wingmark.core.model.BreedingStatus.EXTINCT_LOCAL -> "Локально исчезнувший"
+    }
 
 private fun formatCoordinates(
     latitude: Double,

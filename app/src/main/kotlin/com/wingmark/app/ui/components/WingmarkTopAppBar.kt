@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,7 +41,7 @@ fun WingmarkTopAppBar(
             if (onNavigateBack != null) {
                 WingmarkIconButton(
                     onClick = onNavigateBack,
-                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                    icon = WingmarkIcons.Back,
                     contentDescription = "Назад",
                 )
             } else {

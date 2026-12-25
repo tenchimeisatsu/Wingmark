@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,7 +48,7 @@ fun WingmarkRecordButton(
             contentAlignment = Alignment.Center,
         ) {
             WingmarkIcon(
-                imageVector = if (recording) Icons.Filled.Stop else Icons.Filled.Mic,
+                imageVector = if (recording) WingmarkIcons.Stop else WingmarkIcons.Mic,
                 contentDescription = contentDescription,
                 tint = WingmarkTheme.colors.onPrimary,
                 modifier = Modifier.size(36.dp),

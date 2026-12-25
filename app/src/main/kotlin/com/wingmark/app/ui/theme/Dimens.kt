@@ -9,9 +9,9 @@ object WingmarkDimens {
     val listCardSpacing = 6.dp
     val primaryButtonHeight = 52.dp
     val screenTitleBottom = 8.dp
-    val iconAvatarSize = 44.dp
-    /** Divider inset aligned with list row leading avatar (row pad + avatar + gap). */
-    val listRowDividerIndent = 72.dp
+    val iconAvatarSize = 56.dp
+    /** Divider inset aligned with list row leading photo (row pad + photo + gap). */
+    val listRowDividerIndent = 86.dp
     /** Thumb-friendly bottom padding above system nav (One UI interaction zone). */
     val interactionBottom = 28.dp
     val listGroupBottom = 16.dp

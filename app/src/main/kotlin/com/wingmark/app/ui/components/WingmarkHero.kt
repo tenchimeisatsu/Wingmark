@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +37,7 @@ fun WingmarkIdentifyHero(
     ) {
         val recordSubtitle =
             if (soundIdOnline) {
-                "Определение по голосу · 3–10 секунд"
+                "Бесплатное распознавание · нужен интернет · 3–10 секунд"
             } else {
                 "Нужен интернет · без сети доступен подбор ниже"
             }
@@ -99,7 +96,7 @@ fun WingmarkIdentifyHero(
                             contentAlignment = Alignment.Center,
                         ) {
                             WingmarkIcon(
-                                imageVector = Icons.Outlined.Mic,
+                                imageVector = WingmarkIcons.Mic,
                                 contentDescription = null,
                                 tint = WingmarkTheme.colors.onSurfaceVariant,
                                 modifier = Modifier.size(28.dp),
@@ -151,7 +148,7 @@ fun WingmarkIdentifyHero(
                         contentAlignment = Alignment.Center,
                     ) {
                         WingmarkIcon(
-                            imageVector = Icons.Outlined.Tune,
+                            imageVector = WingmarkIcons.Tune,
                             contentDescription = null,
                             tint = WingmarkTheme.colors.onSecondaryContainer,
                             modifier = Modifier.size(24.dp),
@@ -197,7 +194,7 @@ private fun IdentifyHeroRecordRow(
                 contentAlignment = Alignment.Center,
             ) {
                 WingmarkIcon(
-                    imageVector = Icons.Outlined.Mic,
+                    imageVector = WingmarkIcons.Mic,
                     contentDescription = null,
                     tint = iconTint,
                     modifier = Modifier.size(28.dp),

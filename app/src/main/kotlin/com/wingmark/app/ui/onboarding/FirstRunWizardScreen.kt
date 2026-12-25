@@ -120,18 +120,18 @@ private fun WelcomeStepContent() {
     )
     WingmarkText(
         text =
-            "Справочник птиц России, журнал встреч и определение по голосу — всё в одном приложении.",
+            "Личный дневник птиц России: справочник, журнал встреч и подсказки по голосу.",
         style = WingmarkTheme.typography.bodyLarge,
         color = WingmarkTheme.colors.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
     )
     OnboardingInfoCard(
         title = "Работает без сети",
-        body = "После загрузки справочника доступны поиск, журнал и подбор по описанию.",
+        body = "Справочник уже в приложении: поиск, журнал и подбор по описанию работают без сети.",
     )
     OnboardingInfoCard(
         title = "Интернет понадобится",
-        body = "Для определения по голосу, карты и скачивания справочника.",
+        body = "Для карты OpenStreetMap, фото видов, погоды и распознавания записи.",
     )
     WingmarkText(
         text =

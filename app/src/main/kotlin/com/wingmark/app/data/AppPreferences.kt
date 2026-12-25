@@ -29,6 +29,11 @@ class AppPreferences
                 ThemeMode.fromStorage(prefs[THEME_MODE])
             }
 
+        val themePalette: Flow<ThemePalette> =
+            context.settingsDataStore.data.map { prefs ->
+                ThemePalette.fromStorage(prefs[THEME_PALETTE])
+            }
+
         val firstRunCompleted: Flow<Boolean> =
             context.settingsDataStore.data.map { prefs ->
                 prefs[FIRST_RUN_COMPLETED] ?: false
@@ -47,6 +52,12 @@ class AppPreferences
         suspend fun setThemeMode(mode: ThemeMode) {
             context.settingsDataStore.edit { prefs ->
                 prefs[THEME_MODE] = mode.storageValue
+            }
+        }
+
+        suspend fun setThemePalette(palette: ThemePalette) {
+            context.settingsDataStore.edit { prefs ->
+                prefs[THEME_PALETTE] = palette.storageValue
             }
         }
 
@@ -89,6 +100,7 @@ class AppPreferences
 
         companion object {
             val THEME_MODE = stringPreferencesKey("theme_mode")
+            val THEME_PALETTE = stringPreferencesKey("theme_palette")
             val FIRST_RUN_COMPLETED = booleanPreferencesKey("first_run_completed")
             val CATALOG_VERSION = stringPreferencesKey("catalog_version")
             val CATALOG_IMPORTED = booleanPreferencesKey("catalog_imported")

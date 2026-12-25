@@ -1,5 +1,2 @@
-# Copy to local.properties (gitignored) and fill in paths / keys.
+# Copy to local.properties (gitignored) and fill in the Android SDK path.
 sdk.dir=/path/to/Android/sdk
-
-# Yandex MapKit mobile SDK key — https://yandex.com/maps-api/products/mapkit
-yandex.mapkit.api.key=

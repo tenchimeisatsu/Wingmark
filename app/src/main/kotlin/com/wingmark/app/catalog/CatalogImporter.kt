@@ -21,12 +21,27 @@ class CatalogImporter
         private val catalogSpeciesIndexSource: RoomCatalogSpeciesIndexSource,
     ) {
         suspend fun importIfNeeded() {
-            if (appPreferences.isCatalogImported()) {
+            val assetVersion = readAssetCatalogVersion()
+            val storedVersion = appPreferences.getCatalogVersionOrNull()
+            val packInstalled = appPreferences.isCatalogDownloadCompleted()
+            if (appPreferences.isCatalogImported() && (packInstalled || storedVersion == assetVersion)) {
                 importTraitsFromAssetsIfEmpty()
                 return
             }
             reimportFromAssets(markImported = true)
         }
+
+        private fun readAssetCatalogVersion(): String =
+            try {
+                val json =
+                    context.assets
+                        .open(SPECIES_ASSET_PATH)
+                        .bufferedReader()
+                        .use { it.readText() }
+                CatalogJsonParser.parseSpeciesCatalog(json).catalogVersion
+            } catch (_: Exception) {
+                ""
+            }
 
         suspend fun reimportFromAssets(markImported: Boolean = false) {
             try {
