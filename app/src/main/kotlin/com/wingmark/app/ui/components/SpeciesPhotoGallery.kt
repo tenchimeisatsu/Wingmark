@@ -69,6 +69,7 @@ fun SpeciesPhotoGallery(
                             Modifier
                                 .fillMaxSize()
                                 .clickable { fullscreenIndex = page },
+                        contentScale = ContentScale.Fit,
                     )
                 }
                 val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
@@ -117,7 +118,7 @@ fun SpeciesPhotoGallery(
                             .fillMaxWidth()
                             .height(galleryHeight),
                     shape = SpeciesThumbnailShape.RoundedRect,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                 )
             }
         }
@@ -134,8 +135,7 @@ fun SpeciesPhotoGallery(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(WingmarkTheme.colors.background)
-                        .clickable { fullscreenIndex = null },
+                        .background(androidx.compose.ui.graphics.Color.Black),
             ) {
                 HorizontalPager(
                     state = pagerState,
@@ -148,6 +148,24 @@ fun SpeciesPhotoGallery(
                         contentScale = ContentScale.Fit,
                     )
                 }
+                WingmarkText(
+                    text = "${pagerState.currentPage + 1} / ${photos.size}",
+                    style = WingmarkTheme.typography.titleMedium,
+                    color = androidx.compose.ui.graphics.Color.White,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 20.dp),
+                )
+                com.wingmark.app.ui.components.WingmarkIconButton(
+                    onClick = { fullscreenIndex = null },
+                    icon = WingmarkIcons.Close,
+                    contentDescription = "Закрыть",
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp),
+                )
             }
         }
     }

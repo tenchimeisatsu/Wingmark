@@ -13,15 +13,11 @@ import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
-import com.wingmark.app.ui.components.WingmarkTextButton
 import com.wingmark.app.ui.components.WingmarkListCard
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.theme.WingmarkDimens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -29,8 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.ConfidenceChip
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
-import com.wingmark.app.ui.sighting.SaveSightingSheet
-import com.wingmark.app.ui.sighting.SoundSightingContext
 
 @Composable
 fun SoundResultsScreen(
@@ -38,25 +32,11 @@ fun SoundResultsScreen(
     onNavigateToSpeciesDetail: (speciesId: String) -> Unit,
     onNavigateToManualWizard: () -> Unit,
     onNavigateToManualSearch: () -> Unit,
-    onSavedToJournal: () -> Unit,
+    onLogSighting: (speciesId: String, audioFilePath: String, confidence: Float) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SoundResultsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var soundSaveContext by remember { mutableStateOf<SoundSightingContext?>(null) }
-
-    soundSaveContext?.let { context ->
-        SaveSightingSheet(
-            fromSoundId = context,
-            onDismiss = { soundSaveContext = null },
-            onSaved = {
-                soundSaveContext = null
-                viewModel.clearIdentifySession()
-                onSavedToJournal()
-            },
-        )
-    }
-
     WingmarkSecondaryScaffold(
         modifier = modifier,
         title = "Кто на записи?",
@@ -105,66 +85,54 @@ fun SoundResultsScreen(
                         )
                     }
                     items(uiState.rows, key = { it.speciesId }) { row ->
-                        val expanded = uiState.expandedSpeciesId == row.speciesId
                         WingmarkListCard {
                             Column(
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .animateContentSize(),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 SpeciesRow(
                                     speciesId = row.speciesId,
                                     thumbnailAsset = row.thumbnailAsset,
                                     commonNameRu = row.commonNameRu,
                                     scientificName = row.scientificName,
-                                    showChevron = false,
-                                    onClick = { viewModel.toggleExpanded(row.speciesId) },
+                                    showChevron = true,
+                                    onClick = { onNavigateToSpeciesDetail(row.speciesId) },
                                 )
+                                row.descriptionShort?.let { text ->
+                                    WingmarkText(
+                                        text = text,
+                                        style = WingmarkTheme.typography.bodySmall,
+                                        color = WingmarkTheme.colors.onSurfaceVariant,
+                                        modifier =
+                                            Modifier.padding(
+                                                start = WingmarkDimens.listRowDividerIndent,
+                                                end = WingmarkTheme.screenHorizontal,
+                                            ),
+                                    )
+                                }
                                 ConfidenceChip(
                                     percent = row.confidencePercent,
                                     modifier =
                                         Modifier.padding(
                                             start = WingmarkDimens.listRowDividerIndent,
                                             end = WingmarkTheme.screenHorizontal,
-                                            bottom = if (expanded) 0.dp else 12.dp,
+                                            bottom = 8.dp,
                                         ),
                                 )
-                                if (expanded) {
-                                    Column(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .padding(
-                                                    start = WingmarkTheme.screenHorizontal,
-                                                    end = WingmarkTheme.screenHorizontal,
-                                                    bottom = 16.dp,
-                                                ),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        WingmarkTextButton(
-                                            text = "Открыть вид",
-                                            onClick = { onNavigateToSpeciesDetail(row.speciesId) },
-                                        )
-                                        val audioPath = viewModel.recordedAudioFilePath()
-                                        WingmarkPrimaryButton(
-                                            text = "Записать встречу",
-                                            onClick = {
-                                                if (audioPath != null) {
-                                                    soundSaveContext =
-                                                        SoundSightingContext(
-                                                            speciesId = row.speciesId,
-                                                            commonNameRu = row.commonNameRu,
-                                                            scientificName = row.scientificName,
-                                                            audioFilePath = audioPath,
-                                                            confidence = row.confidence,
-                                                        )
-                                                }
-                                            },
-                                            enabled = audioPath != null,
-                                        )
-                                    }
-                                }
+                                val audioPath = viewModel.recordedAudioFilePath()
+                                WingmarkPrimaryButton(
+                                    text = "Записать встречу",
+                                    onClick = {
+                                        if (audioPath != null) {
+                                            onLogSighting(row.speciesId, audioPath, row.confidence)
+                                        }
+                                    },
+                                    enabled = audioPath != null,
+                                    modifier =
+                                        Modifier.padding(
+                                            horizontal = WingmarkTheme.screenHorizontal,
+                                            vertical = 8.dp,
+                                        ),
+                                )
                             }
                         }
                     }

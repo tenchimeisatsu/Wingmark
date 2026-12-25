@@ -165,10 +165,14 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                             navController.navigate(Routes.MANUAL_WIZARD)
                         },
                         onNavigateToManualSearch = { openCatalogTab() },
-                        onSavedToJournal = {
-                            navController.popBackStack(
-                                route = Routes.FIELD_HOME,
-                                inclusive = false,
+                        onLogSighting = { speciesId, audio, confidence ->
+                            navController.navigate(
+                                Routes.logSighting(
+                                    speciesId = speciesId,
+                                    audioFilePath = audio,
+                                    confidence = confidence,
+                                    source = "birdnet",
+                                ),
                             )
                         },
                     )
@@ -220,6 +224,39 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                 arguments =
                     listOf(
                         navArgument("speciesId") { type = NavType.StringType },
+                        navArgument("audio") {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                        navArgument("confidence") {
+                            type = NavType.StringType
+                            defaultValue = ""
+                        },
+                        navArgument("source") {
+                            type = NavType.StringType
+                            defaultValue = "manual"
+                        },
+                    ),
+            ) {
+                LogSightingScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
+                    onOpenJournal = {
+                        navController.navigate(Routes.JOURNAL) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable(
+                route = Routes.EDIT_SIGHTING,
+                arguments =
+                    listOf(
+                        navArgument("sightingId") { type = NavType.StringType },
                     ),
             ) {
                 LogSightingScreen(
@@ -246,6 +283,9 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                 SightingDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onOpenSpecies = { speciesId -> openSpecies(speciesId) },
+                    onEditSighting = { sightingId ->
+                        navController.navigate(Routes.editSighting(sightingId))
+                    },
                 )
             }
             composable(Routes.MORE) {

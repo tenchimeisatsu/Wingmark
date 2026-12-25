@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -63,6 +64,7 @@ object WingmarkIcons {
     val Stop: ImageVector = Icons.Outlined.Stop
     val Bird: ImageVector by lazy { birdSilhouette() }
     val Check: ImageVector = Icons.Outlined.Check
+    val Close: ImageVector = Icons.Outlined.Close
     val Calendar: ImageVector = Icons.Outlined.CalendarMonth
     val Clock: ImageVector = Icons.Outlined.Schedule
     val MyLocation: ImageVector = Icons.Outlined.Place

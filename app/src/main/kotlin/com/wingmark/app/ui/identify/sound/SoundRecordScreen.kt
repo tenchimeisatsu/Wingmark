@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.WingmarkDialog
 import com.wingmark.app.ui.components.WingmarkLoadingBlock
+import com.wingmark.app.ui.components.WingmarkDangerButton
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkRecordButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -56,6 +59,12 @@ fun SoundRecordScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmLeave by remember { mutableStateOf(false) }
+    val networkOnline = com.wingmark.app.network.rememberNetworkOnline()
+    LaunchedEffect(networkOnline) {
+        if (!networkOnline) {
+            viewModel.markOfflineIfIdle()
+        }
+    }
 
     BackHandler(enabled = uiState.phase == SoundRecordPhase.Recording) {
         confirmLeave = true
@@ -115,7 +124,8 @@ fun SoundRecordScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .padding(horizontal = WingmarkTheme.screenHorizontal)
-                    .navigationBarsPadding(),
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             WingmarkText(
@@ -176,7 +186,7 @@ fun SoundRecordScreen(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(24.dp))
 
             when (uiState.phase) {
                 SoundRecordPhase.OfflineUnavailable -> {
@@ -240,7 +250,7 @@ fun SoundRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        WingmarkPrimaryButton(
+                        WingmarkDangerButton(
                             text = "Остановить запись",
                             onClick = { viewModel.stopRecording() },
                         )

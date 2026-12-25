@@ -21,12 +21,25 @@ object Routes {
     const val MORE_IMPORT = "more/import"
 
     const val SPECIES_DETAIL = "species/{speciesId}"
-    const val LOG_SIGHTING = "sighting/new/{speciesId}"
+    const val LOG_SIGHTING =
+        "sighting/new/{speciesId}?audio={audio}&confidence={confidence}&source={source}"
+    const val EDIT_SIGHTING = "sighting/edit/{sightingId}"
     const val SIGHTING_DETAIL = "sighting/{sightingId}"
 
     fun speciesDetail(speciesId: String): String = "species/$speciesId"
 
-    fun logSighting(speciesId: String): String = "sighting/new/$speciesId"
+    fun logSighting(
+        speciesId: String,
+        audioFilePath: String? = null,
+        confidence: Float? = null,
+        source: String = "manual",
+    ): String {
+        val audio = android.net.Uri.encode(audioFilePath.orEmpty())
+        val conf = confidence?.toString().orEmpty()
+        return "sighting/new/$speciesId?audio=$audio&confidence=$conf&source=$source"
+    }
+
+    fun editSighting(sightingId: String): String = "sighting/edit/$sightingId"
 
     fun sightingDetail(sightingId: String): String = "sighting/$sightingId"
 }

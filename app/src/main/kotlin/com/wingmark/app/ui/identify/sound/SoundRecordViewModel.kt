@@ -61,6 +61,12 @@ class SoundRecordViewModel
         private var levelCollectJob: Job? = null
         private var durationCollectJob: Job? = null
 
+        fun markOfflineIfIdle() {
+            if (_uiState.value.phase == SoundRecordPhase.Idle) {
+                _uiState.update { it.copy(phase = SoundRecordPhase.OfflineUnavailable) }
+            }
+        }
+
         fun startRecording() {
             if (_uiState.value.phase == SoundRecordPhase.Recording) return
             levelCollectJob?.cancel()

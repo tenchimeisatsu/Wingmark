@@ -86,17 +86,33 @@ fun LogSightingScreen(
             }
         }
 
-    LaunchedEffect(species?.id) {
+    LaunchedEffect(logViewModel.editSightingId, species?.id) {
+        if (uiState.savedConfirmation || uiState.speciesId.isNotBlank()) return@LaunchedEffect
+        val editId = logViewModel.editSightingId
+        if (!editId.isNullOrBlank()) {
+            saveViewModel.loadForEdit(editId)
+            return@LaunchedEffect
+        }
         val item = species ?: return@LaunchedEffect
+        val source =
+            if (logViewModel.idSource == "birdnet") {
+                com.wingmark.core.model.IdSource.BIRDNET
+            } else {
+                com.wingmark.core.model.IdSource.MANUAL
+            }
         saveViewModel.prepare(
             speciesId = item.id,
             commonNameRu = item.commonNameRu,
             scientificName = item.scientificName,
+            audioFilePath = logViewModel.audioFilePath,
+            idConfidence = logViewModel.idConfidence,
+            idSource = source,
         )
     }
 
-    LaunchedEffect(species?.id, hasLocationPermission) {
-        if (species == null) return@LaunchedEffect
+    LaunchedEffect(species?.id, logViewModel.editSightingId, hasLocationPermission) {
+        if (species == null && logViewModel.editSightingId.isNullOrBlank()) return@LaunchedEffect
+        if (logViewModel.editSightingId != null) return@LaunchedEffect
         if (hasLocationPermission) {
             saveViewModel.fetchLocation()
         } else {
@@ -107,6 +123,8 @@ fun LogSightingScreen(
     if (uiState.savedConfirmation) {
         SightingSavedConfirmation(
             speciesName = species?.commonNameRu ?: uiState.commonNameRu,
+            observedAtEpochMillis = uiState.observedAtEpochMillis,
+            placeLabel = uiState.placeLabel,
             onOpenSpecies = onSaved,
             onOpenJournal = onOpenJournal,
         )
@@ -115,7 +133,11 @@ fun LogSightingScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = species?.commonNameRu ?: "Новая встреча",
+        title =
+            when {
+                uiState.isEditing -> "Правка встречи"
+                else -> species?.commonNameRu ?: "Новая встреча"
+            },
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         Column(
@@ -184,13 +206,13 @@ fun LogSightingScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DateTimeChoiceButton(
-                        text = "Изменить дату",
+                        text = "Дата",
                         icon = com.wingmark.app.ui.components.WingmarkIcons.Calendar,
                         onClick = { showDatePicker = true },
                         modifier = Modifier.weight(1f),
                     )
                     DateTimeChoiceButton(
-                        text = "Изменить время",
+                        text = "Время",
                         icon = com.wingmark.app.ui.components.WingmarkIcons.Clock,
                         onClick = { showTimePicker = true },
                         modifier = Modifier.weight(1f),
@@ -215,8 +237,6 @@ fun LogSightingScreen(
                 WingmarkText(
                     text =
                         when {
-                            uiState.location is SightingLocationUi.Coordinates &&
-                                uiState.placeLabel.isNotBlank() -> "Текущее место: ${uiState.placeLabel}"
                             uiState.location is SightingLocationUi.PermissionDenied ||
                                 uiState.location is SightingLocationUi.Unavailable ->
                                 "Место не сохранится, если не указать название"
@@ -225,23 +245,33 @@ fun LogSightingScreen(
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
+                FieldLabel("Другое место")
                 WingmarkTextField(
                     value = uiState.placeQuery,
                     onValueChange = saveViewModel::onPlaceQueryChange,
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = "Найти адрес или место",
                 )
-                uiState.placeSuggestions.forEach { hit ->
+                if (uiState.isSearchingPlace) {
                     WingmarkText(
-                        text = hit.label,
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.primary,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { saveViewModel.applyPlaceHit(hit) }
-                                .padding(vertical = 6.dp),
+                        text = "Ищем…",
+                        style = WingmarkTheme.typography.bodySmall,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
                     )
+                }
+                uiState.placeSuggestions.forEach { hit ->
+                    WingmarkSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { saveViewModel.applyPlaceHit(hit) },
+                        shape = WingmarkTheme.shapes.medium,
+                        color = WingmarkTheme.colors.surface,
+                    ) {
+                        WingmarkText(
+                            text = hit.label,
+                            style = WingmarkTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -330,8 +360,8 @@ fun LogSightingScreen(
     if (uiState.showMapPicker) {
         PlaceMapPickerDialog(
             mapProvider = logViewModel.mapProvider,
-            latitude = uiState.latitude.takeIf { it != 0.0 } ?: 55.7558,
-            longitude = uiState.longitude.takeIf { it != 0.0 } ?: 37.6173,
+            latitude = uiState.latitude,
+            longitude = uiState.longitude,
             onDismiss = { saveViewModel.setMapPickerVisible(false) },
             onPick = { lat, lon -> saveViewModel.applyMapPoint(lat, lon) },
         )
@@ -378,6 +408,8 @@ private fun DateTimeChoiceButton(
 @Composable
 private fun SightingSavedConfirmation(
     speciesName: String,
+    observedAtEpochMillis: Long,
+    placeLabel: String,
     onOpenSpecies: () -> Unit,
     onOpenJournal: () -> Unit,
 ) {
@@ -397,7 +429,18 @@ private fun SightingSavedConfirmation(
             text = speciesName.ifBlank { "Запись сохранена в журнале." },
             style = WingmarkTheme.typography.bodyLarge,
             color = WingmarkTheme.colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        WingmarkText(
+            text =
+                listOfNotNull(
+                    dateFormatter.format(Instant.ofEpochMilli(observedAtEpochMillis)) +
+                        ", " + timeFormatter.format(Instant.ofEpochMilli(observedAtEpochMillis)),
+                    placeLabel.takeIf { it.isNotBlank() },
+                ).joinToString(" · "),
+            style = WingmarkTheme.typography.bodyMedium,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp, bottom = 24.dp),
         )
         WingmarkPrimaryButton(
             text = "Открыть вид",
@@ -434,28 +477,29 @@ private fun PlaceMapPickerDialog(
                     style = WingmarkTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                mapProvider.MapView(
-                    state =
-                        com.wingmark.core.map.MapViewState(
-                            pins =
-                                listOf(
-                                    com.wingmark.core.map.MapPin(
-                                        id = "pick",
+                val hasPoint = latitude != 0.0 || longitude != 0.0
+                if (!hasPoint) {
+                    WingmarkText(
+                        text = "Сначала найдите своё место или введите адрес. Карта без точки не открывается на чужом городе.",
+                        style = WingmarkTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    mapProvider.MapView(
+                        state =
+                            com.wingmark.core.map.MapViewState(
+                                pins = emptyList(),
+                                camera =
+                                    com.wingmark.core.map.MapCamera(
                                         latitude = latitude,
                                         longitude = longitude,
-                                        title = "Место встречи",
+                                        zoom = 15f,
                                     ),
-                                ),
-                            camera =
-                                com.wingmark.core.map.MapCamera(
-                                    latitude = latitude,
-                                    longitude = longitude,
-                                    zoom = 15f,
-                                ),
-                        ),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    onMapClick = onPick,
-                )
+                            ),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        onMapClick = onPick,
+                    )
+                }
                 WingmarkSecondaryButton(
                     text = "Закрыть",
                     onClick = onDismiss,

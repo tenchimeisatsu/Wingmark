@@ -40,7 +40,9 @@ fun WingmarkTabScreen(
                         ),
             )
         }
-        Column(modifier = Modifier.fillMaxSize(), content = content)
+        WingmarkReadableBox(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize(), content = content)
+        }
     }
 }
 

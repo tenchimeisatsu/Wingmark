@@ -39,7 +39,7 @@ import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.theme.WingmarkTheme
 
-private val LeadingSlotSize = 32.dp
+private val LeadingSlotSize = 48.dp
 
 @Composable
 fun TraitOptionLeading(
@@ -55,6 +55,7 @@ fun TraitOptionLeading(
             SpeciesTraitKeys.SIZE -> BirdSizeIndicator(value)
             SpeciesTraitKeys.PRIMARY_COLOR, SpeciesTraitKeys.LEG_COLOR ->
                 PlumageColorSwatch(value)
+            SpeciesTraitKeys.BEAK_SHAPE -> Unit
             else ->
                 TraitOptionIcon(
                     imageVector = iconForTraitValue(traitKey, value),
@@ -109,13 +110,13 @@ private fun birdSizeIconRes(value: String): Int =
 
 private fun birdSizeIconDp(value: String): Dp =
     when (value) {
-        "tiny" -> 20.dp
-        "sparrow" -> 22.dp
-        "thrush" -> 24.dp
-        "crow" -> 26.dp
-        "goose" -> 28.dp
-        "eagle" -> 30.dp
-        else -> 24.dp
+        "tiny" -> 28.dp
+        "sparrow" -> 32.dp
+        "thrush" -> 36.dp
+        "crow" -> 40.dp
+        "goose" -> 44.dp
+        "eagle" -> 48.dp
+        else -> 36.dp
     }
 
 @Composable

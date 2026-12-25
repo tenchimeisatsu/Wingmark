@@ -1,21 +1,21 @@
 package com.wingmark.app.catalog
 
-/** Короткая полевая справка из Wikipedia: без простыни текста. */
+/** Полевая справка из Wikipedia: больше полезного текста, без простыни. */
 object SpeciesFieldGuide {
     fun shorten(article: SpeciesReferenceArticle): SpeciesReferenceArticle {
         val sections =
             article.sections
                 .mapNotNull { section ->
                     val title = mapTitle(section.title) ?: return@mapNotNull null
-                    val sentenceLimit = if (title == "Голос") 2 else 3
-                    val charLimit = if (title == "Голос") 220 else 360
+                    val sentenceLimit = if (title == "Голос") 4 else 6
+                    val charLimit = if (title == "Голос") 420 else 720
                     val body = takeSentences(section.body, sentenceLimit, charLimit)
                     if (body.isBlank()) null else SpeciesWikiSection(title, body)
                 }
                 .distinctBy { it.title }
-                .take(5)
+                .take(7)
         return article.copy(
-            lead = takeSentences(article.lead, 4, 480),
+            lead = takeSentences(article.lead, 6, 900),
             sections = sections,
         )
     }

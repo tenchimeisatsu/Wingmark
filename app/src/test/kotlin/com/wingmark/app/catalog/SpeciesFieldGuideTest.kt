@@ -26,7 +26,7 @@ class SpeciesFieldGuideTest {
         val short = SpeciesFieldGuide.shorten(article)
 
         assertTrue(short.lead.contains("Первое предложение"))
-        assertFalse(short.lead.contains("Пятое предложение"))
+        assertTrue(short.lead.contains("Пятое предложение"))
         assertEquals(listOf("Голос"), short.sections.map { it.title })
         assertEquals("Wikipedia", SpeciesFieldGuide.sourceLine(short))
     }

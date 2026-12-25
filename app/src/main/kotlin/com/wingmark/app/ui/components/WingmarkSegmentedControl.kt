@@ -72,9 +72,9 @@ fun <T> WingmarkSegmentedControl(
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                         ),
                     color = textColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    softWrap = false,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = true,
                     textAlign = TextAlign.Center,
                     modifier =
                         Modifier

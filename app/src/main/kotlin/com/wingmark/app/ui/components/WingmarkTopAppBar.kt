@@ -52,7 +52,7 @@ fun WingmarkTopAppBar(
                 style = WingmarkTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = WingmarkTheme.colors.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier

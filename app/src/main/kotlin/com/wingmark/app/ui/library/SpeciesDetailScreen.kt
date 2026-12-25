@@ -15,10 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -33,7 +30,7 @@ import com.wingmark.app.catalog.familyLabelRu
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.components.SpeciesPhotoGallery
 import com.wingmark.app.ui.components.WingmarkListRow
-import com.wingmark.app.ui.components.WingmarkSegmentedControl
+import com.wingmark.app.ui.components.WingmarkLoadingBlock
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.components.WingmarkText
@@ -100,7 +97,6 @@ fun SpeciesDetailContent(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var tab by rememberSaveable { mutableIntStateOf(0) }
     WingmarkSecondaryScaffold(
         modifier = modifier,
         title = species?.commonNameRu ?: "Вид",
@@ -113,6 +109,12 @@ fun SpeciesDetailContent(
                     .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (species == null) {
+                WingmarkLoadingBlock(
+                    message = "Открываем вид…",
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
             LazyColumn(
                 modifier =
                     Modifier
@@ -121,7 +123,6 @@ fun SpeciesDetailContent(
                         .fillMaxWidth(),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
-                if (species != null) {
                     item {
                         SpeciesPhotoGallery(
                             species = species,
@@ -140,17 +141,12 @@ fun SpeciesDetailContent(
                                     ),
                         ) {
                             WingmarkText(
-                                text = species.commonNameRu,
-                                style = WingmarkTheme.typography.headlineMedium,
-                            )
-                            WingmarkText(
                                 text = species.scientificName,
                                 style =
                                     WingmarkTheme.typography.titleMedium.copy(
                                         fontStyle = FontStyle.Italic,
                                     ),
                                 color = WingmarkTheme.colors.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 4.dp),
                             )
                             WingmarkText(
                                 text = "${familyLabelRu(species.familyRu)} · ${breedingStatusLabel(species)}",
@@ -158,15 +154,8 @@ fun SpeciesDetailContent(
                                 color = WingmarkTheme.colors.primary,
                                 modifier = Modifier.padding(top = 4.dp),
                             )
-                            WingmarkSegmentedControl(
-                                options = listOf(0 to "Справка", 1 to "Встречи"),
-                                selected = tab,
-                                onSelected = { tab = it },
-                                modifier = Modifier.padding(top = 12.dp),
-                            )
                         }
                     }
-                    if (tab == 0) {
                     item {
                         Column(
                             modifier =
@@ -177,11 +166,23 @@ fun SpeciesDetailContent(
                                         vertical = 16.dp,
                                     ),
                         ) {
+                            if (species.descriptionShort.isNotBlank()) {
+                                WingmarkText(
+                                    text = "Как узнать",
+                                    style = WingmarkTheme.typography.titleMedium,
+                                )
+                                WingmarkText(
+                                    text = species.descriptionShort,
+                                    style = WingmarkTheme.typography.bodyLarge,
+                                    color = WingmarkTheme.colors.onSurface,
+                                    modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
+                                )
+                            }
                             when {
                                 article != null -> {
                                     if (article.lead.isNotBlank()) {
                                         WingmarkText(
-                                            text = "Как узнать",
+                                            text = "О виде",
                                             style = WingmarkTheme.typography.titleMedium,
                                         )
                                         WingmarkText(
@@ -217,38 +218,24 @@ fun SpeciesDetailContent(
                                                     )
                                                 },
                                     )
-                                    WingmarkText(
-                                        text = "Читать в Wikipedia",
-                                        style = WingmarkTheme.typography.bodySmall,
-                                        color = WingmarkTheme.colors.primary,
-                                        modifier =
-                                            Modifier
-                                                .padding(top = 4.dp)
-                                                .clickable {
-                                                    context.startActivity(
-                                                        Intent(Intent.ACTION_VIEW, Uri.parse(article.sourceUrl)),
-                                                    )
-                                                },
-                                    )
                                 }
                                 referenceLoading -> {
-                                    com.wingmark.app.ui.components.WingmarkLoadingBlock(
+                                    WingmarkLoadingBlock(
                                         message = "Загружаем справку…",
                                     )
                                 }
                                 else -> {
-                                    WingmarkText(
-                                        text = "Без сети полной справки нет. Смотрите фото.",
-                                        style = WingmarkTheme.typography.bodyMedium,
-                                        color = WingmarkTheme.colors.onSurfaceVariant,
-                                    )
+                                    if (species.descriptionShort.isBlank()) {
+                                        WingmarkText(
+                                            text = "Короткой справки в каталоге нет. Смотрите фото и семейство.",
+                                            style = WingmarkTheme.typography.bodyMedium,
+                                            color = WingmarkTheme.colors.onSurfaceVariant,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
-                    }
-                }
-                if (tab == 1) {
                 item {
                     Column(
                         modifier =
@@ -262,7 +249,7 @@ fun SpeciesDetailContent(
                                 if (sightings.isEmpty()) {
                                     "Встреч пока нет"
                                 } else {
-                                    "${sightings.size} ${if (sightings.size == 1) "встреча" else "встреч"} этого вида"
+                                    "${sightings.size} ${sightingWord(sightings.size)} этого вида"
                                 },
                             style = WingmarkTheme.typography.titleMedium,
                         )
@@ -282,7 +269,7 @@ fun SpeciesDetailContent(
                         )
                     }
                 } else {
-                    items(sightings, key = { it.id }) { sighting ->
+                    items(sightings.take(3), key = { it.id }) { sighting ->
                         WingmarkListRow(
                             headline = sightingDateTimeFormatter.format(Instant.ofEpochMilli(sighting.observedAtEpoch)),
                             supporting =
@@ -292,6 +279,20 @@ fun SpeciesDetailContent(
                                 ).joinToString(" · ").ifBlank { null },
                             onClick = { onSightingClick(sighting.id) },
                         )
+                    }
+                    if (sightings.size > 3) {
+                        item {
+                            WingmarkText(
+                                text = "Ещё ${sightings.size - 3} ${sightingWord(sightings.size - 3)}",
+                                style = WingmarkTheme.typography.bodyMedium,
+                                color = WingmarkTheme.colors.onSurfaceVariant,
+                                modifier =
+                                    Modifier.padding(
+                                        horizontal = WingmarkTheme.screenHorizontal,
+                                        vertical = 4.dp,
+                                    ),
+                            )
+                        }
                     }
                     item {
                         WingmarkText(
@@ -312,7 +313,7 @@ fun SpeciesDetailContent(
                         )
                     }
                 }
-                }
+            }
             }
             if (species != null) {
                 WingmarkPrimaryButton(
@@ -394,6 +395,17 @@ private fun breedingStatusLabel(species: Species): String =
         BreedingStatus.VAGRANT -> "залётный вид"
         BreedingStatus.EXTINCT_LOCAL -> "локально исчезнувший"
     }
+
+private fun sightingWord(count: Int): String {
+    val mod100 = count % 100
+    val mod10 = count % 10
+    return when {
+        mod100 in 11..14 -> "встреч"
+        mod10 == 1 -> "встреча"
+        mod10 in 2..4 -> "встречи"
+        else -> "встреч"
+    }
+}
 
 private fun pointsWord(count: Int): String {
     val mod100 = count % 100

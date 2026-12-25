@@ -57,7 +57,13 @@ fun FieldScreen(
             }
             item {
                 WingmarkIdentifyHero(
-                    onRecordSound = onNavigateToSoundRecord,
+                    onRecordSound = {
+                        if (soundIdOnline) {
+                            onNavigateToSoundRecord()
+                        } else {
+                            onNavigateToManualWizard()
+                        }
+                    },
                     onManualWizard = onNavigateToManualWizard,
                     soundIdOnline = soundIdOnline,
                 )

@@ -54,7 +54,7 @@ fun MoreScreen(
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Настройки",
-                        subtitle = "Светлая или тёмная тема",
+                        subtitle = "Схема и светлая или тёмная тема",
                         icon = WingmarkIcons.Settings,
                         onClick = onNavigateToSettings,
                     )

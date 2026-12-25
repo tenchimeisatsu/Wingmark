@@ -44,7 +44,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wingmark.app.ui.sighting.SaveSightingSheet
 import com.wingmark.core.map.OpenStreetMapLinks
 import com.wingmark.core.model.IdSource
 import java.io.File
@@ -64,24 +63,12 @@ private val detailDateTimeFormatter =
 fun SightingDetailScreen(
     onNavigateBack: () -> Unit,
     onOpenSpecies: (speciesId: String) -> Unit = {},
+    onEditSighting: (sightingId: String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SightingDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showEditSheet by remember { mutableStateOf(false) }
-
-    if (showEditSheet && uiState.sighting != null) {
-        SaveSightingSheet(
-            editSightingId = uiState.sighting!!.id,
-            onDismiss = { showEditSheet = false },
-            onSaved = {
-                showEditSheet = false
-                viewModel.refresh()
-            },
-        )
-    }
-
     if (showDeleteDialog) {
         WingmarkDialog(
             onDismissRequest = {
@@ -124,7 +111,7 @@ fun SightingDetailScreen(
         SightingDetailBody(
             innerPadding = innerPadding,
             uiState = uiState,
-            onEdit = { showEditSheet = true },
+            onEdit = { uiState.sighting?.id?.let(onEditSighting) },
             onDelete = { showDeleteDialog = true },
             onNavigateBack = onNavigateBack,
             onOpenSpecies = onOpenSpecies,

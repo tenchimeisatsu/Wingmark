@@ -90,7 +90,7 @@ fun SettingsContent(
             WingmarkListGroup(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     WingmarkText(
-                        text = "Яркость",
+                        text = "Тема",
                         style = WingmarkTheme.typography.titleMedium,
                     )
                     WingmarkSegmentedControl(

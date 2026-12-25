@@ -141,17 +141,25 @@ class SaveSightingViewModel
             _uiState.update { it.copy(placeLabel = placeLabel) }
         }
 
+        private var placeSearchJob: kotlinx.coroutines.Job? = null
+        private var placeSearchGeneration = 0
+
         fun onPlaceQueryChange(query: String) {
             _uiState.update { it.copy(placeQuery = query) }
-            viewModelScope.launch {
-                if (query.trim().length < 2) {
-                    _uiState.update { it.copy(placeSuggestions = emptyList(), isSearchingPlace = false) }
-                    return@launch
+            placeSearchJob?.cancel()
+            val generation = ++placeSearchGeneration
+            placeSearchJob =
+                viewModelScope.launch {
+                    if (query.trim().length < 2) {
+                        _uiState.update { it.copy(placeSuggestions = emptyList(), isSearchingPlace = false) }
+                        return@launch
+                    }
+                    _uiState.update { it.copy(isSearchingPlace = true) }
+                    kotlinx.coroutines.delay(350)
+                    val hits = placeNameResolver.search(query)
+                    if (generation != placeSearchGeneration) return@launch
+                    _uiState.update { it.copy(placeSuggestions = hits, isSearchingPlace = false) }
                 }
-                _uiState.update { it.copy(isSearchingPlace = true) }
-                val hits = placeNameResolver.search(query)
-                _uiState.update { it.copy(placeSuggestions = hits, isSearchingPlace = false) }
-            }
         }
 
         fun applyPlaceHit(hit: PlaceSearchHit) {
@@ -169,7 +177,30 @@ class SaveSightingViewModel
         }
 
         fun setMapPickerVisible(visible: Boolean) {
-            _uiState.update { it.copy(showMapPicker = visible) }
+            if (!visible) {
+                _uiState.update { it.copy(showMapPicker = false) }
+                return
+            }
+            viewModelScope.launch {
+                val state = _uiState.value
+                if (state.latitude == 0.0 && state.longitude == 0.0) {
+                    val coords = deviceLocationReader.readCurrentLocation()
+                    if (coords != null) {
+                        _uiState.update {
+                            it.copy(
+                                latitude = coords.latitude,
+                                longitude = coords.longitude,
+                                location =
+                                    SightingLocationUi.Coordinates(
+                                        coords.latitude,
+                                        coords.longitude,
+                                    ),
+                            )
+                        }
+                    }
+                }
+                _uiState.update { it.copy(showMapPicker = true) }
+            }
         }
 
         fun applyMapPoint(
