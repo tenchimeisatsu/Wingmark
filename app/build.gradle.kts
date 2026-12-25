@@ -1,9 +1,28 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.hilt)
+}
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) {
+        localFile.inputStream().use { load(it) }
+    }
+}
+
+fun debugStoreFile(): java.io.File? {
+    val candidates =
+        listOfNotNull(
+            localProperties.getProperty("wingmark.debugStoreFile"),
+            System.getenv("WINGMARK_DEBUG_STORE"),
+            "/cursor/stores/bc-672339a6-4c8b-46e9-ad55-7d671964585b/internal/signing/wingmark-debug.keystore",
+        )
+    return candidates.map { file(it) }.firstOrNull { it.isFile }
 }
 
 android {
@@ -14,7 +33,7 @@ android {
         applicationId = "com.wingmark.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0"
 
         val catalogPackUrl =
@@ -31,7 +50,21 @@ android {
         buildConfigField("String", "SOUND_ID_API_BASE_URL", "\"$soundIdApiBaseUrl\"")
     }
 
+    signingConfigs {
+        getByName("debug") {
+            debugStoreFile()?.let { store ->
+                storeFile = store
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

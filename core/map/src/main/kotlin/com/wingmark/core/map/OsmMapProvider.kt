@@ -78,7 +78,6 @@ class OsmMapProvider : MapProvider {
                             isTilesScaledToDpi = true
                             minZoomLevel = 3.0
                             maxZoomLevel = 19.0
-                            clipToOutline = true
                             controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
                             mapView = this
                         }
@@ -98,8 +97,10 @@ class OsmMapProvider : MapProvider {
                         }
                     },
                     onRelease = { view ->
-                        view.onPause()
-                        view.onDetach()
+                        runCatching {
+                            view.onPause()
+                            view.onDetach()
+                        }
                     },
                 )
                 Text(

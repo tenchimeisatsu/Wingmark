@@ -1,8 +1,11 @@
 package com.wingmark.app.location
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.LocationManager
+import androidx.core.content.ContextCompat
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.location.LocationServices
@@ -22,10 +25,20 @@ class DefaultDeviceLocationReader
     ) : DeviceLocationReader {
         @SuppressLint("MissingPermission")
         override suspend fun readCurrentLocation(): GeoCoordinates? {
+            if (!hasLocationPermission()) return null
             if (isPlayServicesAvailable()) {
                 readFromFused()?.let { return it }
             }
             return readFromLocationManager()
+        }
+
+        private fun hasLocationPermission(): Boolean {
+            val fine =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+            val coarse =
+                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+            return fine == PackageManager.PERMISSION_GRANTED ||
+                coarse == PackageManager.PERMISSION_GRANTED
         }
 
         private fun isPlayServicesAvailable(): Boolean =
@@ -34,6 +47,12 @@ class DefaultDeviceLocationReader
 
         @SuppressLint("MissingPermission")
         private suspend fun readFromFused(): GeoCoordinates? =
+            runCatching {
+                readFromFusedOrThrow()
+            }.getOrNull()
+
+        @SuppressLint("MissingPermission")
+        private suspend fun readFromFusedOrThrow(): GeoCoordinates? =
             suspendCancellableCoroutine { continuation ->
                 val client = LocationServices.getFusedLocationProviderClient(context)
                 val tokenSource = CancellationTokenSource()
@@ -68,8 +87,14 @@ class DefaultDeviceLocationReader
                     LocationManager.PASSIVE_PROVIDER,
                 )
             for (provider in providers) {
-                if (!manager.isProviderEnabled(provider)) continue
-                val location = manager.getLastKnownLocation(provider) ?: continue
+                val location =
+                    runCatching {
+                        if (!manager.isProviderEnabled(provider)) {
+                            null
+                        } else {
+                            manager.getLastKnownLocation(provider)
+                        }
+                    }.getOrNull() ?: continue
                 return GeoCoordinates(
                     latitude = location.latitude,
                     longitude = location.longitude,

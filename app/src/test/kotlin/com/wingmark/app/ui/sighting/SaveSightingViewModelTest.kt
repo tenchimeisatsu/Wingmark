@@ -148,6 +148,39 @@ class SaveSightingViewModelTest {
         }
 
     @Test
+    fun mapPickerOpensEvenIfLocationReaderFails() =
+        runTest {
+            val viewModel =
+                createViewModel(
+                    locationReader = DeviceLocationReader { error("нет доступа") },
+                )
+            viewModel.prepare("sp1", "Синица", "Parus major")
+
+            viewModel.setMapPickerVisible(true)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.showMapPicker)
+        }
+
+    @Test
+    fun applyMapPointStoresCoordinatesAndClosesPicker() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.setMapPickerVisible(true)
+            advanceUntilIdle()
+
+            viewModel.applyMapPoint(55.75, 37.62)
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value
+            assertFalse(state.showMapPicker)
+            assertEquals(55.75, state.latitude, 0.0001)
+            assertEquals(37.62, state.longitude, 0.0001)
+            assertEquals("Москва", state.placeLabel)
+        }
+
+    @Test
     fun loadForEditPopulatesStateFromExistingSighting() =
         runTest {
             val repository = FakeSightingRepository()

@@ -184,7 +184,7 @@ class SaveSightingViewModel
             viewModelScope.launch {
                 val state = _uiState.value
                 if (state.latitude == 0.0 && state.longitude == 0.0) {
-                    val coords = deviceLocationReader.readCurrentLocation()
+                    val coords = runCatching { deviceLocationReader.readCurrentLocation() }.getOrNull()
                     if (coords != null) {
                         _uiState.update {
                             it.copy(

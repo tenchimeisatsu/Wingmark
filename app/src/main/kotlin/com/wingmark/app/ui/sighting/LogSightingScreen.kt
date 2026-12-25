@@ -16,12 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -519,11 +516,6 @@ private fun PlaceMapPickerOverlay(
             Modifier
                 .fillMaxSize()
                 .background(WingmarkTheme.colors.surface)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = {},
-                )
                 .safeDrawingPadding()
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 20.dp),
     ) {
@@ -536,8 +528,7 @@ private fun PlaceMapPickerOverlay(
             modifier =
                 Modifier
                     .weight(1f)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp)),
+                    .fillMaxWidth(),
         ) {
             mapProvider.MapView(
                 state =
