@@ -1,27 +1,24 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <!-- Duplicate of assets/wingmark-readme-banner.svg (repo root) -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-label="Wingmark — услышал, узнал, в дневник">
-  <defs>
-    <linearGradient id="wm-sky-d" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E8F5E9"/>
-      <stop offset="100%" stop-color="#F8FAF9"/>
-    </linearGradient>
-    <linearGradient id="wm-wing-d" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#2D6A4F"/>
-      <stop offset="100%" stop-color="#40916C"/>
-    </linearGradient>
-  </defs>
-  <rect width="920" height="220" rx="16" fill="url(#wm-sky-d)"/>
-  <path d="M0 180 Q230 120 460 165 T920 150 L920 220 L0 220 Z" fill="#52B788" opacity="0.25"/>
-  <path d="M0 195 Q280 155 520 185 T920 170 L920 220 L0 220 Z" fill="#2D6A4F" opacity="0.12"/>
-  <g transform="translate(56,0)">
-    <path d="M16 118 C39 88 74 78 102 92 C86 108 72 128 64 148 C42 138 26 128 16 118 Z" fill="url(#wm-wing-d)"/>
-    <path d="M102 92 C129 72 159 68 182 82 C162 98 139 112 119 122 C112 108 106 98 102 92 Z" fill="#40916C" opacity="0.88"/>
-    <path fill="none" stroke="#2D6A4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-          d="M212 108 L222 86 L232 118 L242 76 L252 130 L262 94 L272 108"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 220" role="img" aria-label="Wingmark">
+  <rect width="920" height="220" rx="16" fill="#F6F1E7"/>
+  <g transform="translate(23.1635,211.2171) scale(0.01938537,-0.01938537)">
+    <path d="M2680 9015 c0 -89 261 -481 915 -1375 663 -906 915 -1296 1115 -1725
+120 -257 220 -570 220 -689 0 -44 -27 -60 -192 -110 -403 -122 -560 -109
+-1866 155 -218 44 -440 88 -492 99 -52 10 -283 57 -514 105 -461 94 -496 98
+-496 61 0 -28 -36 -9 495 -251 796 -362 1442 -673 1428 -686 -12 -12 -407
+-162 -933 -355 -510 -188 -872 -325 -997 -378 -67 -28 -78 -37 -81 -59 -3 -25
+0 -27 30 -27 46 0 348 50 1063 175 336 59 687 120 780 136 537 93 843 127 994
+110 134 -16 344 -75 341 -96 -1 -14 -138 -168 -412 -466 -982 -1068 -1563
+-1760 -1782 -2120 -97 -162 -70 -158 319 40 441 224 951 470 1560 751 1807
+834 2612 1311 3235 1916 134 130 137 132 285 207 308 154 537 333 698 544 59
+78 65 136 19 175 l-28 24 43 44 c51 52 53 68 12 149 -86 171 -302 320 -537
+371 -265 57 -511 29 -836 -94 -82 -31 -152 -54 -156 -51 -4 3 -23 49 -41 102
+-196 572 -705 1135 -1634 1808 -622 450 -1589 1045 -2396 1473 -130 69 -159
+76 -159 37z" fill="#1F6B4A"/>
+    <path d="M8393 5240 c-59 -54 -64 -70 -30 -97 19 -14 38 -40 63 -81 1 -1 50
+11 110 27 60 16 144 37 187 46 93 20 97 33 20 70 -47 22 -267 86 -292 85 -3
+-1 -30 -23 -58 -50z" fill="#C4843A"/>
   </g>
-  <text x="308" y="102" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="54" font-weight="700" fill="#1B4332" letter-spacing="-0.5">Wingmark</text>
-  <text x="310" y="138" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="500" fill="#40916C" letter-spacing="0.02em">Услышал — узнал — в дневник</text>
-  <circle cx="798" cy="62" r="28" fill="#D4A373" opacity="0.35"/>
-  <path d="M780 58 L812 58 L796 78 Z" fill="#D4A373" opacity="0.5"/>
+  <text x="224.0" y="128" font-family="Inter, Noto Sans, DejaVu Sans, sans-serif" font-size="64" font-weight="700" fill="#1C211C">Wingmark</text>
 </svg>
