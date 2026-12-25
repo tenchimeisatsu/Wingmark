@@ -55,7 +55,7 @@ object ManualWizardSteps {
                         TraitOption("tiny", "Мельче воробья — королёк, крапивник"),
                         TraitOption("sparrow", "С воробья — синица, воробей"),
                         TraitOption("thrush", "С дрозда — скворец, дрозд"),
-                        TraitOption("crow", "С вороны — галка, ворона"),
+                        TraitOption("crow", "С ворону — галка, ворона"),
                         TraitOption("goose", "С гуся — утка, чайка"),
                         TraitOption("eagle", "Крупнее гуся — цапля, хищник"),
                     ),
