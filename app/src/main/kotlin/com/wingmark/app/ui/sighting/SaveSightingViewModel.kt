@@ -7,6 +7,7 @@ import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
 import com.wingmark.app.location.DeviceLocationReader
 import com.wingmark.app.location.PlaceNameResolver
+import com.wingmark.app.location.PlaceSearchHit
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.Sighting
 import com.wingmark.core.model.SyncStatus
@@ -44,6 +45,11 @@ data class SaveSightingUiState(
     val longitude: Double = 0.0,
     val placeLabel: String = "",
     val location: SightingLocationUi = SightingLocationUi.Loading,
+    val placeQuery: String = "",
+    val placeSuggestions: List<PlaceSearchHit> = emptyList(),
+    val isSearchingPlace: Boolean = false,
+    val showMapPicker: Boolean = false,
+    val savedConfirmation: Boolean = false,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val editingSightingId: String? = null,
@@ -135,6 +141,57 @@ class SaveSightingViewModel
             _uiState.update { it.copy(placeLabel = placeLabel) }
         }
 
+        fun onPlaceQueryChange(query: String) {
+            _uiState.update { it.copy(placeQuery = query) }
+            viewModelScope.launch {
+                if (query.trim().length < 2) {
+                    _uiState.update { it.copy(placeSuggestions = emptyList(), isSearchingPlace = false) }
+                    return@launch
+                }
+                _uiState.update { it.copy(isSearchingPlace = true) }
+                val hits = placeNameResolver.search(query)
+                _uiState.update { it.copy(placeSuggestions = hits, isSearchingPlace = false) }
+            }
+        }
+
+        fun applyPlaceHit(hit: PlaceSearchHit) {
+            _uiState.update {
+                it.copy(
+                    placeLabel = hit.label,
+                    latitude = hit.latitude,
+                    longitude = hit.longitude,
+                    location = SightingLocationUi.Coordinates(hit.latitude, hit.longitude),
+                    placeQuery = "",
+                    placeSuggestions = emptyList(),
+                    showMapPicker = false,
+                )
+            }
+        }
+
+        fun setMapPickerVisible(visible: Boolean) {
+            _uiState.update { it.copy(showMapPicker = visible) }
+        }
+
+        fun applyMapPoint(
+            latitude: Double,
+            longitude: Double,
+        ) {
+            viewModelScope.launch {
+                _uiState.update {
+                    it.copy(
+                        latitude = latitude,
+                        longitude = longitude,
+                        location = SightingLocationUi.Coordinates(latitude, longitude),
+                        showMapPicker = false,
+                    )
+                }
+                val resolved = placeNameResolver.resolve(latitude, longitude)
+                _uiState.update { state ->
+                    state.copy(placeLabel = readablePlaceLabel(resolved))
+                }
+            }
+        }
+
         fun onLocationPermissionDenied() {
             _uiState.update {
                 it.copy(
@@ -166,7 +223,7 @@ class SaveSightingViewModel
                     state.copy(
                         latitude = coords.latitude,
                         longitude = coords.longitude,
-                        placeLabel = state.placeLabel.ifBlank { resolved },
+                        placeLabel = state.placeLabel.ifBlank { readablePlaceLabel(resolved) },
                         location =
                             SightingLocationUi.Coordinates(
                                 latitude = coords.latitude,
@@ -217,6 +274,13 @@ class SaveSightingViewModel
             setObservedAtEpochMillis(combined)
         }
 
+        private fun readablePlaceLabel(resolved: String): String =
+            if (Regex("""-?\d+\.\d+,\s*-?\d+\.\d+""").matches(resolved.trim())) {
+                ""
+            } else {
+                resolved
+            }
+
         fun save(onSuccess: () -> Unit) {
             val state = _uiState.value
             if (!state.canSave) return
@@ -238,7 +302,7 @@ class SaveSightingViewModel
                             syncStatus = state.preservedSyncStatus,
                         ),
                     )
-                    _uiState.update { it.copy(isSaving = false) }
+                    _uiState.update { it.copy(isSaving = false, savedConfirmation = true) }
                     onSuccess()
                 } catch (e: Exception) {
                     _uiState.update {

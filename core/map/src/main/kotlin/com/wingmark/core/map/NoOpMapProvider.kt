@@ -24,6 +24,7 @@ class NoOpMapProvider : MapProvider {
         state: MapViewState,
         modifier: Modifier,
         onPinClick: (MapPin) -> Unit,
+        onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
     ) {
         if (state.pins.isEmpty()) {
             Box(

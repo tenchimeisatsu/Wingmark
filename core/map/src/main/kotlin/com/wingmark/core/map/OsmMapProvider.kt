@@ -42,6 +42,7 @@ class OsmMapProvider : MapProvider {
         state: MapViewState,
         modifier: Modifier,
         onPinClick: (MapPin) -> Unit,
+        onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
     ) {
         val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
@@ -80,7 +81,7 @@ class OsmMapProvider : MapProvider {
                         }
                     },
                     update = { view ->
-                        applyMapState(view, state, onPinClick)
+                        applyMapState(view, state, onPinClick, onMapClick)
                     },
                 )
                 Text(
@@ -132,10 +133,26 @@ private fun applyMapState(
     mapView: MapView,
     state: MapViewState,
     onPinClick: (MapPin) -> Unit,
+    onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
 ) {
     state.camera?.let { camera ->
         mapView.controller.setZoom(camera.zoom.toDouble())
         mapView.controller.setCenter(GeoPoint(camera.latitude, camera.longitude))
+    }
+    mapView.overlays.removeAll { it is Marker || it is org.osmdroid.views.overlay.MapEventsOverlay }
+    if (onMapClick != null) {
+        val events =
+            org.osmdroid.views.overlay.MapEventsOverlay(
+                object : org.osmdroid.events.MapEventsReceiver {
+                    override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                        onMapClick(p.latitude, p.longitude)
+                        return true
+                    }
+
+                    override fun longPressHelper(p: GeoPoint): Boolean = false
+                },
+            )
+        mapView.overlays.add(events)
     }
     mapView.overlays.removeAll { it is Marker }
     state.pins.forEach { pin ->

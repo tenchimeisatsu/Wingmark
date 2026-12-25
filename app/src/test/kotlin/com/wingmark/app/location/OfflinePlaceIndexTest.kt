@@ -23,7 +23,7 @@ class OfflinePlaceIndexTest {
 
     @Test
     fun nearbyPoint_usesSurroundingsLabel() {
-        val label = index.labelFor(55.95, 37.62)
+        val label = index.labelFor(56.15, 37.62)
         assertTrue(label!!.startsWith("окрестности: Москва"))
     }
 
@@ -41,5 +41,30 @@ class OfflinePlaceIndexTest {
                 """.trimIndent(),
             )
         assertEquals("Москва, Исторический музей", label)
+    }
+
+    @Test
+    fun nominatimParser_rejectsNumericNameAndUsesSquare() {
+        val label =
+            DefaultPlaceNameResolver.parseNominatimLabel(
+                """
+                {"name":"4","address":{"city":"Москва","square":"Красная площадь","suburb":"Тверской район"}}
+                """.trimIndent(),
+            )
+        assertEquals("Москва, Красная площадь", label)
+    }
+
+    @Test
+    fun nominatimParser_ignoresForeignBbox() {
+        val label =
+            DefaultPlaceNameResolver.parseNominatimLabel(
+                """
+                {"name":"Бауманка","boundingbox":["55.751","55.791","37.650","37.700"],
+                 "address":{"city":"Москва","suburb":"Сокольники"}}
+                """.trimIndent(),
+                latitude = 55.79423,
+                longitude = 37.67663,
+            )
+        assertEquals("Москва, Сокольники", label)
     }
 }

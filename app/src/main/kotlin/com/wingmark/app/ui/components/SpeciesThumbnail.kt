@@ -55,35 +55,46 @@ fun SpeciesThumbnail(
     val resolver = rememberOptionalSpeciesImageResolver()
     val diskCache = rememberOptionalSpeciesIllustrationDiskCache()
     val scope = rememberCoroutineScope()
-    val localModel =
-        remember(speciesId, thumbnailAsset) {
-            thumbnailAsset?.let { path ->
-                val file = File(path)
-                if (file.isFile) file else null
-            } ?: resolver?.imageModel(
-                speciesId = speciesId,
-                thumbnailAsset = thumbnailAsset,
-            )
+    val localFile =
+        remember(speciesId) {
+            diskCache?.localImageFile(speciesId)?.takeIf { it.isFile }
         }
-    var remoteModel by remember(speciesId, thumbnailAsset, scientificName) {
-        mutableStateOf<Any?>(null)
+    val localModel =
+        remember(speciesId, thumbnailAsset, localFile) {
+            localFile
+                ?: thumbnailAsset?.let { path ->
+                    val file = File(path)
+                    if (file.isFile) file else null
+                } ?: resolver?.imageModel(
+                    speciesId = speciesId,
+                    thumbnailAsset = thumbnailAsset,
+                )
+        }
+    val cachedRemote = scientificName?.let { diskCache?.peekRemoteUrl(it) }
+    var remoteModel by remember(speciesId, scientificName) {
+        mutableStateOf(cachedRemote)
     }
-    var resolvingRemote by remember(speciesId, thumbnailAsset, scientificName) {
-        mutableStateOf(false)
+    var resolvingRemote by remember(speciesId, scientificName) {
+        mutableStateOf(localModel == null && cachedRemote == null)
     }
-    LaunchedEffect(speciesId, thumbnailAsset, scientificName) {
-        remoteModel = null
+    LaunchedEffect(speciesId, scientificName) {
+        if (localModel != null) {
+            resolvingRemote = false
+            return@LaunchedEffect
+        }
         val name = scientificName?.trim().orEmpty()
         if (name.isEmpty() || diskCache == null) {
             resolvingRemote = false
             return@LaunchedEffect
         }
-        resolvingRemote = localModel == null
-        remoteModel = diskCache.resolveRemoteDisplayUrl(name)
+        if (remoteModel == null) {
+            resolvingRemote = true
+            remoteModel = diskCache.resolveRemoteDisplayUrl(name)
+        }
         resolvingRemote = false
     }
-    // Сначала URL галереи страницы вида, локальный файл — запасной офлайн-кадр.
-    val model = remoteModel ?: localModel
+    // Локальный файл держит кадр при скролле; сеть — только если файла ещё нет.
+    val model = localModel ?: remoteModel
     val clipShape =
         when (shape) {
             SpeciesThumbnailShape.Circle -> RoundedCornerShape(16.dp)
@@ -121,7 +132,9 @@ fun SpeciesThumbnail(
                             .Builder(context)
                             .data(model)
                             .size(widthPx, heightPx)
-                            .crossfade(true)
+                            .memoryCacheKey("species-thumb-$speciesId")
+                            .diskCacheKey("species-thumb-$speciesId")
+                            .crossfade(false)
                             .listener(
                                 onSuccess = { _, result ->
                                     val cache = diskCache

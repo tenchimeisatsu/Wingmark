@@ -5,6 +5,8 @@ enum class ThemePalette {
     DAWN,
     NORTH,
     INK,
+    CAPPUCCINO,
+    BERRY,
     ;
 
     internal val storageValue: String
@@ -17,6 +19,8 @@ enum class ThemePalette {
                 DAWN -> "Рассвет"
                 NORTH -> "Север"
                 INK -> "Тушь"
+                CAPPUCCINO -> "Капучино"
+                BERRY -> "Ягода"
             }
 
     val subtitleRu: String
@@ -26,6 +30,8 @@ enum class ThemePalette {
                 DAWN -> "Песок и терракота"
                 NORTH -> "Холодный сланец и бирюза"
                 INK -> "Графит и янтарь"
+                CAPPUCCINO -> "Кофе, сливки и карамель"
+                BERRY -> "Черника и тёплая бумага"
             }
 
     companion object {

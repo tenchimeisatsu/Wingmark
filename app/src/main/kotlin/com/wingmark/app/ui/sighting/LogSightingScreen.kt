@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -56,6 +57,7 @@ private val timeFormatter =
 fun LogSightingScreen(
     onNavigateBack: () -> Unit,
     onSaved: () -> Unit,
+    onOpenJournal: () -> Unit = onSaved,
     modifier: Modifier = Modifier,
     logViewModel: LogSightingViewModel = hiltViewModel(),
     saveViewModel: SaveSightingViewModel = hiltViewModel(),
@@ -100,6 +102,15 @@ fun LogSightingScreen(
         } else {
             saveViewModel.onLocationPermissionDenied()
         }
+    }
+
+    if (uiState.savedConfirmation) {
+        SightingSavedConfirmation(
+            speciesName = species?.commonNameRu ?: uiState.commonNameRu,
+            onOpenSpecies = onSaved,
+            onOpenJournal = onOpenJournal,
+        )
+        return
     }
 
     WingmarkSecondaryScaffold(
@@ -172,28 +183,28 @@ fun LogSightingScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    WingmarkSecondaryButton(
-                        text = "Дата",
+                    DateTimeChoiceButton(
+                        text = "Изменить дату",
+                        icon = com.wingmark.app.ui.components.WingmarkIcons.Calendar,
                         onClick = { showDatePicker = true },
                         modifier = Modifier.weight(1f),
-                        fillMaxWidth = false,
                     )
-                    WingmarkSecondaryButton(
-                        text = "Время",
+                    DateTimeChoiceButton(
+                        text = "Изменить время",
+                        icon = com.wingmark.app.ui.components.WingmarkIcons.Clock,
                         onClick = { showTimePicker = true },
                         modifier = Modifier.weight(1f),
-                        fillMaxWidth = false,
                     )
                 }
 
                 FieldLabel("Где")
                 val locationHint =
-                    when (val location = uiState.location) {
+                    when (uiState.location) {
                         SightingLocationUi.Loading -> "Определяем место…"
                         SightingLocationUi.PermissionDenied -> "Нет доступа к месту"
                         SightingLocationUi.Unavailable -> "Место не нашлось. Можно вписать вручную."
                         is SightingLocationUi.Coordinates ->
-                            formatFormCoordinates(location.latitude, location.longitude)
+                            uiState.placeLabel.ifBlank { "Место без названия" }
                     }
                 WingmarkTextField(
                     value = uiState.placeLabel,
@@ -205,7 +216,7 @@ fun LogSightingScreen(
                     text =
                         when {
                             uiState.location is SightingLocationUi.Coordinates &&
-                                uiState.placeLabel.isNotBlank() -> "Точка сохранена"
+                                uiState.placeLabel.isNotBlank() -> "Текущее место: ${uiState.placeLabel}"
                             uiState.location is SightingLocationUi.PermissionDenied ||
                                 uiState.location is SightingLocationUi.Unavailable ->
                                 "Место не сохранится, если не указать название"
@@ -214,16 +225,49 @@ fun LogSightingScreen(
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
+                WingmarkTextField(
+                    value = uiState.placeQuery,
+                    onValueChange = saveViewModel::onPlaceQueryChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = "Найти адрес или место",
+                )
+                uiState.placeSuggestions.forEach { hit ->
+                    WingmarkText(
+                        text = hit.label,
+                        style = WingmarkTheme.typography.bodyMedium,
+                        color = WingmarkTheme.colors.primary,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { saveViewModel.applyPlaceHit(hit) }
+                                .padding(vertical = 6.dp),
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WingmarkTonalButton(
+                        text = "Моё место",
+                        onClick = {
+                            if (hasLocationPermission) {
+                                saveViewModel.fetchLocation()
+                            } else {
+                                locationPermissionLauncher.launch(fineLocationPermission)
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                    WingmarkTonalButton(
+                        text = "Точка на карте",
+                        onClick = { saveViewModel.setMapPickerVisible(true) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 if (uiState.location is SightingLocationUi.PermissionDenied) {
                     WingmarkTonalButton(
                         text = "Разрешить место",
                         onClick = { locationPermissionLauncher.launch(fineLocationPermission) },
-                    )
-                }
-                if (uiState.location is SightingLocationUi.Unavailable && hasLocationPermission) {
-                    WingmarkTonalButton(
-                        text = "Найти место снова",
-                        onClick = saveViewModel::fetchLocation,
                     )
                 }
 
@@ -232,7 +276,7 @@ fun LogSightingScreen(
                     value = uiState.note,
                     onValueChange = saveViewModel::onNoteChange,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = "Сколько птиц, самец или самка, что делала",
+                    placeholder = "Например: две птицы у кормушки",
                     singleLine = false,
                     minLines = 3,
                 )
@@ -253,7 +297,7 @@ fun LogSightingScreen(
             ) {
                 WingmarkPrimaryButton(
                     text = if (uiState.isSaving) "Сохраняем…" else "Сохранить",
-                    onClick = { saveViewModel.save(onSaved) },
+                    onClick = { saveViewModel.save {} },
                     enabled = uiState.canSave && !uiState.isSaving,
                     loading = uiState.isSaving,
                 )
@@ -281,6 +325,144 @@ fun LogSightingScreen(
                 showTimePicker = false
             },
         )
+    }
+
+    if (uiState.showMapPicker) {
+        PlaceMapPickerDialog(
+            mapProvider = logViewModel.mapProvider,
+            latitude = uiState.latitude.takeIf { it != 0.0 } ?: 55.7558,
+            longitude = uiState.longitude.takeIf { it != 0.0 } ?: 37.6173,
+            onDismiss = { saveViewModel.setMapPickerVisible(false) },
+            onPick = { lat, lon -> saveViewModel.applyMapPoint(lat, lon) },
+        )
+    }
+}
+
+@Composable
+private fun DateTimeChoiceButton(
+    text: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WingmarkSurface(
+        modifier = modifier,
+        onClick = onClick,
+        shape = WingmarkTheme.shapes.extraLarge,
+        color = WingmarkTheme.colors.surface,
+        borderColor = WingmarkTheme.colors.outlineVariant,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            com.wingmark.app.ui.components.WingmarkIcon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = WingmarkTheme.colors.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            WingmarkText(
+                text = text,
+                style = WingmarkTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SightingSavedConfirmation(
+    speciesName: String,
+    onOpenSpecies: () -> Unit,
+    onOpenJournal: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        WingmarkText(
+            text = "Встреча записана",
+            style = WingmarkTheme.typography.headlineMedium,
+        )
+        WingmarkText(
+            text = speciesName.ifBlank { "Запись сохранена в журнале." },
+            style = WingmarkTheme.typography.bodyLarge,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
+        )
+        WingmarkPrimaryButton(
+            text = "Открыть вид",
+            onClick = onOpenSpecies,
+        )
+        WingmarkSecondaryButton(
+            text = "Открыть журнал",
+            onClick = onOpenJournal,
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun PlaceMapPickerDialog(
+    mapProvider: com.wingmark.core.map.MapProvider,
+    latitude: Double,
+    longitude: Double,
+    onDismiss: () -> Unit,
+    onPick: (Double, Double) -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        WingmarkSurface(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(420.dp),
+            shape = WingmarkTheme.shapes.large,
+            color = WingmarkTheme.colors.surface,
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                WingmarkText(
+                    text = "Нажмите точку на карте",
+                    style = WingmarkTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                mapProvider.MapView(
+                    state =
+                        com.wingmark.core.map.MapViewState(
+                            pins =
+                                listOf(
+                                    com.wingmark.core.map.MapPin(
+                                        id = "pick",
+                                        latitude = latitude,
+                                        longitude = longitude,
+                                        title = "Место встречи",
+                                    ),
+                                ),
+                            camera =
+                                com.wingmark.core.map.MapCamera(
+                                    latitude = latitude,
+                                    longitude = longitude,
+                                    zoom = 15f,
+                                ),
+                        ),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    onMapClick = onPick,
+                )
+                WingmarkSecondaryButton(
+                    text = "Закрыть",
+                    onClick = onDismiss,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
     }
 }
 

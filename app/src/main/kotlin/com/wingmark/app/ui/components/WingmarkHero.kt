@@ -105,7 +105,7 @@ fun WingmarkIdentifyHero(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         WingmarkText(
-                            text = "Запись пения",
+                            text = "Определить по голосу",
                             style = WingmarkTheme.typography.titleMedium,
                         )
                         WingmarkText(
@@ -203,7 +203,7 @@ private fun IdentifyHeroRecordRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             WingmarkText(
-                text = "Запись пения",
+                text = "Определить по голосу",
                 style = WingmarkTheme.typography.titleLarge,
                 color = titleColor,
             )

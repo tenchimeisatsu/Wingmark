@@ -217,7 +217,7 @@ class SoundRecordViewModel
         private fun failureMessage(failure: AudioRecordingResult.Failure): String =
             when (failure) {
                 is AudioRecordingResult.Failure.TooShort ->
-                    "Запись слишком короткая (${failure.durationMs / 1000} с). Держите микрофон хотя бы 3 секунды."
+                    "Слишком коротко. Запишите хотя бы 3 секунды."
                 AudioRecordingResult.Failure.NotRecording ->
                     "Запись не была начата."
                 AudioRecordingResult.Failure.AlreadyRecording ->

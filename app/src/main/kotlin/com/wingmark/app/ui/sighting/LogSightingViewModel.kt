@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
+import com.wingmark.core.map.MapProvider
 import com.wingmark.core.model.Species
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -18,6 +19,7 @@ class LogSightingViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         private val getSpeciesUseCase: GetSpeciesUseCase,
+        val mapProvider: MapProvider,
     ) : ViewModel() {
         private val speciesId: String = checkNotNull(savedStateHandle["speciesId"])
 

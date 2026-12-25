@@ -225,6 +225,15 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                 LogSightingScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
+                    onOpenJournal = {
+                        navController.navigate(Routes.JOURNAL) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
                 )
             }
             composable(

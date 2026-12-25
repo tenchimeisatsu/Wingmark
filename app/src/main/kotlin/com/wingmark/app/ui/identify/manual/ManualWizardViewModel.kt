@@ -106,7 +106,9 @@ class ManualWizardViewModel
         fun onSkipStep() {
             if (_uiState.value.showResults) return
             val step = steps.getOrNull(_uiState.value.currentStepIndex) ?: return
-            applyFilterState(_uiState.value.filterState.withSelection(step.traitKey, emptySet()))
+            if (step.kind == ManualWizardStepKind.TRAIT) {
+                applyFilterState(_uiState.value.filterState.withSelection(step.traitKey, emptySet()))
+            }
             advanceStep()
         }
 

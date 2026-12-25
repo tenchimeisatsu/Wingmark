@@ -103,7 +103,9 @@ fun ManualWizardScreen(
                     step = step,
                     remainingCount = uiState.remainingCount,
                     selectedValues = uiState.filterState.selections[step.traitKey].orEmpty(),
-                    showDisclaimer = uiState.currentStepIndex == 0,
+                    showDisclaimer = step.traitKey == com.wingmark.app.domain.manual.SpeciesTraitKeys.PRIMARY_COLOR,
+                    filterState = uiState.filterState,
+                    steps = uiState.steps,
                     modifier = Modifier.padding(innerPadding),
                     onToggleOption = { value ->
                         viewModel.onToggleOption(step.traitKey, value, step.multiSelect)
@@ -125,6 +127,8 @@ private fun ManualWizardStepContent(
     remainingCount: Int,
     selectedValues: Set<String>,
     showDisclaimer: Boolean,
+    filterState: com.wingmark.app.domain.manual.FilterState,
+    steps: List<ManualWizardStepDef>,
     onToggleOption: (String) -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
@@ -184,16 +188,45 @@ private fun ManualWizardStepContent(
                     .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            step.options.forEach { option ->
-                WingmarkRadioRow(
-                    label = option.labelRu,
-                    selected = option.value in selectedValues,
-                    multiSelect = step.multiSelect,
-                    leading = {
-                        TraitOptionLeading(traitKey = step.traitKey, value = option.value)
-                    },
-                    onClick = { onToggleOption(option.value) },
-                )
+            when (step.kind) {
+                ManualWizardStepKind.INTRO -> {
+                    WingmarkText(
+                        text = "Четыре вопроса: размер, место, цвет и клюв. Подбор работает без сети.",
+                        style = WingmarkTheme.typography.bodyLarge,
+                    )
+                }
+                ManualWizardStepKind.REVIEW -> {
+                    steps.filter { it.kind == ManualWizardStepKind.TRAIT }.forEach { traitStep ->
+                        val labels =
+                            traitStep.options
+                                .filter { it.value in filterState.selections[traitStep.traitKey].orEmpty() }
+                                .joinToString(", ") { it.labelRu }
+                                .ifBlank { "не указано" }
+                        WingmarkText(
+                            text = traitStep.title,
+                            style = WingmarkTheme.typography.labelLarge,
+                            color = WingmarkTheme.colors.primary,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                        WingmarkText(
+                            text = labels,
+                            style = WingmarkTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+                ManualWizardStepKind.TRAIT -> {
+                    step.options.forEach { option ->
+                        WingmarkRadioRow(
+                            label = option.labelRu,
+                            selected = option.value in selectedValues,
+                            multiSelect = step.multiSelect,
+                            leading = {
+                                TraitOptionLeading(traitKey = step.traitKey, value = option.value)
+                            },
+                            onClick = { onToggleOption(option.value) },
+                        )
+                    }
+                }
             }
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -209,27 +242,41 @@ private fun ManualWizardStepContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 WingmarkPrimaryButton(
-                    text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
+                    text =
+                        when {
+                            step.kind == ManualWizardStepKind.INTRO -> "Начать"
+                            stepIndex == stepCount - 1 -> "К результатам"
+                            else -> "Далее"
+                        },
                     onClick = onNext,
                 )
-                WingmarkSecondaryButton(
-                    text = "Пропустить",
-                    onClick = onSkip,
-                )
+                if (step.kind == ManualWizardStepKind.TRAIT) {
+                    WingmarkSecondaryButton(
+                        text = "Пропустить",
+                        onClick = onSkip,
+                    )
+                }
             }
         } else {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                WingmarkSecondaryButton(
-                    text = "Пропустить",
-                    onClick = onSkip,
-                    modifier = Modifier.weight(1f),
-                    fillMaxWidth = false,
-                )
+                if (step.kind == ManualWizardStepKind.TRAIT) {
+                    WingmarkSecondaryButton(
+                        text = "Пропустить",
+                        onClick = onSkip,
+                        modifier = Modifier.weight(1f),
+                        fillMaxWidth = false,
+                    )
+                }
                 WingmarkPrimaryButton(
-                    text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
+                    text =
+                        when {
+                            step.kind == ManualWizardStepKind.INTRO -> "Начать"
+                            stepIndex == stepCount - 1 -> "К результатам"
+                            else -> "Далее"
+                        },
                     onClick = onNext,
                     modifier = Modifier.weight(1f),
                     fillMaxWidth = false,

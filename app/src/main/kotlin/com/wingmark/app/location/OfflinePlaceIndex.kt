@@ -36,6 +36,19 @@ class OfflinePlaceIndex(
         latitude: Double,
         longitude: Double,
     ): String? {
+        val moscow = places.firstOrNull { it.name == "Москва" }
+        if (moscow != null && haversineKm(latitude, longitude, moscow.latitude, moscow.longitude) <= 22.0) {
+            val nearestMoscowDistrict =
+                places
+                    .filter { it.name.startsWith("Москва,") }
+                    .minByOrNull { haversineKm(latitude, longitude, it.latitude, it.longitude) }
+            if (nearestMoscowDistrict != null &&
+                haversineKm(latitude, longitude, nearestMoscowDistrict.latitude, nearestMoscowDistrict.longitude) <= 6.0
+            ) {
+                return nearestMoscowDistrict.name
+            }
+            return "Москва"
+        }
         val nearest = nearest(latitude, longitude) ?: return null
         val distance = haversineKm(latitude, longitude, nearest.latitude, nearest.longitude)
         return if (distance <= 8.0) {

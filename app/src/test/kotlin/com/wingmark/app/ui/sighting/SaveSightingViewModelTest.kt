@@ -184,8 +184,11 @@ class SaveSightingViewModelTest {
         speciesRepository: FakeSpeciesRepository = FakeSpeciesRepository(),
         locationReader: DeviceLocationReader = DeviceLocationReader { null },
         placeNameResolver: PlaceNameResolver =
-            PlaceNameResolver { lat, _ ->
-                if (lat > 59.0) "Санкт-Петербург" else "Москва"
+            object : PlaceNameResolver {
+                override suspend fun resolve(
+                    latitude: Double,
+                    longitude: Double,
+                ): String = if (latitude > 59.0) "Санкт-Петербург" else "Москва"
             },
     ): SaveSightingViewModel =
         SaveSightingViewModel(

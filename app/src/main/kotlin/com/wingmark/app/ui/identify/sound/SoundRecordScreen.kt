@@ -240,13 +240,8 @@ fun SoundRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        WingmarkRecordButton(
-                            recording = true,
-                            onClick = { viewModel.stopRecording() },
-                            contentDescription = "Остановить запись",
-                        )
                         WingmarkPrimaryButton(
-                            text = "Остановить",
+                            text = "Остановить запись",
                             onClick = { viewModel.stopRecording() },
                         )
                     }

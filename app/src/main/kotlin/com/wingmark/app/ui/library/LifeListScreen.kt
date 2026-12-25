@@ -112,7 +112,7 @@ private fun JournalHeader(
         subtitle = subtitle,
     )
     WingmarkSegmentedControl(
-        options = listOf(0 to "Встречи", 1 to "Мои виды"),
+        options = listOf(0 to "Встречи", 1 to "Встреченные виды"),
         selected = mode,
         onSelected = onModeChange,
         modifier =
@@ -170,12 +170,18 @@ private fun SightingFeed(
                 val time = journalTimeFormatter.format(Instant.ofEpochMilli(item.sighting.observedAtEpoch))
                 val place =
                     item.sighting.placeLabel.takeIf { it.isNotBlank() }
+                val note = item.sighting.note.takeIf { it.isNotBlank() }
+                val source =
+                    when (item.sighting.idSource) {
+                        com.wingmark.core.model.IdSource.BIRDNET -> "по голосу"
+                        com.wingmark.core.model.IdSource.MANUAL -> "вручную"
+                    }
                 SpeciesRow(
                     speciesId = item.sighting.speciesId,
                     thumbnailAsset = species?.thumbnailAsset,
                     commonNameRu = species?.commonNameRu ?: "Вид",
                     scientificName = species?.scientificName.orEmpty(),
-                    metaLine = listOfNotNull(time, place).joinToString(" · "),
+                    metaLine = listOfNotNull(time, place, source, note).joinToString(" · "),
                     onClick = { onSightingClick(item.sighting.id) },
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
@@ -263,5 +269,6 @@ private fun sightingWord(count: Int): String {
 private fun formatLifeListMeta(entry: LifeListEntry): String {
     val countLabel = "${entry.sightingCount} ${sightingWord(entry.sightingCount)}"
     val dateLabel = lifeListDateFormatter.format(Instant.ofEpochMilli(entry.lastSeen))
-    return "$countLabel · $dateLabel"
+    val family = entry.species.familyRu.takeIf { it.isNotBlank() }
+    return listOfNotNull(countLabel, "последняя $dateLabel", family).joinToString(" · ")
 }

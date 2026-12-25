@@ -10,7 +10,9 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Forest
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
@@ -60,6 +63,9 @@ object WingmarkIcons {
     val Stop: ImageVector = Icons.Outlined.Stop
     val Bird: ImageVector by lazy { birdSilhouette() }
     val Check: ImageVector = Icons.Outlined.Check
+    val Calendar: ImageVector = Icons.Outlined.CalendarMonth
+    val Clock: ImageVector = Icons.Outlined.Schedule
+    val MyLocation: ImageVector = Icons.Outlined.Place
     val Forest: ImageVector = Icons.Outlined.Forest
     val Wetland: ImageVector = Icons.Outlined.WaterDrop
     val Water: ImageVector = Icons.Outlined.Water

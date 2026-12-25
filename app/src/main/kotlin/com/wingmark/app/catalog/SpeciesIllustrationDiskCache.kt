@@ -52,6 +52,9 @@ class SpeciesIllustrationDiskCache
                 saveBytesAsWebp(speciesId, bytes)
             }
 
+        fun peekRemoteUrl(scientificName: String): String? =
+            remoteUrlCache[scientificName.trim()]
+
         fun rememberRemoteUrl(
             scientificName: String,
             url: String,

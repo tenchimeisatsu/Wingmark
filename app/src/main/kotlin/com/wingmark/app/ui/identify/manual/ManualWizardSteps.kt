@@ -7,87 +7,120 @@ data class TraitOption(
     val labelRu: String,
 )
 
+enum class ManualWizardStepKind {
+    INTRO,
+    TRAIT,
+    REVIEW,
+}
+
 data class ManualWizardStepDef(
     val traitKey: String,
     val title: String,
     val hint: String? = null,
     val multiSelect: Boolean,
     val options: List<TraitOption>,
+    val kind: ManualWizardStepKind = ManualWizardStepKind.TRAIT,
 )
 
 object ManualWizardSteps {
-    val all: List<ManualWizardStepDef> =
+    val intro =
+        ManualWizardStepDef(
+            traitKey = "intro",
+            title = "Как пользоваться подбором",
+            hint = "Отмечайте только то, что видно. Если сомневаетесь — пропустите шаг.",
+            multiSelect = false,
+            options = emptyList(),
+            kind = ManualWizardStepKind.INTRO,
+        )
+
+    val review =
+        ManualWizardStepDef(
+            traitKey = "review",
+            title = "Проверьте выбранное",
+            hint = "Можно вернуться и поправить признак.",
+            multiSelect = false,
+            options = emptyList(),
+            kind = ManualWizardStepKind.REVIEW,
+        )
+
+    val traits: List<ManualWizardStepDef> =
         listOf(
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.SIZE,
-                title = "Размер птицы",
-                hint = "С воробья, дрозда, вороны, гуся",
+                title = "Насколько крупная птица?",
+                hint = "Сравните с знакомыми видами: воробей, дрозд, ворона, гусь",
                 multiSelect = false,
                 options =
                     listOf(
-                        TraitOption("tiny", "Мельче воробья"),
-                        TraitOption("sparrow", "С воробья"),
-                        TraitOption("thrush", "С дрозда"),
-                        TraitOption("crow", "С вороны"),
-                        TraitOption("goose", "С гуся"),
-                        TraitOption("eagle", "С орла"),
+                        TraitOption("tiny", "Мельче воробья — королёк, крапивник"),
+                        TraitOption("sparrow", "С воробья — синица, воробей"),
+                        TraitOption("thrush", "С дрозда — скворец, дрозд"),
+                        TraitOption("crow", "С вороны — галка, ворона"),
+                        TraitOption("goose", "С гуся — утка, чайка"),
+                        TraitOption("eagle", "Крупнее гуся — цапля, хищник"),
                     ),
             ),
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.HABITAT,
-                title = "Где вы видели птицу?",
-                hint = "Можно выбрать несколько",
+                title = "Где вы её встретили?",
+                hint = "Можно выбрать несколько мест",
                 multiSelect = true,
                 options =
                     listOf(
-                        TraitOption("forest", "Лес"),
-                        TraitOption("wetland", "Болото, сырой луг"),
-                        TraitOption("water", "Вода"),
-                        TraitOption("field", "Поле, луг"),
-                        TraitOption("urban", "Город"),
+                        TraitOption("forest", "Лес и опушка"),
+                        TraitOption("wetland", "Болото и сырой луг"),
+                        TraitOption("water", "Река, озеро, берег"),
+                        TraitOption("field", "Поле и луг"),
+                        TraitOption("urban", "Город и парк"),
                     ),
             ),
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.PRIMARY_COLOR,
-                title = "Заметный цвет",
-                hint = "Можно выбрать несколько",
+                title = "Какой цвет бросается в глаза?",
+                hint = "Смотрите на самый заметный цвет издалека. Можно несколько.",
                 multiSelect = true,
                 options =
                     listOf(
                         TraitOption("black", "Чёрный"),
                         TraitOption("white", "Белый"),
-                        TraitOption("brown", "Коричневый"),
+                        TraitOption("brown", "Коричневый или бурый"),
                         TraitOption("gray", "Серый"),
                         TraitOption("green", "Зелёный"),
-                        TraitOption("blue", "Синий"),
+                        TraitOption("blue", "Синий или голубой"),
                         TraitOption("red", "Красный"),
                         TraitOption("yellow", "Жёлтый"),
-                        TraitOption("orange", "Оранжевый"),
+                        TraitOption("orange", "Оранжевый или рыжий"),
                     ),
             ),
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.BEAK_SHAPE,
-                title = "Форма клюва",
+                title = "Какой клюв?",
+                hint = "Форма клюва часто важнее цвета",
                 multiSelect = false,
                 options =
                     listOf(
-                        TraitOption("thin", "Тонкий"),
+                        TraitOption("thin", "Тонкий, как у синицы"),
                         TraitOption("medium", "Обычный, без особенностей"),
-                        TraitOption("hooked", "Крючковатый"),
+                        TraitOption("hooked", "Крючковатый, как у хищника"),
                         TraitOption("flat", "Широкий, как у утки"),
                         TraitOption("crossbill", "Перекрещенный, как у клеста"),
                     ),
             ),
         )
 
-    fun available(valuesByKey: (String) -> Set<String>): List<ManualWizardStepDef> =
-        all.mapNotNull { step ->
-            val present = valuesByKey(step.traitKey)
-            val options = step.options.filter { it.value in present }
-            if (options.isEmpty()) {
-                null
-            } else {
-                step.copy(options = options)
+    val all: List<ManualWizardStepDef> = listOf(intro) + traits + listOf(review)
+
+    fun available(valuesByKey: (String) -> Set<String>): List<ManualWizardStepDef> {
+        val filtered =
+            traits.mapNotNull { step ->
+                val present = valuesByKey(step.traitKey)
+                val options = step.options.filter { it.value in present }
+                if (options.isEmpty()) {
+                    null
+                } else {
+                    step.copy(options = options)
+                }
             }
-        }
+        return listOf(intro) + filtered.ifEmpty { traits } + listOf(review)
+    }
 }

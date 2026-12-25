@@ -119,13 +119,6 @@ fun WingmarkLinearProgress(
         targetValue = progress().coerceIn(0f, 1f),
         label = "wingmarkLinearProgress",
     )
-    val infinite = rememberInfiniteTransition(label = "wingmarkBar")
-    val shimmer by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
-        label = "wingmarkBarShimmer",
-    )
     val trackColor = WingmarkTheme.colors.surfaceContainerHighest
     val activeColor = WingmarkTheme.colors.primary
 
@@ -147,14 +140,6 @@ fun WingmarkLinearProgress(
                 color = activeColor,
                 cornerRadius = CornerRadius(radius, radius),
                 size = Size(filled, size.height),
-            )
-            val shineWidth = size.width * 0.18f
-            val shineX = (filled + shineWidth) * shimmer - shineWidth
-            drawRoundRect(
-                color = activeColor.copy(alpha = 0.35f),
-                topLeft = Offset(shineX.coerceIn(0f, filled), 0f),
-                size = Size(shineWidth.coerceAtMost(filled), size.height),
-                cornerRadius = CornerRadius(radius, radius),
             )
         }
     }
