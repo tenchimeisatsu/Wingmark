@@ -511,6 +511,11 @@ private fun PlaceMapPickerOverlay(
     val cameraLat = remember { pickedLat ?: startLat }
     val cameraLon = remember { pickedLon ?: startLon }
     BackHandler(onBack = onDismiss)
+    var mapReadyForTaps by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(350)
+        mapReadyForTaps = true
+    }
     Column(
         modifier =
             Modifier
@@ -555,8 +560,10 @@ private fun PlaceMapPickerOverlay(
                     ),
                 modifier = Modifier.fillMaxSize(),
                 onMapClick = { lat, lon ->
-                    pickedLat = lat
-                    pickedLon = lon
+                    if (mapReadyForTaps) {
+                        pickedLat = lat
+                        pickedLon = lon
+                    }
                 },
                 showExternalMapsLink = false,
             )

@@ -181,11 +181,13 @@ class SaveSightingViewModel
                 _uiState.update { it.copy(showMapPicker = false) }
                 return
             }
+            // Карта открывается сразу внутри приложения, без ожидания GPS и без внешних карт.
+            _uiState.update { it.copy(showMapPicker = true) }
             viewModelScope.launch {
                 val state = _uiState.value
                 if (state.latitude == 0.0 && state.longitude == 0.0) {
                     val coords = runCatching { deviceLocationReader.readCurrentLocation() }.getOrNull()
-                    if (coords != null) {
+                    if (coords != null && _uiState.value.showMapPicker) {
                         _uiState.update {
                             it.copy(
                                 latitude = coords.latitude,
@@ -199,7 +201,6 @@ class SaveSightingViewModel
                         }
                     }
                 }
-                _uiState.update { it.copy(showMapPicker = true) }
             }
         }
 

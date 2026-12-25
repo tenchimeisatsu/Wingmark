@@ -157,7 +157,19 @@ class SaveSightingViewModelTest {
             viewModel.prepare("sp1", "Синица", "Parus major")
 
             viewModel.setMapPickerVisible(true)
+
+            assertTrue(viewModel.uiState.value.showMapPicker)
             advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.showMapPicker)
+        }
+
+    @Test
+    fun mapPickerOpensImmediatelyWithoutWaitingForLocation() =
+        runTest {
+            val viewModel = createViewModel()
+            viewModel.prepare("sp1", "Синица", "Parus major")
+
+            viewModel.setMapPickerVisible(true)
 
             assertTrue(viewModel.uiState.value.showMapPicker)
         }

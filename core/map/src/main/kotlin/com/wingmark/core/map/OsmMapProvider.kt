@@ -78,12 +78,15 @@ class OsmMapProvider : MapProvider {
                             isTilesScaledToDpi = true
                             minZoomLevel = 3.0
                             maxZoomLevel = 19.0
+                            setDestroyMode(false)
                             controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
+                            onResume()
                             mapView = this
                         }
                     },
                     update = { view ->
                         view.post {
+                            if (!view.isAttachedToWindow) return@post
                             runCatching {
                                 appliedCameraKey =
                                     applyMapState(
@@ -97,10 +100,8 @@ class OsmMapProvider : MapProvider {
                         }
                     },
                     onRelease = { view ->
-                        runCatching {
-                            view.onPause()
-                            view.onDetach()
-                        }
+                        runCatching { view.onPause() }
+                        runCatching { view.onDetach() }
                     },
                 )
                 Text(
@@ -161,6 +162,7 @@ private fun applyMapState(
         mapView.controller.setZoom(camera.zoom.toDouble())
         mapView.controller.setCenter(GeoPoint(camera.latitude, camera.longitude))
     }
+    if (mapView.handler == null) return appliedCameraKey
     mapView.overlays.removeAll { it is Marker || it is org.osmdroid.views.overlay.MapEventsOverlay }
     if (onMapClick != null) {
         val events =
