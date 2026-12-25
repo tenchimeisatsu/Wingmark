@@ -109,7 +109,7 @@ fun SoundRecordScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Запись голоса",
+        title = "Определить по пению",
         onNavigateBack = {
             if (uiState.phase == SoundRecordPhase.Recording) {
                 confirmLeave = true
@@ -129,7 +129,7 @@ fun SoundRecordScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             WingmarkText(
-                text = "От 3 секунд, лучше 5–15. Микрофон к птице. Позывки тоже подойдут.",
+                text = "Запишите пение или позывку. От 3 секунд, лучше 5–15. Микрофон направьте к птице.",
                 style = WingmarkTheme.typography.bodyMedium,
                 color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -198,7 +198,7 @@ fun SoundRecordScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         WingmarkText(
-                            text = "Без сети голос не определить.",
+                            text = "Без сети пение не определить.",
                             style = WingmarkTheme.typography.bodyLarge,
                         )
                         WingmarkTonalButton(

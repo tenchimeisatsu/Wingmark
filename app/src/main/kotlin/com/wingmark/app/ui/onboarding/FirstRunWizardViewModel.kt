@@ -63,8 +63,10 @@ class FirstRunWizardViewModel
 
         fun downloadCatalogPack() {
             if (_uiState.value.catalogStatus.downloadInProgress) return
-            catalogPackRepository.markDownloadQueued()
-            catalogDownloadScheduler.enqueue()
+            runCatching {
+                catalogPackRepository.markDownloadQueued()
+                catalogDownloadScheduler.enqueue()
+            }
         }
 
         fun completeFirstRun() {

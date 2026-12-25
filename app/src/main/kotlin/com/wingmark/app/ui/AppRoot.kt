@@ -20,6 +20,7 @@ fun AppRoot(
     viewModel: AppRootViewModel = hiltViewModel(),
 ) {
     val firstRunCompleted by viewModel.firstRunCompleted.collectAsStateWithLifecycle()
+    val openCatalogAfterFirstRun by viewModel.openCatalogAfterFirstRun.collectAsStateWithLifecycle()
 
     when (firstRunCompleted) {
         null ->
@@ -34,8 +35,15 @@ fun AppRoot(
                 )
             }
         false ->
-            FirstRunWizardScreen(modifier = modifier)
+            FirstRunWizardScreen(
+                modifier = modifier,
+                onOpenCatalog = viewModel::markOpenCatalogAfterFirstRun,
+            )
         true ->
-            WingmarkNavHost(modifier = modifier)
+            WingmarkNavHost(
+                modifier = modifier,
+                startOnCatalog = openCatalogAfterFirstRun,
+                onStartOnCatalogConsumed = viewModel::consumeOpenCatalogAfterFirstRun,
+            )
     }
 }

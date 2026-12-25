@@ -69,8 +69,24 @@ private val topLevelLeafRoutes =
     )
 
 @Composable
-fun WingmarkNavHost(modifier: Modifier = Modifier) {
+fun WingmarkNavHost(
+    modifier: Modifier = Modifier,
+    startOnCatalog: Boolean = false,
+    onStartOnCatalogConsumed: () -> Unit = {},
+) {
     val navController = rememberNavController()
+    androidx.compose.runtime.LaunchedEffect(startOnCatalog) {
+        if (startOnCatalog) {
+            navController.navigate(Routes.CATALOG) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+            onStartOnCatalogConsumed()
+        }
+    }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
@@ -242,12 +258,11 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                     onNavigateBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                     onOpenJournal = {
-                        navController.navigate(Routes.JOURNAL) {
+                        navController.navigate(Routes.JOURNAL_FEED) {
                             popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+                                inclusive = false
                             }
                             launchSingleTop = true
-                            restoreState = true
                         }
                     },
                 )
@@ -263,12 +278,11 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                     onNavigateBack = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                     onOpenJournal = {
-                        navController.navigate(Routes.JOURNAL) {
+                        navController.navigate(Routes.JOURNAL_FEED) {
                             popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
+                                inclusive = false
                             }
                             launchSingleTop = true
-                            restoreState = true
                         }
                     },
                 )

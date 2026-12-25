@@ -315,7 +315,7 @@ private fun SightingDetailContent(
             )
             sighting.idConfidence?.let { confidence ->
                 WingmarkText(
-                    text = "Совпадение по голосу: ${(confidence * 100).toInt()}%",
+                    text = "Совпадение по пению: ${(confidence * 100).toInt()}%",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -365,7 +365,7 @@ private fun SightingAudioPlayer(path: String) {
 
     if (!fileExists) {
         WingmarkText(
-            text = "Записи голоса на телефоне нет.",
+            text = "Записи пения на телефоне нет.",
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
@@ -438,7 +438,7 @@ private fun DetailSection(
 private fun idSourceLabel(source: IdSource): String =
     when (source) {
         IdSource.MANUAL -> "Вручную"
-        IdSource.BIRDNET -> "По голосу"
+        IdSource.BIRDNET -> "По пению"
     }
 
 private fun formatCoordinates(

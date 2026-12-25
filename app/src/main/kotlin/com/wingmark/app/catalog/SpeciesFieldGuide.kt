@@ -7,8 +7,8 @@ object SpeciesFieldGuide {
             article.sections
                 .mapNotNull { section ->
                     val title = mapTitle(section.title) ?: return@mapNotNull null
-                    val sentenceLimit = if (title == "Голос") 4 else 6
-                    val charLimit = if (title == "Голос") 420 else 720
+                    val sentenceLimit = if (title == "Пение") 4 else 6
+                    val charLimit = if (title == "Пение") 420 else 720
                     val body = takeSentences(section.body, sentenceLimit, charLimit)
                     if (body.isBlank()) null else SpeciesWikiSection(title, body)
                 }
@@ -67,7 +67,7 @@ object SpeciesFieldGuide {
             key.contains("поведен") || key.contains("образ жизни") ||
                 key.contains("behavior") || key.contains("behaviour") -> "Повадки"
             key.contains("голос") || key.contains("пени") || key.contains("voice") ||
-                key.contains("song") || key.contains("vocal") -> "Голос"
+                key.contains("song") || key.contains("vocal") -> "Пение"
             key.contains("местооб") || key.contains("среда") || key.contains("habitat") -> "Места"
             key.contains("сезон") || key.contains("миграц") || key.contains("размнож") ||
                 key.contains("breeding") || key.contains("nest") -> "Когда бывает"

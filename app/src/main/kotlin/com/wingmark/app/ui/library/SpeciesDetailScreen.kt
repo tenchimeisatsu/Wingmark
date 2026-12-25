@@ -367,14 +367,33 @@ private fun SpeciesMapStrip(
                 state = mapViewState,
                 modifier = Modifier.fillMaxSize(),
                 onPinClick = onPinClick,
+                showExternalMapsLink = false,
             )
         } else {
             fallback.MapView(
                 state = mapViewState,
                 modifier = Modifier.fillMaxSize(),
                 onPinClick = onPinClick,
+                showExternalMapsLink = false,
             )
         }
+    }
+    val firstPin = mapViewState.pins.firstOrNull()
+    if (firstPin != null && showInteractiveMap) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        com.wingmark.app.ui.components.WingmarkTextButton(
+            text = "Открыть в картах",
+            onClick = {
+                val uri =
+                    android.net.Uri.parse(
+                        mapProvider.externalMapsUri(firstPin.latitude, firstPin.longitude),
+                    )
+                context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, uri),
+                )
+            },
+            modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
+        )
     }
     WingmarkText(
         text = "${mapViewState.pins.size} ${pointsWord(mapViewState.pins.size)}",

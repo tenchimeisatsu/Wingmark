@@ -46,6 +46,7 @@ import com.wingmark.core.audio.AudioPermissions
 @Composable
 fun FirstRunWizardScreen(
     modifier: Modifier = Modifier,
+    onOpenCatalog: () -> Unit = {},
     viewModel: FirstRunWizardViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -85,7 +86,10 @@ fun FirstRunWizardScreen(
                 completing = uiState.completing,
                 onBack = viewModel::onPreviousStep,
                 onNext = viewModel::onNextStep,
-                onFinish = viewModel::completeFirstRun,
+                onFinish = {
+                    onOpenCatalog()
+                    viewModel.completeFirstRun()
+                },
             )
         }
 }
@@ -121,7 +125,7 @@ private fun WelcomeStepContent() {
     )
     WingmarkText(
         text =
-            "Дневник птиц: справочник, встречи, подсказка по голосу.",
+            "Дневник птиц: справочник, встречи, подсказка по пению.",
         style = WingmarkTheme.typography.bodyLarge,
         color = WingmarkTheme.colors.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
@@ -132,7 +136,7 @@ private fun WelcomeStepContent() {
     )
     OnboardingInfoCard(
         title = "Интернет понадобится",
-        body = "Карта, фото, погода и голос — при сети.",
+        body = "Карта, фото, погода и определение по пению — при сети.",
     )
     WingmarkText(
         text =
@@ -265,7 +269,7 @@ private fun PermissionsStepContent() {
     )
     PermissionRow(
         title = "Микрофон",
-        description = "Чтобы записать голос птицы",
+        description = "Чтобы записать пение птицы",
         granted = hasMic,
         onRequest = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
     )
@@ -317,7 +321,7 @@ private fun DoneStepContent() {
     )
     WingmarkText(
         text =
-            "Откройте справочник или запишите голос. Копия журнала — в Ещё.",
+            "Откройте справочник или запишите пение. Копия журнала — в Ещё.",
         style = WingmarkTheme.typography.bodyLarge,
     )
 }

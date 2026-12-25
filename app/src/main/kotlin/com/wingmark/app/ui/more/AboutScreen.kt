@@ -57,7 +57,7 @@ fun AboutScreen(
                 )
                 WingmarkText(
                     text =
-                        "Журнал только на этом телефоне. Сеть нужна для карты, фото, справки, погоды и голоса.",
+                        "Журнал только на этом телефоне. Сеть нужна для карты, фото, справки, погоды и определения по пению.",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
@@ -72,7 +72,7 @@ fun AboutScreen(
             )
             AboutLinkRow(
                 title = "WildEcho",
-                subtitle = "Подсказка по записи голоса. Нужен интернет.",
+                subtitle = "Подсказка по записи пения. Нужен интернет.",
                 onClick = { openUrl("https://wildecho.arunrajiah.com/") },
             )
             AboutLinkRow(
@@ -103,9 +103,9 @@ fun AboutScreen(
             WingmarkDivider(modifier = Modifier.padding(top = 8.dp))
             WingmarkText(
                 text =
-                    "Запись голоса уходит на сервер WildEcho только для распознавания. " +
+                    "Запись пения уходит на сервер WildEcho только для распознавания. " +
                         "Результат — подсказка, вид лучше сверить по фото. " +
-                        "Без сети голос не определить: остаются поиск и подбор по признакам.",
+                        "Без сети пение не определить: остаются поиск и подбор по признакам.",
                 style = WingmarkTheme.typography.bodySmall,
                 color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),

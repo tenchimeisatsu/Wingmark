@@ -46,7 +46,7 @@ fun WingmarkIdentifyHero(
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Запись голоса. $recordSubtitle"
+                        contentDescription = "Определить по пению. $recordSubtitle"
                     },
             onClick = onRecordSound,
             shape = WingmarkTheme.shapes.extraLarge,
@@ -105,7 +105,7 @@ fun WingmarkIdentifyHero(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         WingmarkText(
-                            text = "Определить по голосу",
+                            text = "Определить по пению",
                             style = WingmarkTheme.typography.titleMedium,
                         )
                         WingmarkText(
@@ -203,7 +203,7 @@ private fun IdentifyHeroRecordRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             WingmarkText(
-                text = "Определить по голосу",
+                text = "Определить по пению",
                 style = WingmarkTheme.typography.titleLarge,
                 color = titleColor,
             )

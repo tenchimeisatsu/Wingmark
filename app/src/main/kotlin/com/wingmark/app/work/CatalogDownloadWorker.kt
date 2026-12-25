@@ -10,7 +10,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
-import com.wingmark.app.R
 import com.wingmark.app.catalog.CatalogPackException
 import com.wingmark.app.domain.repository.CatalogPackRepository
 import dagger.assisted.Assisted
@@ -56,7 +55,7 @@ class CatalogDownloadWorker
                 NotificationCompat.Builder(applicationContext, CHANNEL_ID)
                     .setContentTitle("Скачиваем фото справочника")
                     .setContentText("Загрузка продолжается, даже если свернуть приложение")
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(android.R.drawable.stat_sys_download)
                     .setOngoing(true)
                     .build()
             return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

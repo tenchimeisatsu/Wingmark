@@ -48,6 +48,7 @@ class OsmMapProvider : MapProvider {
         val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
         var mapView by remember { mutableStateOf<MapView?>(null) }
+        var appliedCameraKey by remember { mutableStateOf<String?>(null) }
 
         DisposableEffect(lifecycleOwner, mapView) {
             val view = mapView
@@ -82,7 +83,16 @@ class OsmMapProvider : MapProvider {
                         }
                     },
                     update = { view ->
-                        applyMapState(view, state, onPinClick, onMapClick)
+                        view.post {
+                            appliedCameraKey =
+                                applyMapState(
+                                    view,
+                                    state,
+                                    onPinClick,
+                                    onMapClick,
+                                    appliedCameraKey,
+                                )
+                        }
                     },
                 )
                 Text(
@@ -135,13 +145,13 @@ private fun applyMapState(
     state: MapViewState,
     onPinClick: (MapPin) -> Unit,
     onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
-) {
+    appliedCameraKey: String?,
+): String? {
     val cameraKey = state.camera?.let { "${it.latitude},${it.longitude},${it.zoom}" }
-    if (cameraKey != null && mapView.tag != cameraKey) {
+    if (cameraKey != null && appliedCameraKey != cameraKey) {
         val camera = state.camera
         mapView.controller.setZoom(camera.zoom.toDouble())
         mapView.controller.setCenter(GeoPoint(camera.latitude, camera.longitude))
-        mapView.tag = cameraKey
     }
     mapView.overlays.removeAll { it is Marker || it is org.osmdroid.views.overlay.MapEventsOverlay }
     if (onMapClick != null) {
@@ -174,4 +184,5 @@ private fun applyMapState(
         mapView.overlays.add(marker)
     }
     mapView.invalidate()
+    return cameraKey ?: appliedCameraKey
 }

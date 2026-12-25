@@ -62,13 +62,13 @@ fun ExportBackupScreen(
             )
 
             ExportModeRow(
-                title = "Без записей голоса",
+                title = "Без записей пения",
                 subtitle = "Встречи, места и заметки",
                 selected = !uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(false) },
             )
             ExportModeRow(
-                title = "С записями голоса",
+                title = "С записями пения",
                 subtitle = "Вместе с записями, если они есть",
                 selected = uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(true) },

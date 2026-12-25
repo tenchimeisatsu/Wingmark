@@ -52,7 +52,7 @@ fun FieldScreen(
             item {
                 WingmarkScreenHeader(
                     title = "Определить",
-                    subtitle = "Голос, признаки или последние встречи",
+                    subtitle = "Пение, признаки или последние встречи",
                 )
             }
             item {

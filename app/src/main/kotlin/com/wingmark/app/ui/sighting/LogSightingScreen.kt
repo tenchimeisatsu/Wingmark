@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -236,11 +239,18 @@ fun LogSightingScreen(
                 )
                 WingmarkText(
                     text =
-                        when {
-                            uiState.location is SightingLocationUi.PermissionDenied ||
-                                uiState.location is SightingLocationUi.Unavailable ->
-                                "Место не сохранится, если не указать название"
-                            else -> locationHint
+                        when (uiState.location) {
+                            SightingLocationUi.Loading -> "Определяем место…"
+                            SightingLocationUi.PermissionDenied ->
+                                "Место не определилось: нет доступа. Можно вписать название."
+                            SightingLocationUi.Unavailable ->
+                                "Место не определилось. Можно вписать название или выбрать точку."
+                            is SightingLocationUi.Coordinates ->
+                                if (uiState.placeLabel.isNotBlank()) {
+                                    "Место определилось: ${uiState.placeLabel}"
+                                } else {
+                                    "Точка есть, названия нет. Можно вписать вручную."
+                                }
                         },
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
@@ -278,7 +288,12 @@ fun LogSightingScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     WingmarkTonalButton(
-                        text = "Моё место",
+                        text =
+                            if (uiState.location is SightingLocationUi.Loading) {
+                                "Определяем…"
+                            } else {
+                                "Определить место"
+                            },
                         onClick = {
                             if (hasLocationPermission) {
                                 saveViewModel.fetchLocation()
@@ -417,39 +432,62 @@ private fun SightingSavedConfirmation(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .background(WingmarkTheme.colors.surfaceContainerLow)
+                .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        WingmarkSurface(
+            modifier = Modifier.size(72.dp),
+            shape = androidx.compose.foundation.shape.CircleShape,
+            color = WingmarkTheme.colors.primaryContainer,
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                com.wingmark.app.ui.components.WingmarkIcon(
+                    imageVector = com.wingmark.app.ui.components.WingmarkIcons.Check,
+                    contentDescription = null,
+                    tint = WingmarkTheme.colors.onPrimaryContainer,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+        }
         WingmarkText(
             text = "Встреча записана",
             style = WingmarkTheme.typography.headlineMedium,
+            modifier = Modifier.padding(top = 20.dp),
         )
         WingmarkText(
             text = speciesName.ifBlank { "Запись сохранена в журнале." },
-            style = WingmarkTheme.typography.bodyLarge,
-            color = WingmarkTheme.colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
+            style = WingmarkTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 10.dp),
         )
         WingmarkText(
             text =
                 listOfNotNull(
                     dateFormatter.format(Instant.ofEpochMilli(observedAtEpochMillis)) +
                         ", " + timeFormatter.format(Instant.ofEpochMilli(observedAtEpochMillis)),
-                    placeLabel.takeIf { it.isNotBlank() },
+                    placeLabel.takeIf { it.isNotBlank() } ?: "Место не указано",
                 ).joinToString(" · "),
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.onSurfaceVariant,
-            modifier = Modifier.padding(top = 6.dp, bottom = 24.dp),
+            modifier = Modifier.padding(top = 6.dp, bottom = 28.dp),
         )
         WingmarkPrimaryButton(
             text = "Открыть вид",
             onClick = onOpenSpecies,
+            modifier = Modifier.fillMaxWidth().widthIn(max = WingmarkDimens.contentMaxWidth),
         )
         WingmarkSecondaryButton(
             text = "Открыть журнал",
             onClick = onOpenJournal,
-            modifier = Modifier.padding(top = 10.dp),
+            modifier =
+                Modifier
+                    .padding(top = 10.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = WingmarkDimens.contentMaxWidth),
         )
     }
 }
@@ -479,7 +517,8 @@ private fun PlaceMapPickerDialog(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(12.dp),
+                        .padding(12.dp)
+                        .navigationBarsPadding(),
             ) {
                 WingmarkText(
                     text = "Нажмите точку на карте",

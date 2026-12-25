@@ -112,7 +112,7 @@ fun SettingsContent(
                         style = WingmarkTheme.typography.titleMedium,
                     )
                     WingmarkText(
-                        text = "Журнал только на этом телефоне. Интернет нужен для карты, фото, справки и голоса.",
+                        text = "Журнал только на этом телефоне. Интернет нужен для карты, фото, справки и определения по пению.",
                         style = WingmarkTheme.typography.bodyMedium,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),

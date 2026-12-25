@@ -173,7 +173,7 @@ private fun SightingFeed(
                 val note = item.sighting.note.takeIf { it.isNotBlank() }
                 val source =
                     when (item.sighting.idSource) {
-                        com.wingmark.core.model.IdSource.BIRDNET -> "по голосу"
+                        com.wingmark.core.model.IdSource.BIRDNET -> "по пению"
                         com.wingmark.core.model.IdSource.MANUAL -> "вручную"
                     }
                 SpeciesRow(

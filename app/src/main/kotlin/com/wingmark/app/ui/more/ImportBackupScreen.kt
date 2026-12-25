@@ -129,7 +129,7 @@ fun ImportBackupScreen(
                             "Экспорт: ${preview.exportedAt}, приложение ${preview.appVersion}, " +
                                 "список ${preview.catalogVersion}. " +
                                 "Встреч в копии: ${preview.sightingCount}" +
-                                (if (preview.includesAudio) " (с записями голоса)" else "") +
+                                (if (preview.includesAudio) " (с записями пения)" else "") +
                                 ". Одинаковых встреч: ${preview.conflictCount}.",
                         style = WingmarkTheme.typography.bodySmall,
                         color = WingmarkTheme.colors.onSurfaceVariant,
