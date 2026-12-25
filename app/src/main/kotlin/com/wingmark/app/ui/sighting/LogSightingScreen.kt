@@ -62,6 +62,7 @@ fun LogSightingScreen(
     onNavigateBack: () -> Unit,
     onSaved: () -> Unit,
     onOpenJournal: () -> Unit = onSaved,
+    onOpenMapPicker: () -> Unit,
     modifier: Modifier = Modifier,
     logViewModel: LogSightingViewModel = hiltViewModel(),
     saveViewModel: SaveSightingViewModel = hiltViewModel(),
@@ -307,7 +308,7 @@ fun LogSightingScreen(
                     )
                     WingmarkTonalButton(
                         text = "Точка на карте",
-                        onClick = { saveViewModel.setMapPickerVisible(true) },
+                        onClick = onOpenMapPicker,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -374,15 +375,6 @@ fun LogSightingScreen(
         )
     }
 
-    if (uiState.showMapPicker) {
-        PlaceMapPickerOverlay(
-            mapProvider = logViewModel.mapProvider,
-            latitude = uiState.latitude,
-            longitude = uiState.longitude,
-            onDismiss = { saveViewModel.setMapPickerVisible(false) },
-            onPick = { lat, lon -> saveViewModel.applyMapPoint(lat, lon) },
-        )
-    }
     }
 }
 
@@ -497,7 +489,7 @@ private fun SightingSavedConfirmation(
 }
 
 @Composable
-private fun PlaceMapPickerOverlay(
+fun PlaceMapPickerScreen(
     mapProvider: com.wingmark.core.map.MapProvider,
     latitude: Double,
     longitude: Double,

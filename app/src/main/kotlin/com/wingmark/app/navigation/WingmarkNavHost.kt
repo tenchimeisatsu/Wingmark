@@ -3,6 +3,8 @@ package com.wingmark.app.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -265,6 +267,7 @@ fun WingmarkNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenMapPicker = { navController.navigate(Routes.MAP_PICK) },
                 )
             }
             composable(
@@ -285,7 +288,30 @@ fun WingmarkNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenMapPicker = { navController.navigate(Routes.MAP_PICK) },
                 )
+            }
+            composable(Routes.MAP_PICK) {
+                val parentEntry = navController.previousBackStackEntry
+                if (parentEntry == null) {
+                    navController.popBackStack()
+                } else {
+                    val logViewModel: com.wingmark.app.ui.sighting.LogSightingViewModel =
+                        hiltViewModel(parentEntry)
+                    val saveViewModel: com.wingmark.app.ui.sighting.SaveSightingViewModel =
+                        hiltViewModel(parentEntry)
+                    val uiState by saveViewModel.uiState.collectAsStateWithLifecycle()
+                    com.wingmark.app.ui.sighting.PlaceMapPickerScreen(
+                        mapProvider = logViewModel.mapProvider,
+                        latitude = uiState.latitude,
+                        longitude = uiState.longitude,
+                        onDismiss = { navController.popBackStack() },
+                        onPick = { lat, lon ->
+                            saveViewModel.applyMapPoint(lat, lon)
+                            navController.popBackStack()
+                        },
+                    )
+                }
             }
             composable(
                 route = Routes.SIGHTING_DETAIL,

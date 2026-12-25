@@ -24,6 +24,7 @@ object Routes {
     const val LOG_SIGHTING =
         "sighting/new/{speciesId}?audio={audio}&confidence={confidence}&source={source}"
     const val EDIT_SIGHTING = "sighting/edit/{sightingId}"
+    const val MAP_PICK = "sighting/map-pick"
     const val SIGHTING_DETAIL = "sighting/{sightingId}"
 
     fun speciesDetail(speciesId: String): String = "species/$speciesId"

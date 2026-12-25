@@ -18,6 +18,7 @@ object OsmBootstrap {
             if (configured) return
             val app = context.applicationContext
             val config = Configuration.getInstance()
+            config.load(app, app.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
             config.userAgentValue = userAgent
             config.osmdroidBasePath = File(app.cacheDir, "osmdroid")
             config.osmdroidTileCache = File(config.osmdroidBasePath, "tiles")

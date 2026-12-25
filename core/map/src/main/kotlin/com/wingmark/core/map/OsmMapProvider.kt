@@ -1,17 +1,13 @@
 package com.wingmark.core.map
 
-import android.content.Intent
 import android.graphics.Color
-import android.net.Uri
-import androidx.compose.foundation.layout.Arrangement
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -20,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -45,10 +40,10 @@ class OsmMapProvider : MapProvider {
         onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
         showExternalMapsLink: Boolean,
     ) {
-        val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
         var mapView by remember { mutableStateOf<MapView?>(null) }
         var appliedCameraKey by remember { mutableStateOf<String?>(null) }
+        var mapFailed by remember { mutableStateOf(false) }
 
         DisposableEffect(lifecycleOwner, mapView) {
             val view = mapView
@@ -69,28 +64,40 @@ class OsmMapProvider : MapProvider {
 
         Column(modifier = modifier.fillMaxSize()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                if (mapFailed) {
+                    Text(
+                        text = "Карта сейчас недоступна. Закройте экран и откройте снова.",
+                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                    )
+                } else {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
                     factory = { ctx ->
-                        MapView(ctx).apply {
-                            setTileSource(TileSourceFactory.MAPNIK)
-                            setMultiTouchControls(true)
-                            isTilesScaledToDpi = true
-                            minZoomLevel = 3.0
-                            maxZoomLevel = 19.0
-                            setDestroyMode(false)
-                            controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
-                            onResume()
-                            mapView = this
+                        runCatching {
+                            MapView(ctx).apply {
+                                setTileSource(TileSourceFactory.MAPNIK)
+                                setMultiTouchControls(true)
+                                isTilesScaledToDpi = true
+                                minZoomLevel = 3.0
+                                maxZoomLevel = 19.0
+                                setDestroyMode(false)
+                                controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
+                                onResume()
+                                mapView = this
+                            }
+                        }.getOrElse {
+                            mapFailed = true
+                            View(ctx)
                         }
                     },
                     update = { view ->
-                        view.post {
-                            if (!view.isAttachedToWindow) return@post
+                        val map = view as? MapView ?: return@AndroidView
+                        map.post {
+                            if (!map.isAttachedToWindow) return@post
                             runCatching {
                                 appliedCameraKey =
                                     applyMapState(
-                                        view,
+                                        map,
                                         state,
                                         onPinClick,
                                         onMapClick,
@@ -100,10 +107,12 @@ class OsmMapProvider : MapProvider {
                         }
                     },
                     onRelease = { view ->
-                        runCatching { view.onPause() }
-                        runCatching { view.onDetach() }
+                        val map = view as? MapView ?: return@AndroidView
+                        runCatching { map.onPause() }
+                        runCatching { map.onDetach() }
                     },
                 )
+                }
                 Text(
                     text = "© OpenStreetMap",
                     color = androidx.compose.ui.graphics.Color.DarkGray,
@@ -113,33 +122,8 @@ class OsmMapProvider : MapProvider {
                             .padding(8.dp),
                 )
             }
-            if (showExternalMapsLink) state.camera?.let { camera ->
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(end = 8.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    TextButton(
-                        onClick = {
-                            val uri =
-                                Uri.parse(
-                                    externalMapsUri(
-                                        latitude = camera.latitude,
-                                        longitude = camera.longitude,
-                                    ),
-                                )
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                            )
-                        },
-                    ) {
-                        Text("Открыть в картах")
-                    }
-                }
-            }
         }
+
     }
 
     override fun externalMapsUri(
