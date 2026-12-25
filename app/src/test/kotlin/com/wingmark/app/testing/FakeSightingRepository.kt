@@ -11,6 +11,7 @@ class FakeSightingRepository : SightingRepository {
     val saved = mutableListOf<Sighting>()
     private val sightingsById = mutableMapOf<String, Sighting>()
     private val lifeList = MutableStateFlow<List<LifeListEntry>>(emptyList())
+    private val allSightings = MutableStateFlow<List<Sighting>>(emptyList())
     private val bySpecies = mutableMapOf<String, MutableStateFlow<List<Sighting>>>()
 
     fun setLifeList(entries: List<LifeListEntry>) {
@@ -30,6 +31,8 @@ class FakeSightingRepository : SightingRepository {
 
     override fun observeBySpeciesId(speciesId: String): Flow<List<Sighting>> =
         bySpecies.getOrPut(speciesId) { MutableStateFlow(emptyList()) }.asStateFlow()
+
+    override fun observeAllOrdered(): Flow<List<Sighting>> = allSightings.asStateFlow()
 
     override fun observeLifeList(): Flow<List<LifeListEntry>> = lifeList.asStateFlow()
 }

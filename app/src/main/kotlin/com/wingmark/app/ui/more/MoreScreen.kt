@@ -36,7 +36,7 @@ fun MoreScreen(
     WingmarkTabScreen(modifier = modifier) {
         WingmarkScreenHeader(
             title = "Ещё",
-            subtitle = "Справочник, резервная копия и оформление",
+            subtitle = "Пакет фото, резервная копия и оформление",
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -45,9 +45,9 @@ fun MoreScreen(
             item {
                 WingmarkListGroup {
                     MoreMenuRow(
-                        title = "Справочник",
-                        subtitle = "Скачать или обновить пакет видов",
-                        icon = WingmarkIcons.Journal,
+                        title = "Пакет справочника",
+                        subtitle = "Скачать или обновить фото видов",
+                        icon = WingmarkIcons.Catalog,
                         onClick = onNavigateToCatalog,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)

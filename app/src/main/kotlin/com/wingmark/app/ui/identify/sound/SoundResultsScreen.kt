@@ -142,13 +142,6 @@ fun SoundResultsScreen(
                                                 ),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
-                                        row.descriptionShort?.let { description ->
-                                            WingmarkText(
-                                                text = description,
-                                                style = WingmarkTheme.typography.bodyMedium,
-                                                color = WingmarkTheme.colors.onSurfaceVariant,
-                                            )
-                                        }
                                         WingmarkTextButton(
                                             text = "Подробнее о виде",
                                             onClick = { onNavigateToSpeciesDetail(row.speciesId) },

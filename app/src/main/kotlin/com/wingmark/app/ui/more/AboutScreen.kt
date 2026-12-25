@@ -94,8 +94,13 @@ fun AboutScreen(
             )
             AboutLinkRow(
                 title = "Wikipedia / Wikimedia",
-                subtitle = "Фото видов, если полный пакет справочника не задан.",
+                subtitle = "Фото видов, краткая справка и авторы снимков.",
                 onClick = { openUrl("https://www.wikipedia.org/") },
+            )
+            AboutLinkRow(
+                title = "iNaturalist",
+                subtitle = "Открытые фото видов с указанием автора и лицензии.",
+                onClick = { openUrl("https://www.inaturalist.org/") },
             )
             WingmarkDivider(modifier = Modifier.padding(top = 8.dp))
             WingmarkText(

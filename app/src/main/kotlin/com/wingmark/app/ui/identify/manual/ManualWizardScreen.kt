@@ -217,7 +217,7 @@ private fun ManualWizardStepContent(
             WingmarkPrimaryButton(
                 text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
                 onClick = onNext,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1.35f),
                 fillMaxWidth = false,
             )
         }

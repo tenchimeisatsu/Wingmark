@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -16,19 +15,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wingmark.app.ui.components.SpeciesThumbnail
-import com.wingmark.app.ui.components.SpeciesThumbnailShape
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkTimePickerDialog
-import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 
 @Composable
@@ -83,7 +79,7 @@ fun LogSightingScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = species?.commonNameRu ?: "Наблюдение",
+        title = "Новая встреча",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         LazyColumn(
@@ -95,37 +91,26 @@ fun LogSightingScreen(
         ) {
             species?.let { item ->
                 item {
-                    SpeciesThumbnail(
-                        species = item,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(240.dp),
-                        shape = SpeciesThumbnailShape.RoundedRect,
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                item {
                     WingmarkText(
-                        text = item.scientificName,
-                        style = WingmarkTheme.typography.titleMedium,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
+                        text = item.commonNameRu,
+                        style = WingmarkTheme.typography.headlineSmall,
                         modifier =
                             Modifier.padding(
                                 horizontal = WingmarkTheme.screenHorizontal,
                                 vertical = 8.dp,
                             ),
                     )
-                }
-                item {
                     WingmarkText(
-                        text = item.descriptionShort,
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.onSurface,
+                        text = item.scientificName,
+                        style =
+                            WingmarkTheme.typography.titleMedium.copy(
+                                fontStyle = FontStyle.Italic,
+                            ),
+                        color = WingmarkTheme.colors.onSurfaceVariant,
                         modifier =
-                            Modifier
-                                .padding(horizontal = WingmarkTheme.screenHorizontal)
-                                .padding(bottom = 16.dp),
+                            Modifier.padding(
+                                horizontal = WingmarkTheme.screenHorizontal,
+                            ),
                     )
                 }
             }
@@ -147,6 +132,7 @@ fun LogSightingScreen(
                     modifier =
                         Modifier.padding(
                             horizontal = WingmarkTheme.screenHorizontal,
+                            vertical = 16.dp,
                         ),
                 )
             }

@@ -7,11 +7,14 @@ import android.os.Build
 import com.wingmark.core.database.dao.SpeciesDao
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,6 +27,9 @@ class SpeciesIllustrationDiskCache
         private val okHttpClient: OkHttpClient,
         private val illustrationSource: SpeciesIllustrationSource,
     ) {
+        private val remoteUrlCache = ConcurrentHashMap<String, String>()
+        private val resolveSemaphore = Semaphore(3)
+
         fun localImageFile(speciesId: String): File =
             File(imagesDir(), "$speciesId.webp")
 
@@ -54,7 +60,17 @@ class SpeciesIllustrationDiskCache
 
         suspend fun resolveRemoteDisplayUrl(scientificName: String): String? =
             withContext(Dispatchers.IO) {
-                illustrationSource.resolveRemoteImageUrl(scientificName.trim())
+                val name = scientificName.trim()
+                if (name.isEmpty()) return@withContext null
+                remoteUrlCache[name]?.let { return@withContext it }
+                resolveSemaphore.withPermit {
+                    remoteUrlCache[name]?.let { return@withPermit it }
+                    val url = illustrationSource.resolveRemoteImageUrl(name)
+                    if (!url.isNullOrBlank()) {
+                        remoteUrlCache[name] = url
+                    }
+                    url
+                }
             }
 
         suspend fun fetchAndPersist(
@@ -139,7 +155,7 @@ class SpeciesIllustrationDiskCache
                         outFile.delete()
                         null
                     } else {
-                        registerSavedFile(speciesId, outFile)
+                        // Не пишем путь в Room: иначе observeAllOrdered пересобирает весь справочник.
                         outFile
                     }
                 }

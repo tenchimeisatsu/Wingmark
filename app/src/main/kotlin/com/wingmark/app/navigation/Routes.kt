@@ -1,13 +1,18 @@
 package com.wingmark.app.navigation
 
 object Routes {
-    const val IDENTIFY = "identify"
-    const val IDENTIFY_SEARCH = "identify/search"
-    const val SOUND_RECORD = "identify/sound-record"
-    const val SOUND_RESULTS = "identify/sound-results"
-    const val MANUAL_WIZARD = "identify/manual-wizard"
-    const val IDENTIFY_LOG_SIGHTING = "identify/log-sighting/{speciesId}"
-    const val LIBRARY = "library"
+    const val FIELD = "field"
+    const val FIELD_HOME = "field/home"
+    const val SOUND_RECORD = "field/sound-record"
+    const val SOUND_RESULTS = "field/sound-results"
+    const val MANUAL_WIZARD = "field/manual-wizard"
+
+    const val CATALOG = "catalog"
+    const val CATALOG_LIST = "catalog/list"
+
+    const val JOURNAL = "journal"
+    const val JOURNAL_FEED = "journal/feed"
+
     const val MORE = "more"
     const val MORE_CATALOG = "more/catalog"
     const val MORE_SETTINGS = "more/settings"
@@ -15,12 +20,13 @@ object Routes {
     const val MORE_EXPORT = "more/export"
     const val MORE_IMPORT = "more/import"
 
-    const val SPECIES_DETAIL = "library/species/{speciesId}"
-    const val SIGHTING_DETAIL = "library/sighting/{sightingId}"
+    const val SPECIES_DETAIL = "species/{speciesId}"
+    const val LOG_SIGHTING = "sighting/new/{speciesId}"
+    const val SIGHTING_DETAIL = "sighting/{sightingId}"
 
-    fun speciesDetail(speciesId: String): String = "library/species/$speciesId"
+    fun speciesDetail(speciesId: String): String = "species/$speciesId"
 
-    fun identifyLogSighting(speciesId: String): String = "identify/log-sighting/$speciesId"
+    fun logSighting(speciesId: String): String = "sighting/new/$speciesId"
 
-    fun sightingDetail(sightingId: String): String = "library/sighting/$sightingId"
+    fun sightingDetail(sightingId: String): String = "sighting/$sightingId"
 }

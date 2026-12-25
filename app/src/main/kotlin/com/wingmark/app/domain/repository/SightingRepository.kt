@@ -13,5 +13,7 @@ interface SightingRepository {
 
     fun observeBySpeciesId(speciesId: String): Flow<List<Sighting>>
 
+    fun observeAllOrdered(): Flow<List<Sighting>>
+
     fun observeLifeList(): Flow<List<LifeListEntry>>
 }

@@ -52,6 +52,14 @@ interface SightingDao {
         ORDER BY observed_at_epoch DESC
         """,
     )
+    fun observeAllOrdered(): Flow<List<SightingEntity>>
+
+    @Query(
+        """
+        SELECT * FROM sightings
+        ORDER BY observed_at_epoch DESC
+        """,
+    )
     suspend fun getAllOrdered(): List<SightingEntity>
 
     @Query(

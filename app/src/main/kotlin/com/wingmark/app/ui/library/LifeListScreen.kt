@@ -5,24 +5,38 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
-import com.wingmark.app.ui.components.WingmarkInsetDivider
-import com.wingmark.app.ui.components.WingmarkListGroup
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkScreenHeader
+import com.wingmark.app.ui.components.WingmarkSectionLabel
+import com.wingmark.app.ui.components.WingmarkSegmentedControl
 import com.wingmark.app.ui.components.WingmarkTabScreen
 import com.wingmark.app.ui.theme.WingmarkDimens
+import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.LifeListEntry
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+private val journalDayFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ru"))
+
+private val journalTimeFormatter =
+    DateTimeFormatter
+        .ofPattern("HH:mm", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
 
 private val lifeListDateFormatter =
     DateTimeFormatter
@@ -30,75 +44,167 @@ private val lifeListDateFormatter =
         .withZone(ZoneId.systemDefault())
 
 @Composable
-fun LifeListScreen(
-    onNavigateToIdentify: () -> Unit,
+fun JournalScreen(
+    onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
+    onSightingClick: (sightingId: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LifeListViewModel = hiltViewModel(),
+    viewModel: JournalViewModel = hiltViewModel(),
 ) {
-    val entries by viewModel.entries.collectAsStateWithLifecycle()
-    LifeListContent(
-        entries = entries,
-        onNavigateToIdentify = onNavigateToIdentify,
+    val sightings by viewModel.sightings.collectAsStateWithLifecycle()
+    val lifeList by viewModel.lifeList.collectAsStateWithLifecycle()
+    var mode by rememberSaveable { mutableIntStateOf(0) }
+    JournalContent(
+        sightings = sightings,
+        lifeList = lifeList,
+        mode = mode,
+        onModeChange = { mode = it },
+        onNavigateToCatalog = onNavigateToCatalog,
         onSpeciesClick = onSpeciesClick,
+        onSightingClick = onSightingClick,
         modifier = modifier,
     )
 }
 
 @Composable
-fun LifeListContent(
-    entries: List<LifeListEntry>,
-    onNavigateToIdentify: () -> Unit,
+fun JournalContent(
+    sightings: List<JournalSightingItem>,
+    lifeList: List<LifeListEntry>,
+    mode: Int,
+    onModeChange: (Int) -> Unit,
+    onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
+    onSightingClick: (sightingId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
-        if (entries.isEmpty()) {
-            WingmarkScreenHeader(
-                title = "Журнал",
-                subtitle = "Личный список встреченных видов",
-            )
-            EmptyState(
-                title = "Пока пусто",
-                message = "Найдите вид в справочнике или запишите пение — и сохраните первую встречу.",
-                useBrandMark = true,
-                primaryActionLabel = "Найти вид",
-                onPrimaryAction = onNavigateToIdentify,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+        WingmarkScreenHeader(
+            title = "Журнал",
+            subtitle =
+                if (mode == 0) {
+                    journalFeedSubtitle(sightings.size)
+                } else {
+                    journalLifeListSubtitle(lifeList)
+                },
+        )
+        WingmarkSegmentedControl(
+            options = listOf(0 to "Встречи", 1 to "Виды"),
+            selected = mode,
+            onSelected = onModeChange,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
+        )
+        if (mode == 0) {
+            SightingFeed(
+                sightings = sightings,
+                onNavigateToCatalog = onNavigateToCatalog,
+                onSightingClick = onSightingClick,
             )
         } else {
-            WingmarkScreenHeader(
-                title = "Журнал",
-                subtitle = journalSubtitle(entries),
+            LifeListPane(
+                entries = lifeList,
+                onNavigateToCatalog = onNavigateToCatalog,
+                onSpeciesClick = onSpeciesClick,
             )
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
-            ) {
-                item {
-                    WingmarkListGroup(modifier = Modifier.padding(top = 4.dp)) {
-                        entries.forEachIndexed { index, entry ->
-                            if (index > 0) {
-                                WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
-                            }
-                            SpeciesRow(
-                                species = entry.species,
-                                metaLine = formatLifeListMeta(entry),
-                                showChevron = true,
-                                onClick = { onSpeciesClick(entry.species.id) },
-                            )
-                        }
-                    }
-                }
+        }
+    }
+}
+
+@Composable
+private fun SightingFeed(
+    sightings: List<JournalSightingItem>,
+    onNavigateToCatalog: () -> Unit,
+    onSightingClick: (sightingId: String) -> Unit,
+) {
+    if (sightings.isEmpty()) {
+        EmptyState(
+            title = "Пока пусто",
+            message = "Откройте вид в справочнике и запишите первую встречу.",
+            useBrandMark = true,
+            primaryActionLabel = "Открыть справочник",
+            onPrimaryAction = onNavigateToCatalog,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        return
+    }
+    val grouped =
+        sightings.groupBy { item ->
+            Instant.ofEpochMilli(item.sighting.observedAtEpoch)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate()
+        }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
+    ) {
+        grouped.forEach { (day, rows) ->
+            item(key = "day-$day") {
+                WingmarkSectionLabel(
+                    text = journalDayFormatter.format(day),
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            items(rows, key = { it.sighting.id }) { item ->
+                val species = item.species
+                val time = journalTimeFormatter.format(Instant.ofEpochMilli(item.sighting.observedAtEpoch))
+                val place =
+                    item.sighting.placeLabel.takeIf { it.isNotBlank() }
+                SpeciesRow(
+                    speciesId = item.sighting.speciesId,
+                    thumbnailAsset = species?.thumbnailAsset,
+                    commonNameRu = species?.commonNameRu ?: "Вид",
+                    scientificName = species?.scientificName.orEmpty(),
+                    metaLine = listOfNotNull(time, place).joinToString(" · "),
+                    onClick = { onSightingClick(item.sighting.id) },
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
             }
         }
     }
 }
 
-private fun journalSubtitle(entries: List<LifeListEntry>): String {
+@Composable
+private fun LifeListPane(
+    entries: List<LifeListEntry>,
+    onNavigateToCatalog: () -> Unit,
+    onSpeciesClick: (speciesId: String) -> Unit,
+) {
+    if (entries.isEmpty()) {
+        EmptyState(
+            title = "Список видов пуст",
+            message = "После первой встречи здесь появятся встреченные виды.",
+            icon = WingmarkIcons.Bird,
+            primaryActionLabel = "Открыть справочник",
+            onPrimaryAction = onNavigateToCatalog,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
+    ) {
+        items(entries, key = { it.species.id }) { entry ->
+            SpeciesRow(
+                species = entry.species,
+                metaLine = formatLifeListMeta(entry),
+                onClick = { onSpeciesClick(entry.species.id) },
+                modifier = Modifier.padding(horizontal = 8.dp),
+            )
+        }
+    }
+}
+
+private fun journalFeedSubtitle(count: Int): String =
+    if (count == 0) {
+        "Лента встреч по датам"
+    } else {
+        "$count ${sightingWord(count)}"
+    }
+
+private fun journalLifeListSubtitle(entries: List<LifeListEntry>): String {
     val speciesCount = entries.size
     val sightings = entries.sumOf { it.sightingCount }
     return "$speciesCount ${speciesWord(speciesCount)} · $sightings ${sightingWord(sightings)}"
@@ -127,20 +233,7 @@ private fun sightingWord(count: Int): String {
 }
 
 private fun formatLifeListMeta(entry: LifeListEntry): String {
-    val countLabel = sightingCountLabel(entry.sightingCount)
+    val countLabel = "$entry.sightingCount ${sightingWord(entry.sightingCount)}"
     val dateLabel = lifeListDateFormatter.format(Instant.ofEpochMilli(entry.lastSeen))
     return "$countLabel · $dateLabel"
-}
-
-private fun sightingCountLabel(count: Int): String {
-    val mod100 = count % 100
-    val mod10 = count % 10
-    val word =
-        when {
-            mod100 in 11..14 -> "встреч"
-            mod10 == 1 -> "встреча"
-            mod10 in 2..4 -> "встречи"
-            else -> "встреч"
-        }
-    return "$count $word"
 }

@@ -15,7 +15,6 @@ fun WingmarkThemedApp(
     viewModel: AppRootViewModel = hiltViewModel(),
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-    val themePalette by viewModel.themePalette.collectAsStateWithLifecycle()
     val systemDark = isSystemInDarkTheme()
     val darkTheme =
         when (themeMode) {
@@ -24,7 +23,7 @@ fun WingmarkThemedApp(
             ThemeMode.DARK -> true
         }
 
-    WingmarkAppTheme(darkTheme = darkTheme, palette = themePalette) {
+    WingmarkAppTheme(darkTheme = darkTheme, palette = com.wingmark.app.data.ThemePalette.FIELD) {
         AppRoot(modifier = modifier, viewModel = viewModel)
     }
 }

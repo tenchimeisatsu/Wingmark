@@ -6,8 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import com.wingmark.app.ui.components.WingmarkIcons
-import com.wingmark.app.ui.components.WingmarkIcon
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -16,36 +15,27 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
-import com.wingmark.app.ui.components.WingmarkIdentifyHero
-import com.wingmark.app.ui.components.WingmarkInsetDivider
-import com.wingmark.app.ui.components.WingmarkListGroup
+import com.wingmark.app.ui.components.WingmarkIcon
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkScreenHeader
-import com.wingmark.app.ui.components.WingmarkSectionLabel
 import com.wingmark.app.ui.components.WingmarkTabScreen
 import com.wingmark.app.ui.components.WingmarkTextField
-import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.database.entity.SpeciesEntity
 
 @Composable
 fun SpeciesSearchScreen(
-    onNavigateToSoundRecord: () -> Unit,
-    onNavigateToManualWizard: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpeciesSearchViewModel = hiltViewModel(),
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val species by viewModel.species.collectAsStateWithLifecycle()
-    val soundIdOnline = rememberNetworkOnline()
     SpeciesSearchContent(
         query = query,
         species = species,
-        soundIdOnline = soundIdOnline,
         onQueryChange = viewModel::onQueryChange,
-        onNavigateToSoundRecord = onNavigateToSoundRecord,
-        onNavigateToManualWizard = onNavigateToManualWizard,
         onSpeciesClick = onSpeciesClick,
         modifier = modifier,
     )
@@ -55,10 +45,7 @@ fun SpeciesSearchScreen(
 fun SpeciesSearchContent(
     query: String,
     species: List<SpeciesEntity>,
-    soundIdOnline: Boolean,
     onQueryChange: (String) -> Unit,
-    onNavigateToSoundRecord: () -> Unit,
-    onNavigateToManualWizard: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -69,22 +56,11 @@ fun SpeciesSearchContent(
         ) {
             item {
                 WingmarkScreenHeader(
-                    title = "Найти",
-                    subtitle = "Справочник птиц России: голос, имя или короткий опрос",
+                    title = "Справочник",
+                    subtitle = "Птицы России: имя, латынь или семейство",
                 )
             }
             item {
-                WingmarkIdentifyHero(
-                    onRecordSound = onNavigateToSoundRecord,
-                    onManualWizard = onNavigateToManualWizard,
-                    soundIdOnline = soundIdOnline,
-                )
-            }
-            item {
-                WingmarkSectionLabel(
-                    text = "Справочник",
-                    modifier = Modifier.padding(top = WingmarkDimens.sectionSpacing),
-                )
                 WingmarkTextField(
                     value = query,
                     onValueChange = onQueryChange,
@@ -92,11 +68,11 @@ fun SpeciesSearchContent(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = WingmarkTheme.screenHorizontal),
-                    placeholder = "Название на русском или латыни",
+                    placeholder = "Имя или латынь",
                     leadingIcon = {
                         WingmarkIcon(
                             imageVector = WingmarkIcons.Search,
-                            contentDescription = null,
+                            contentDescription = "Поиск",
                             modifier = Modifier.size(22.dp),
                         )
                     },
@@ -107,7 +83,7 @@ fun SpeciesSearchContent(
                     item {
                         EmptyState(
                             title = "Ничего не найдено",
-                            message = "Проверьте написание или подберите вид по описанию.",
+                            message = "Проверьте написание или откройте подбор по признакам на вкладке Поле.",
                             icon = WingmarkIcons.Search,
                             modifier =
                                 Modifier
@@ -120,8 +96,7 @@ fun SpeciesSearchContent(
                     item {
                         EmptyState(
                             title = "Справочник пока пуст",
-                            message =
-                                "Подождите загрузку или скачайте полный пакет в разделе Ещё → Справочник.",
+                            message = "Подождите загрузку каталога или обновите пакет в разделе Ещё.",
                             useBrandMark = true,
                             modifier =
                                 Modifier
@@ -131,23 +106,15 @@ fun SpeciesSearchContent(
                     }
                 }
                 else -> {
-                    item {
-                        WingmarkListGroup(
-                            modifier = Modifier.padding(top = 12.dp),
-                        ) {
-                            species.forEachIndexed { index, item ->
-                                if (index > 0) {
-                                    WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
-                                }
-                                SpeciesRow(
-                                    speciesId = item.id,
-                                    thumbnailAsset = item.thumbnailAsset,
-                                    commonNameRu = item.commonNameRu,
-                                    scientificName = item.scientificName,
-                                    onClick = { onSpeciesClick(item.id) },
-                                )
-                            }
-                        }
+                    items(species, key = { it.id }) { item ->
+                        SpeciesRow(
+                            speciesId = item.id,
+                            thumbnailAsset = item.thumbnailAsset,
+                            commonNameRu = item.commonNameRu,
+                            scientificName = item.scientificName,
+                            onClick = { onSpeciesClick(item.id) },
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        )
                     }
                 }
             }

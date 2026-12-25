@@ -193,18 +193,31 @@ private fun iconForTraitValue(
 
 private fun habitatIcon(value: String): ImageVector =
     when (value) {
-        "forest", "wetland", "water", "field", "urban", "mountain", "tundra" -> WingmarkIcons.Map
+        "forest" -> WingmarkIcons.Forest
+        "wetland" -> WingmarkIcons.Wetland
+        "water" -> WingmarkIcons.Water
+        "field" -> WingmarkIcons.FieldHabitat
+        "urban" -> WingmarkIcons.Urban
+        "mountain" -> WingmarkIcons.Mountain
+        "tundra" -> WingmarkIcons.Tundra
         else -> WingmarkIcons.Map
     }
 
 private fun beakIcon(value: String): ImageVector =
     when (value) {
-        "thin", "medium", "hooked", "flat", "crossbill" -> WingmarkIcons.Bird
+        "thin" -> WingmarkIcons.Tune
+        "medium" -> WingmarkIcons.Bird
+        "hooked" -> WingmarkIcons.Chevron
+        "flat" -> WingmarkIcons.Water
+        "crossbill" -> WingmarkIcons.Check
         else -> WingmarkIcons.Bird
     }
 
 private fun seasonIcon(value: String): ImageVector =
     when (value) {
-        SpeciesTraitKeys.SEASON_ANY, "breeding", "winter", "migration" -> WingmarkIcons.Journal
+        SpeciesTraitKeys.SEASON_ANY -> WingmarkIcons.SeasonAny
+        "breeding" -> WingmarkIcons.SeasonBreeding
+        "winter" -> WingmarkIcons.SeasonWinter
+        "migration" -> WingmarkIcons.SeasonMigration
         else -> WingmarkIcons.Journal
     }

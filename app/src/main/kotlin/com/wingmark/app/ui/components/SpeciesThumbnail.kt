@@ -1,13 +1,10 @@
 package com.wingmark.app.ui.components
 
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -18,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -62,7 +58,7 @@ fun SpeciesThumbnail(
     val syncModel =
         remember(speciesId, thumbnailAsset, scientificName) {
             thumbnailAsset?.let { path ->
-                val file = java.io.File(path)
+                val file = File(path)
                 if (file.isFile) file else null
             } ?: resolver?.imageModel(
                 speciesId = speciesId,
@@ -94,7 +90,7 @@ fun SpeciesThumbnail(
     val clipShape =
         when (shape) {
             SpeciesThumbnailShape.Circle -> RoundedCornerShape(16.dp)
-            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(22.dp)
+            SpeciesThumbnailShape.RoundedRect -> RoundedCornerShape(0.dp)
         }
     val boundsModifier =
         if (modifier == Modifier) {
@@ -114,21 +110,7 @@ fun SpeciesThumbnail(
     ) {
         val widthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
         val heightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
-        val localBitmap =
-            remember(model) {
-                (model as? File)?.let { file ->
-                    BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
-                }
-            }
         when {
-            localBitmap != null -> {
-                Image(
-                    bitmap = localBitmap,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = contentScale,
-                )
-            }
             model == null && resolvingRemote -> {
                 WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
             }
@@ -136,53 +118,58 @@ fun SpeciesThumbnail(
                 SpeciesThumbnailPlaceholder(modifier = Modifier.size(24.dp))
             }
             else -> {
-            SubcomposeAsyncImage(
-                model =
-                    ImageRequest
-                        .Builder(context)
-                        .data(model)
-                        .size(widthPx, heightPx)
-                        .crossfade(true)
-                        .listener(
-                            onSuccess = { _, result ->
-                                val cache = diskCache
-                                if (model is File || cache == null || cache.hasLocalImage(speciesId)) {
-                                    return@listener
-                                }
-                                scope.launch {
-                                    val bitmap =
-                                        withContext(Dispatchers.Default) {
-                                            result.drawable.toBitmap()
-                                        }
-                                    cache.persistFromBitmap(
-                                        speciesId = speciesId,
-                                        bitmap = bitmap,
-                                    )
-                                }
-                            },
-                        )
-                        .build(),
-                imageLoader = context.imageLoader,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = contentScale,
-                loading = {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
-                    }
-                },
-                error = {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        SpeciesThumbnailPlaceholder(modifier = Modifier.size(24.dp))
-                    }
-                },
-            )
+                SubcomposeAsyncImage(
+                    model =
+                        ImageRequest
+                            .Builder(context)
+                            .data(model)
+                            .size(widthPx, heightPx)
+                            .crossfade(true)
+                            .listener(
+                                onSuccess = { _, result ->
+                                    val cache = diskCache
+                                    if (model is File || cache == null) {
+                                        return@listener
+                                    }
+                                    scope.launch {
+                                        val alreadySaved =
+                                            withContext(Dispatchers.IO) {
+                                                cache.hasLocalImage(speciesId)
+                                            }
+                                        if (alreadySaved) return@launch
+                                        val bitmap =
+                                            withContext(Dispatchers.Default) {
+                                                result.drawable.toBitmap()
+                                            }
+                                        cache.persistFromBitmap(
+                                            speciesId = speciesId,
+                                            bitmap = bitmap,
+                                        )
+                                    }
+                                },
+                            )
+                            .build(),
+                    imageLoader = context.imageLoader,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                    loading = {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
+                        }
+                    },
+                    error = {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SpeciesThumbnailPlaceholder(modifier = Modifier.size(24.dp))
+                        }
+                    },
+                )
             }
         }
     }
@@ -208,7 +195,7 @@ fun SpeciesThumbnail(
 }
 
 @Composable
-private fun rememberOptionalSpeciesImageResolver(): SpeciesImageResolver? {
+internal fun rememberOptionalSpeciesImageResolver(): SpeciesImageResolver? {
     val context = LocalContext.current.applicationContext
     return remember {
         runCatching {
@@ -221,7 +208,7 @@ private fun rememberOptionalSpeciesImageResolver(): SpeciesImageResolver? {
 }
 
 @Composable
-private fun rememberOptionalSpeciesIllustrationDiskCache(): SpeciesIllustrationDiskCache? {
+internal fun rememberOptionalSpeciesIllustrationDiskCache(): SpeciesIllustrationDiskCache? {
     val context = LocalContext.current.applicationContext
     return remember {
         runCatching {

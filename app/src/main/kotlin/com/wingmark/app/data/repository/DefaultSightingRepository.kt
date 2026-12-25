@@ -38,6 +38,11 @@ class DefaultSightingRepository
                 rows.map { it.toModel() }
             }
 
+        override fun observeAllOrdered(): Flow<List<Sighting>> =
+            sightingDao.observeAllOrdered().map { rows ->
+                rows.map { it.toModel() }
+            }
+
         override fun observeLifeList(): Flow<List<LifeListEntry>> =
             sightingDao.observeLifeList().map { rows ->
                 rows.map { it.toLifeListEntry() }

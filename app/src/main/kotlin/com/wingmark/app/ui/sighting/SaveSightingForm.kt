@@ -21,9 +21,14 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val formDateTimeFormatter =
+private val dateFormatter =
     DateTimeFormatter
-        .ofPattern("d MMM yyyy, HH:mm", Locale("ru"))
+        .ofPattern("d MMM yyyy", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
+
+private val timeFormatter =
+    DateTimeFormatter
+        .ofPattern("HH:mm", Locale("ru"))
         .withZone(ZoneId.systemDefault())
 
 @Composable
@@ -79,29 +84,26 @@ fun SaveSightingForm(
             style = WingmarkTheme.typography.labelLarge,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
-        WingmarkTextField(
-            value =
-                formDateTimeFormatter.format(
-                    Instant.ofEpochMilli(uiState.observedAtEpochMillis),
-                ),
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             WingmarkSecondaryButton(
-                text = "Дата",
+                text =
+                    dateFormatter.format(
+                        Instant.ofEpochMilli(uiState.observedAtEpochMillis),
+                    ),
                 onClick = onPickDate,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1.2f),
                 fillMaxWidth = false,
             )
             WingmarkSecondaryButton(
-                text = "Время",
+                text =
+                    timeFormatter.format(
+                        Instant.ofEpochMilli(uiState.observedAtEpochMillis),
+                    ),
                 onClick = onPickTime,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(0.8f),
                 fillMaxWidth = false,
             )
         }

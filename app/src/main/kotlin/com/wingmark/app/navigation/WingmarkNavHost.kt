@@ -1,13 +1,8 @@
 package com.wingmark.app.navigation
 
-import androidx.compose.foundation.layout.padding
-import com.wingmark.app.ui.components.WingmarkAppScaffold
-import com.wingmark.app.ui.components.WingmarkIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.wingmark.app.ui.components.WingmarkBottomBar
-import com.wingmark.app.ui.components.WingmarkBottomBarDestination
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -17,41 +12,60 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import com.wingmark.app.ui.components.WingmarkAppScaffold
+import com.wingmark.app.ui.components.WingmarkBottomBar
+import com.wingmark.app.ui.components.WingmarkBottomBarDestination
+import com.wingmark.app.ui.components.WingmarkIcons
+import com.wingmark.app.ui.field.FieldScreen
+import com.wingmark.app.ui.identify.SpeciesSearchScreen
+import com.wingmark.app.ui.identify.manual.ManualWizardScreen
+import com.wingmark.app.ui.identify.sound.SoundRecordScreen
+import com.wingmark.app.ui.identify.sound.SoundResultsScreen
+import com.wingmark.app.ui.library.JournalScreen
+import com.wingmark.app.ui.library.SightingDetailScreen
+import com.wingmark.app.ui.library.SpeciesDetailScreen
 import com.wingmark.app.ui.more.AboutScreen
 import com.wingmark.app.ui.more.CatalogPackScreen
 import com.wingmark.app.ui.more.ExportBackupScreen
 import com.wingmark.app.ui.more.ImportBackupScreen
 import com.wingmark.app.ui.more.MoreScreen
 import com.wingmark.app.ui.more.SettingsScreen
-import com.wingmark.app.ui.identify.SpeciesSearchScreen
-import com.wingmark.app.ui.identify.manual.ManualWizardScreen
-import com.wingmark.app.ui.identify.sound.SoundRecordScreen
-import com.wingmark.app.ui.identify.sound.SoundResultsScreen
-import com.wingmark.app.ui.library.LifeListScreen
-import com.wingmark.app.ui.library.SightingDetailScreen
-import com.wingmark.app.ui.library.SpeciesDetailScreen
 import com.wingmark.app.ui.sighting.LogSightingScreen
 
 private val topLevelDestinations =
     listOf(
         WingmarkBottomBarDestination(
-            route = Routes.IDENTIFY,
-            title = "Найти",
-            icon = WingmarkIcons.Find,
-            selectedIcon = WingmarkIcons.Find,
+            route = Routes.FIELD,
+            title = "Поле",
+            icon = WingmarkIcons.Field,
+            selectedIcon = WingmarkIcons.FieldSelected,
         ),
         WingmarkBottomBarDestination(
-            route = Routes.LIBRARY,
+            route = Routes.CATALOG,
+            title = "Справочник",
+            icon = WingmarkIcons.Catalog,
+            selectedIcon = WingmarkIcons.CatalogSelected,
+        ),
+        WingmarkBottomBarDestination(
+            route = Routes.JOURNAL,
             title = "Журнал",
             icon = WingmarkIcons.Journal,
-            selectedIcon = WingmarkIcons.Journal,
+            selectedIcon = WingmarkIcons.JournalSelected,
         ),
         WingmarkBottomBarDestination(
             route = Routes.MORE,
             title = "Ещё",
             icon = WingmarkIcons.More,
-            selectedIcon = WingmarkIcons.More,
+            selectedIcon = WingmarkIcons.MoreSelected,
         ),
+    )
+
+private val topLevelLeafRoutes =
+    setOf(
+        Routes.FIELD_HOME,
+        Routes.CATALOG_LIST,
+        Routes.JOURNAL_FEED,
+        Routes.MORE,
     )
 
 @Composable
@@ -59,6 +73,7 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val currentRoute = currentDestination?.route
 
     val selectedTopLevelRoute =
         topLevelDestinations
@@ -67,13 +82,29 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
             }
             ?.route
 
+    val showBottomBar = currentRoute in topLevelLeafRoutes
+
+    fun openSpecies(speciesId: String) {
+        navController.navigate(Routes.speciesDetail(speciesId))
+    }
+
+    fun openCatalogTab() {
+        navController.navigate(Routes.CATALOG) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     WingmarkAppScaffold(
         modifier = modifier,
-        showBottomBar = selectedTopLevelRoute != null,
+        showBottomBar = showBottomBar,
         bottomBar = {
             WingmarkBottomBar(
                 destinations = topLevelDestinations,
-                selectedRoute = selectedTopLevelRoute ?: Routes.IDENTIFY,
+                selectedRoute = selectedTopLevelRoute ?: Routes.FIELD,
                 onDestinationSelected = { route ->
                     navController.navigate(route) {
                         popUpTo(navController.graph.findStartDestination().id) {
@@ -88,50 +119,33 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
     ) { contentModifier ->
         NavHost(
             navController = navController,
-            startDestination = Routes.IDENTIFY,
+            startDestination = Routes.FIELD,
             modifier = contentModifier,
         ) {
             navigation(
-                startDestination = Routes.IDENTIFY_SEARCH,
-                route = Routes.IDENTIFY,
+                startDestination = Routes.FIELD_HOME,
+                route = Routes.FIELD,
             ) {
-                composable(Routes.IDENTIFY_SEARCH) {
-                    SpeciesSearchScreen(
+                composable(Routes.FIELD_HOME) {
+                    FieldScreen(
                         onNavigateToSoundRecord = {
                             navController.navigate(Routes.SOUND_RECORD)
                         },
                         onNavigateToManualWizard = {
                             navController.navigate(Routes.MANUAL_WIZARD)
                         },
-                        onSpeciesClick = { speciesId ->
-                            navController.navigate(Routes.identifyLogSighting(speciesId))
+                        onNavigateToCatalog = { openCatalogTab() },
+                        onSightingClick = { sightingId ->
+                            navController.navigate(Routes.sightingDetail(sightingId))
                         },
-                    )
-                }
-                composable(
-                    route = Routes.IDENTIFY_LOG_SIGHTING,
-                    arguments =
-                        listOf(
-                            navArgument("speciesId") { type = NavType.StringType },
-                        ),
-                ) {
-                    LogSightingScreen(
-                        onNavigateBack = { navController.popBackStack() },
-                        onSaved = { navController.popBackStack() },
+                        onSpeciesClick = { speciesId -> openSpecies(speciesId) },
                     )
                 }
                 composable(Routes.MANUAL_WIZARD) {
                     ManualWizardScreen(
                         onNavigateBack = { navController.popBackStack() },
-                        onNavigateToNameSearch = {
-                            navController.popBackStack(
-                                route = Routes.IDENTIFY_SEARCH,
-                                inclusive = false,
-                            )
-                        },
-                        onSpeciesClick = { speciesId ->
-                            navController.navigate(Routes.identifyLogSighting(speciesId))
-                        },
+                        onNavigateToNameSearch = { openCatalogTab() },
+                        onSpeciesClick = { speciesId -> openSpecies(speciesId) },
                     )
                 }
                 composable(Routes.SOUND_RECORD) {
@@ -140,53 +154,49 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                         onNavigateToResults = {
                             navController.navigate(Routes.SOUND_RESULTS)
                         },
-                        onNavigateToManualSearch = {
-                            navController.popBackStack(
-                                route = Routes.IDENTIFY_SEARCH,
-                                inclusive = false,
-                            )
-                        },
+                        onNavigateToManualSearch = { openCatalogTab() },
                     )
                 }
                 composable(Routes.SOUND_RESULTS) {
                     SoundResultsScreen(
                         onNavigateBack = { navController.popBackStack() },
-                        onNavigateToSpeciesDetail = { speciesId ->
-                            navController.navigate(Routes.speciesDetail(speciesId))
-                        },
+                        onNavigateToSpeciesDetail = { speciesId -> openSpecies(speciesId) },
                         onNavigateToManualWizard = {
                             navController.navigate(Routes.MANUAL_WIZARD)
                         },
-                        onNavigateToManualSearch = {
-                            navController.popBackStack(
-                                route = Routes.IDENTIFY_SEARCH,
-                                inclusive = false,
-                            )
-                        },
+                        onNavigateToManualSearch = { openCatalogTab() },
                         onSavedToJournal = {
                             navController.popBackStack(
-                                route = Routes.IDENTIFY_SEARCH,
+                                route = Routes.FIELD_HOME,
                                 inclusive = false,
                             )
                         },
                     )
                 }
             }
-            composable(Routes.LIBRARY) {
-                LifeListScreen(
-                    onNavigateToIdentify = {
-                        navController.navigate(Routes.IDENTIFY) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    onSpeciesClick = { speciesId ->
-                        navController.navigate(Routes.speciesDetail(speciesId))
-                    },
-                )
+            navigation(
+                startDestination = Routes.CATALOG_LIST,
+                route = Routes.CATALOG,
+            ) {
+                composable(Routes.CATALOG_LIST) {
+                    SpeciesSearchScreen(
+                        onSpeciesClick = { speciesId -> openSpecies(speciesId) },
+                    )
+                }
+            }
+            navigation(
+                startDestination = Routes.JOURNAL_FEED,
+                route = Routes.JOURNAL,
+            ) {
+                composable(Routes.JOURNAL_FEED) {
+                    JournalScreen(
+                        onNavigateToCatalog = { openCatalogTab() },
+                        onSpeciesClick = { speciesId -> openSpecies(speciesId) },
+                        onSightingClick = { sightingId ->
+                            navController.navigate(Routes.sightingDetail(sightingId))
+                        },
+                    )
+                }
             }
             composable(
                 route = Routes.SPECIES_DETAIL,
@@ -200,6 +210,21 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
                     onSightingClick = { sightingId ->
                         navController.navigate(Routes.sightingDetail(sightingId))
                     },
+                    onLogSighting = { speciesId ->
+                        navController.navigate(Routes.logSighting(speciesId))
+                    },
+                )
+            }
+            composable(
+                route = Routes.LOG_SIGHTING,
+                arguments =
+                    listOf(
+                        navArgument("speciesId") { type = NavType.StringType },
+                    ),
+            ) {
+                LogSightingScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onSaved = { navController.popBackStack() },
                 )
             }
             composable(

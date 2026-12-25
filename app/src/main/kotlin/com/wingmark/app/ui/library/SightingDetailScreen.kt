@@ -376,8 +376,10 @@ private fun SightingAudioPlayer(path: String) {
                                 release()
                                 player = null
                             }
-                            prepare()
-                            start()
+                            prepareAsync()
+                            setOnPreparedListener { ready ->
+                                ready.start()
+                            }
                         }
                     player = next
                     playing = true

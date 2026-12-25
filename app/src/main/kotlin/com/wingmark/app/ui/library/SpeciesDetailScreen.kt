@@ -1,55 +1,50 @@
 package com.wingmark.app.ui.library
-import com.wingmark.app.ui.theme.WingmarkTheme
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import com.wingmark.app.ui.components.WingmarkIcons
-import com.wingmark.app.ui.components.WingmarkText
-import com.wingmark.app.ui.components.WingmarkListRow
-import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
-import com.wingmark.app.ui.components.WingmarkTabBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.SpeciesWikiExtract
 import com.wingmark.app.network.rememberNetworkOnline
-import com.wingmark.app.ui.components.EmptyState
-import com.wingmark.app.ui.components.SpeciesThumbnail
-import com.wingmark.app.ui.components.SpeciesThumbnailShape
-import com.wingmark.app.ui.components.WingmarkListCard
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.layout.ContentScale
-import com.wingmark.app.ui.theme.WingmarkDimens
-import com.wingmark.core.map.MapPin
+import com.wingmark.app.ui.components.SpeciesPhotoGallery
+import com.wingmark.app.ui.components.WingmarkChoiceChip
+import com.wingmark.app.ui.components.WingmarkIcons
+import com.wingmark.app.ui.components.WingmarkListRow
+import com.wingmark.app.ui.components.WingmarkPrimaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
+import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.map.MapProvider
 import com.wingmark.core.map.MapViewState
 import com.wingmark.core.map.NoOpMapProvider
+import com.wingmark.core.model.BreedingStatus
 import com.wingmark.core.model.Sighting
 import com.wingmark.core.model.Species
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private enum class SpeciesDetailTab(val title: String) {
-    Sightings("Встречи"),
-    Map("Карта"),
-    About("О виде"),
-}
 
 private val sightingDateTimeFormatter =
     DateTimeFormatter
@@ -60,40 +55,51 @@ private val sightingDateTimeFormatter =
 fun SpeciesDetailScreen(
     onNavigateBack: () -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onLogSighting: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpeciesDetailViewModel = hiltViewModel(),
 ) {
     val species by viewModel.species.collectAsStateWithLifecycle()
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
+    val photos by viewModel.photos.collectAsStateWithLifecycle()
+    val wiki by viewModel.wiki.collectAsStateWithLifecycle()
+    val traitChips by viewModel.traitChips.collectAsStateWithLifecycle()
+    val referenceLoading by viewModel.referenceLoading.collectAsStateWithLifecycle()
 
     SpeciesDetailContent(
         species = species,
         sightings = sightings,
+        photos = photos,
+        wiki = wiki,
+        traitChips = traitChips,
+        referenceLoading = referenceLoading,
         mapProvider = viewModel.mapProvider,
         mapViewState = mapViewState,
-        selectedTabIndex = selectedTabIndex,
-        onTabSelected = { selectedTabIndex = it },
         onNavigateBack = onNavigateBack,
         onSightingClick = onSightingClick,
+        onLogSighting = { species?.id?.let(onLogSighting) },
         modifier = modifier,
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SpeciesDetailContent(
     species: Species?,
     sightings: List<Sighting>,
+    photos: List<SpeciesPhoto>,
+    wiki: SpeciesWikiExtract?,
+    traitChips: List<String>,
+    referenceLoading: Boolean,
     mapProvider: MapProvider,
     mapViewState: MapViewState,
-    selectedTabIndex: Int,
-    onTabSelected: (Int) -> Unit,
     onNavigateBack: () -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onLogSighting: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tabs = SpeciesDetailTab.entries
+    val context = LocalContext.current
     WingmarkSecondaryScaffold(
         modifier = modifier,
         title = species?.commonNameRu ?: "Вид",
@@ -105,101 +111,198 @@ fun SpeciesDetailContent(
                     .fillMaxSize()
                     .padding(innerPadding),
         ) {
-            species?.let { speciesHeader(it) }
-            WingmarkTabBar(
-                labels = tabs.map { it.title },
-                selectedIndex = selectedTabIndex,
-                onTabSelected = onTabSelected,
-            )
-            when (tabs[selectedTabIndex.coerceIn(0, tabs.lastIndex)]) {
-                SpeciesDetailTab.Sightings ->
-                    SightingsTimeline(
-                        sightings = sightings,
-                        onSightingClick = onSightingClick,
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(bottom = 16.dp),
+            ) {
+                if (species != null) {
+                    item {
+                        SpeciesPhotoGallery(
+                            species = species,
+                            photos = photos,
+                            loading = referenceLoading,
+                        )
+                    }
+                    item {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = WingmarkTheme.screenHorizontal,
+                                        vertical = 8.dp,
+                                    ),
+                        ) {
+                            WingmarkText(
+                                text = species.commonNameRu,
+                                style = WingmarkTheme.typography.headlineMedium,
+                            )
+                            WingmarkText(
+                                text = species.scientificName,
+                                style =
+                                    WingmarkTheme.typography.titleMedium.copy(
+                                        fontStyle = FontStyle.Italic,
+                                    ),
+                                color = WingmarkTheme.colors.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            WingmarkText(
+                                text = "${species.familyRu} · ${breedingStatusLabel(species)}",
+                                style = WingmarkTheme.typography.bodyMedium,
+                                color = WingmarkTheme.colors.primary,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                    if (traitChips.isNotEmpty()) {
+                        item {
+                            FlowRow(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = WingmarkTheme.screenHorizontal),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                traitChips.forEach { chip ->
+                                    WingmarkChoiceChip(
+                                        label = chip,
+                                        selected = false,
+                                        onClick = {},
+                                        enabled = false,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        Column(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = WingmarkTheme.screenHorizontal,
+                                        vertical = 16.dp,
+                                    ),
+                        ) {
+                            when {
+                                wiki != null -> {
+                                    WingmarkText(
+                                        text = wiki.text,
+                                        style = WingmarkTheme.typography.bodyLarge,
+                                        color = WingmarkTheme.colors.onSurface,
+                                    )
+                                    WingmarkText(
+                                        text = "Источник: ${wiki.sourceTitle}, Wikipedia",
+                                        style = WingmarkTheme.typography.bodySmall,
+                                        color = WingmarkTheme.colors.primary,
+                                        modifier =
+                                            Modifier
+                                                .padding(top = 8.dp)
+                                                .clickable {
+                                                    context.startActivity(
+                                                        Intent(Intent.ACTION_VIEW, Uri.parse(wiki.sourceUrl)),
+                                                    )
+                                                },
+                                    )
+                                }
+                                referenceLoading -> {
+                                    WingmarkText(
+                                        text = "Загружаем краткую справку…",
+                                        style = WingmarkTheme.typography.bodyMedium,
+                                        color = WingmarkTheme.colors.onSurfaceVariant,
+                                    )
+                                }
+                                else -> {
+                                    WingmarkText(
+                                        text = "Краткой справки Wikipedia сейчас нет. Ориентируйтесь на фото и полевые признаки.",
+                                        style = WingmarkTheme.typography.bodyMedium,
+                                        color = WingmarkTheme.colors.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    WingmarkText(
+                        text = "Мои встречи",
+                        style = WingmarkTheme.typography.titleMedium,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = WingmarkTheme.screenHorizontal,
+                                vertical = 8.dp,
+                            ),
                     )
-                SpeciesDetailTab.Map ->
-                    SpeciesMapTab(
+                }
+                if (sightings.isEmpty()) {
+                    item {
+                        WingmarkText(
+                            text = "Пока нет записей об этом виде.",
+                            style = WingmarkTheme.typography.bodyMedium,
+                            color = WingmarkTheme.colors.onSurfaceVariant,
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = WingmarkTheme.screenHorizontal,
+                                    vertical = 4.dp,
+                                ),
+                        )
+                    }
+                } else {
+                    items(sightings.take(3), key = { it.id }) { sighting ->
+                        WingmarkListRow(
+                            headline = sightingDateTimeFormatter.format(Instant.ofEpochMilli(sighting.observedAtEpoch)),
+                            supporting =
+                                sighting.placeLabel.takeIf { it.isNotBlank() }
+                                    ?: sighting.note.takeIf { it.isNotBlank() },
+                            onClick = { onSightingClick(sighting.id) },
+                        )
+                    }
+                    if (sightings.size > 3) {
+                        item {
+                            WingmarkText(
+                                text = "Все встречи: ${sightings.size}",
+                                style = WingmarkTheme.typography.bodyMedium,
+                                color = WingmarkTheme.colors.primary,
+                                modifier =
+                                    Modifier.padding(
+                                        horizontal = WingmarkTheme.screenHorizontal,
+                                        vertical = 4.dp,
+                                    ),
+                            )
+                        }
+                    }
+                }
+                item {
+                    WingmarkText(
+                        text = "На карте",
+                        style = WingmarkTheme.typography.titleMedium,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = WingmarkTheme.screenHorizontal,
+                                vertical = 8.dp,
+                            ),
+                    )
+                }
+                item {
+                    SpeciesMapStrip(
                         mapProvider = mapProvider,
                         mapViewState = mapViewState,
                         onPinClick = { pin -> onSightingClick(pin.id) },
                     )
-                SpeciesDetailTab.About ->
-                    AboutSpecies(
-                        species = species,
-                    )
+                }
             }
-        }
-    }
-}
-
-@Composable
-private fun speciesHeader(species: Species) {
-    SpeciesThumbnail(
-        species = species,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp)
-                .height(280.dp),
-        shape = SpeciesThumbnailShape.RoundedRect,
-        contentScale = ContentScale.Crop,
-    )
-    WingmarkListCard {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-        ) {
-            WingmarkText(
-                text = species.commonNameRu,
-                style = WingmarkTheme.typography.headlineMedium,
-                color = WingmarkTheme.colors.onSurface,
-            )
-            WingmarkText(
-                text = species.scientificName,
-                style =
-                    WingmarkTheme.typography.titleMedium.copy(
-                        fontStyle = FontStyle.Italic,
-                    ),
-                color = WingmarkTheme.colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-            WingmarkText(
-                text = species.familyRu,
-                style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.primary,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SightingsTimeline(
-    sightings: List<Sighting>,
-    onSightingClick: (sightingId: String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (sightings.isEmpty()) {
-        EmptyState(
-            title = "Нет встреч",
-            message = "Сохраните встречу с этим видом через поиск или запись пения.",
-            icon = WingmarkIcons.Bird,
-            modifier = modifier.fillMaxSize(),
-        )
-        return
-    }
-
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
-    ) {
-        items(sightings, key = { it.id }) { sighting ->
-            WingmarkListCard(onClick = { onSightingClick(sighting.id) }) {
-                SightingTimelineRow(
-                    sighting = sighting,
-                    onClick = null,
+            if (species != null) {
+                WingmarkPrimaryButton(
+                    text = "Записать встречу",
+                    onClick = onLogSighting,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = WingmarkTheme.screenHorizontal,
+                                vertical = 12.dp,
+                            ),
                 )
             }
         }
@@ -207,68 +310,34 @@ private fun SightingsTimeline(
 }
 
 @Composable
-private fun SightingTimelineRow(
-    sighting: Sighting,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val placeLine =
-        sighting.placeLabel.takeIf { it.isNotBlank() }
-            ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
-                formatCoordinates(sighting.latitude, sighting.longitude)
-            } else {
-                null
-            }
-
-    WingmarkListRow(
-        modifier = modifier,
-        headline = sightingDateTimeFormatter.format(Instant.ofEpochMilli(sighting.observedAtEpoch)),
-        onClick = onClick,
-        supportingContent = {
-            Column {
-                if (placeLine != null) {
-                    WingmarkText(
-                        text = placeLine,
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                    )
-                }
-                if (sighting.note.isNotBlank()) {
-                    WingmarkText(
-                        text = sighting.note,
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = if (placeLine != null) 4.dp else 0.dp),
-                    )
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun SpeciesMapTab(
+private fun SpeciesMapStrip(
     mapProvider: MapProvider,
     mapViewState: MapViewState,
-    onPinClick: (MapPin) -> Unit,
-    modifier: Modifier = Modifier,
+    onPinClick: (com.wingmark.core.map.MapPin) -> Unit,
 ) {
     val isNetworkAvailable = rememberNetworkOnline()
     if (mapViewState.pins.isEmpty()) {
-        EmptyState(
-            title = "Нет точек на карте",
-            message = "При сохранении встречи разрешите доступ к местоположению.",
-            icon = WingmarkIcons.Map,
-            modifier = modifier.fillMaxSize(),
+        WingmarkText(
+            text = "Точек пока нет. Координаты появятся после встречи с геолокацией.",
+            style = WingmarkTheme.typography.bodyMedium,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier =
+                Modifier.padding(
+                    horizontal = WingmarkTheme.screenHorizontal,
+                    vertical = 4.dp,
+                ),
         )
         return
     }
-
     val fallback = remember { NoOpMapProvider() }
     val showInteractiveMap = mapProvider.canShowInteractiveMap(isNetworkAvailable)
-    Column(modifier = modifier.fillMaxSize()) {
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(168.dp)
+                .padding(horizontal = WingmarkTheme.screenHorizontal),
+    ) {
         if (showInteractiveMap) {
             mapProvider.MapView(
                 state = mapViewState,
@@ -283,61 +352,33 @@ private fun SpeciesMapTab(
             )
         }
     }
-}
-
-@Composable
-private fun AboutSpecies(
-    species: Species?,
-    modifier: Modifier = Modifier,
-) {
-    Column(
+    WingmarkText(
+        text = "${mapViewState.pins.size} ${pointsWord(mapViewState.pins.size)}",
+        style = WingmarkTheme.typography.bodySmall,
+        color = WingmarkTheme.colors.onSurfaceVariant,
         modifier =
-            modifier
-                .fillMaxSize()
-                .padding(WingmarkTheme.screenHorizontal),
-    ) {
-        WingmarkText(
-            text = "О виде",
-            style = WingmarkTheme.typography.titleMedium,
-            color = WingmarkTheme.colors.onSurface,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-        if (species == null) {
-            EmptyState(
-                title = "Описание недоступно",
-                message = "Вид не найден в локальном справочнике.",
-                icon = WingmarkIcons.Bird,
-            )
-        } else {
-            WingmarkText(
-                text = species.familyRu,
-                style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.primary,
-            )
-            WingmarkText(
-                text = breedingStatusLabel(species),
-                style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            WingmarkText(
-                text = species.descriptionShort.ifBlank { "Краткое описание пока не заполнено." },
-                style = WingmarkTheme.typography.bodyLarge,
-                color = WingmarkTheme.colors.onSurfaceVariant,
-            )
-        }
-    }
+            Modifier.padding(
+                horizontal = WingmarkTheme.screenHorizontal,
+                vertical = 6.dp,
+            ),
+    )
 }
 
 private fun breedingStatusLabel(species: Species): String =
     when (species.breedingStatus) {
-        com.wingmark.core.model.BreedingStatus.NESTING -> "Гнездится в России"
-        com.wingmark.core.model.BreedingStatus.MIGRANT -> "Пролётный вид"
-        com.wingmark.core.model.BreedingStatus.VAGRANT -> "Залётный вид"
-        com.wingmark.core.model.BreedingStatus.EXTINCT_LOCAL -> "Локально исчезнувший"
+        BreedingStatus.NESTING -> "гнездится в России"
+        BreedingStatus.MIGRANT -> "пролётный вид"
+        BreedingStatus.VAGRANT -> "залётный вид"
+        BreedingStatus.EXTINCT_LOCAL -> "локально исчезнувший"
     }
 
-private fun formatCoordinates(
-    latitude: Double,
-    longitude: Double,
-): String = "%.5f, %.5f".format(Locale.US, latitude, longitude)
+private fun pointsWord(count: Int): String {
+    val mod100 = count % 100
+    val mod10 = count % 10
+    return when {
+        mod100 in 11..14 -> "точек"
+        mod10 == 1 -> "точка"
+        mod10 in 2..4 -> "точки"
+        else -> "точек"
+    }
+}

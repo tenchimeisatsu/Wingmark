@@ -71,7 +71,7 @@ fun WingmarkListRow(
             WingmarkText(
                 text = headline,
                 style = headlineStyle,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (meta != null) {
