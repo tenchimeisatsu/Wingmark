@@ -5,24 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.AllInclusive
-import androidx.compose.material.icons.automirrored.outlined.CallMade
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.FlightTakeoff
-import androidx.compose.material.icons.outlined.Forest
-import androidx.compose.material.icons.outlined.Grass
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.HorizontalRule
-import androidx.compose.material.icons.outlined.Landscape
-import androidx.compose.material.icons.outlined.LocationCity
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.Terrain
-import androidx.compose.material.icons.outlined.ViewAgenda
-import androidx.compose.material.icons.outlined.Water
-import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,10 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.wingmark.app.R
 import com.wingmark.app.domain.manual.SpeciesTraitKeys
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
@@ -41,21 +20,23 @@ import com.wingmark.app.ui.theme.WingmarkTheme
 
 private val LeadingSlotSize = 48.dp
 
+fun traitShowsLeading(traitKey: String): Boolean =
+    traitKey != SpeciesTraitKeys.SIZE && traitKey != SpeciesTraitKeys.BEAK_SHAPE
+
 @Composable
 fun TraitOptionLeading(
     traitKey: String,
     value: String,
     modifier: Modifier = Modifier,
 ) {
+    if (!traitShowsLeading(traitKey)) return
     Box(
         modifier = modifier.size(LeadingSlotSize),
         contentAlignment = Alignment.Center,
     ) {
         when (traitKey) {
-            SpeciesTraitKeys.SIZE -> BirdSizeIndicator(value)
             SpeciesTraitKeys.PRIMARY_COLOR, SpeciesTraitKeys.LEG_COLOR ->
                 PlumageColorSwatch(value)
-            SpeciesTraitKeys.BEAK_SHAPE -> Unit
             else ->
                 TraitOptionIcon(
                     imageVector = iconForTraitValue(traitKey, value),
@@ -78,46 +59,6 @@ private fun TraitOptionIcon(
         tint = WingmarkTheme.colors.primary,
     )
 }
-
-@Composable
-private fun BirdSizeIndicator(
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.size(LeadingSlotSize),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(birdSizeIconRes(value)),
-            contentDescription = null,
-            modifier = Modifier.size(birdSizeIconDp(value)),
-            tint = WingmarkTheme.colors.primary,
-        )
-    }
-}
-
-private fun birdSizeIconRes(value: String): Int =
-    when (value) {
-        "tiny" -> R.drawable.ic_size_ref_tiny
-        "sparrow" -> R.drawable.ic_size_ref_sparrow
-        "thrush" -> R.drawable.ic_size_ref_thrush
-        "crow" -> R.drawable.ic_size_ref_crow
-        "goose" -> R.drawable.ic_size_ref_goose
-        "eagle" -> R.drawable.ic_size_ref_eagle
-        else -> R.drawable.ic_size_ref_thrush
-    }
-
-private fun birdSizeIconDp(value: String): Dp =
-    when (value) {
-        "tiny" -> 28.dp
-        "sparrow" -> 32.dp
-        "thrush" -> 36.dp
-        "crow" -> 40.dp
-        "goose" -> 44.dp
-        "eagle" -> 48.dp
-        else -> 36.dp
-    }
 
 @Composable
 private fun PlumageColorSwatch(
@@ -187,7 +128,6 @@ private fun iconForTraitValue(
 ): ImageVector =
     when (traitKey) {
         SpeciesTraitKeys.HABITAT -> habitatIcon(value)
-        SpeciesTraitKeys.BEAK_SHAPE -> beakIcon(value)
         SpeciesTraitKeys.SEASON_HINT -> seasonIcon(value)
         else -> WingmarkIcons.Tune
     }
@@ -202,16 +142,6 @@ private fun habitatIcon(value: String): ImageVector =
         "mountain" -> WingmarkIcons.Mountain
         "tundra" -> WingmarkIcons.Tundra
         else -> WingmarkIcons.Map
-    }
-
-private fun beakIcon(value: String): ImageVector =
-    when (value) {
-        "thin" -> WingmarkIcons.Tune
-        "medium" -> WingmarkIcons.Bird
-        "hooked" -> WingmarkIcons.Chevron
-        "flat" -> WingmarkIcons.Water
-        "crossbill" -> WingmarkIcons.Check
-        else -> WingmarkIcons.Bird
     }
 
 private fun seasonIcon(value: String): ImageVector =

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -131,14 +132,19 @@ fun SpeciesPhotoGallery(
     if (openIndex != null && photos.isNotEmpty()) {
         Dialog(
             onDismissRequest = { fullscreenIndex = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+            properties =
+                DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
         ) {
             val pagerState = rememberPagerState(initialPage = openIndex, pageCount = { photos.size })
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(androidx.compose.ui.graphics.Color.Black),
+                        .background(androidx.compose.ui.graphics.Color.Black)
+                        .safeDrawingPadding(),
             ) {
                 HorizontalPager(
                     state = pagerState,

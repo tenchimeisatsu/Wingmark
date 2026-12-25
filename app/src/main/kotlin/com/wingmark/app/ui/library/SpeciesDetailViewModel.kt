@@ -82,10 +82,12 @@ class SpeciesDetailViewModel
                     _photos.value = gallery
                     gallery.firstOrNull()?.url?.let { url ->
                         illustrationDiskCache.rememberRemoteUrl(loaded.scientificName, url)
+                        val local = illustrationDiskCache.localImageFile(loaded.id)
+                        val replaceThumbnail = !local.isFile || local.length() < 48_000L
                         illustrationDiskCache.persistFromUrl(
                             speciesId = loaded.id,
                             imageUrl = url,
-                            overwrite = true,
+                            overwrite = replaceThumbnail,
                         )
                     }
                     _article.value =

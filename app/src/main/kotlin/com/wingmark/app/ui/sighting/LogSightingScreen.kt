@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -433,6 +433,7 @@ private fun SightingSavedConfirmation(
             Modifier
                 .fillMaxSize()
                 .background(WingmarkTheme.colors.surfaceContainerLow)
+                .safeDrawingPadding()
                 .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -504,9 +505,15 @@ private fun PlaceMapPickerDialog(
     val startLon = longitude.takeIf { it != 0.0 } ?: 37.6173
     var pickedLat by remember { mutableStateOf(latitude.takeIf { it != 0.0 }) }
     var pickedLon by remember { mutableStateOf(longitude.takeIf { it != 0.0 }) }
+    val cameraLat = remember { pickedLat ?: startLat }
+    val cameraLon = remember { pickedLon ?: startLon }
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
         WingmarkSurface(
             modifier = Modifier.fillMaxSize(),
@@ -517,44 +524,51 @@ private fun PlaceMapPickerDialog(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(12.dp)
-                        .navigationBarsPadding(),
+                        .safeDrawingPadding()
+                        .padding(12.dp),
             ) {
                 WingmarkText(
                     text = "Нажмите на карту, чтобы отметить место встречи",
                     style = WingmarkTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
-                mapProvider.MapView(
-                    state =
-                        com.wingmark.core.map.MapViewState(
-                            pins =
-                                if (pickedLat != null && pickedLon != null) {
-                                    listOf(
-                                        com.wingmark.core.map.MapPin(
-                                            id = "pick",
-                                            latitude = pickedLat!!,
-                                            longitude = pickedLon!!,
-                                            title = "Место встречи",
-                                        ),
-                                    )
-                                } else {
-                                    emptyList()
-                                },
-                            camera =
-                                com.wingmark.core.map.MapCamera(
-                                    latitude = pickedLat ?: startLat,
-                                    longitude = pickedLon ?: startLon,
-                                    zoom = 15f,
-                                ),
-                        ),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    onMapClick = { lat, lon ->
-                        pickedLat = lat
-                        pickedLon = lon
-                    },
-                    showExternalMapsLink = false,
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+                ) {
+                    mapProvider.MapView(
+                        state =
+                            com.wingmark.core.map.MapViewState(
+                                pins =
+                                    if (pickedLat != null && pickedLon != null) {
+                                        listOf(
+                                            com.wingmark.core.map.MapPin(
+                                                id = "pick",
+                                                latitude = pickedLat!!,
+                                                longitude = pickedLon!!,
+                                                title = "Место встречи",
+                                            ),
+                                        )
+                                    } else {
+                                        emptyList()
+                                    },
+                                camera =
+                                    com.wingmark.core.map.MapCamera(
+                                        latitude = cameraLat,
+                                        longitude = cameraLon,
+                                        zoom = 15f,
+                                    ),
+                            ),
+                        modifier = Modifier.fillMaxSize(),
+                        onMapClick = { lat, lon ->
+                            pickedLat = lat
+                            pickedLon = lon
+                        },
+                        showExternalMapsLink = false,
+                    )
+                }
                 Row(
                     modifier =
                         Modifier

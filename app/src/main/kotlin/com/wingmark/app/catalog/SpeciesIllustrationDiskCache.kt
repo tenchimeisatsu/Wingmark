@@ -150,10 +150,26 @@ class SpeciesIllustrationDiskCache
             speciesId: String,
             bytes: ByteArray,
         ): File? {
-            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+            val bitmap = decodeSampledBitmap(bytes) ?: return null
             val file = writeWebp(speciesId, bitmap)
             bitmap.recycle()
             return file
+        }
+
+        private fun decodeSampledBitmap(
+            bytes: ByteArray,
+            maxSide: Int = 1280,
+        ): Bitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            var sample = 1
+            val width = bounds.outWidth.coerceAtLeast(1)
+            val height = bounds.outHeight.coerceAtLeast(1)
+            while (width / sample > maxSide || height / sample > maxSide) {
+                sample *= 2
+            }
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         }
 
         private suspend fun writeWebp(

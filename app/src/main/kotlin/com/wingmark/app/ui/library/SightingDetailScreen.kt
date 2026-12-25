@@ -384,21 +384,32 @@ private fun SightingAudioPlayer(path: String) {
                     player = null
                     playing = false
                 } else {
-                    val next =
+                    runCatching {
                         MediaPlayer().apply {
-                            setDataSource(path)
                             setOnCompletionListener {
                                 playing = false
                                 release()
                                 player = null
                             }
-                            prepareAsync()
                             setOnPreparedListener { ready ->
                                 ready.start()
                             }
+                            setOnErrorListener { failed, _, _ ->
+                                playing = false
+                                runCatching { failed.release() }
+                                player = null
+                                true
+                            }
+                            setDataSource(path)
+                            prepareAsync()
                         }
-                    player = next
-                    playing = true
+                    }.onSuccess { next ->
+                        player = next
+                        playing = true
+                    }.onFailure {
+                        playing = false
+                        player = null
+                    }
                 }
             },
         verticalAlignment = Alignment.CenterVertically,

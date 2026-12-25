@@ -8,6 +8,7 @@ import com.wingmark.core.database.mapper.toLifeListEntry
 import com.wingmark.core.database.mapper.toModel
 import com.wingmark.core.model.LifeListEntry
 import com.wingmark.core.model.Sighting
+import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -28,6 +29,9 @@ class DefaultSightingRepository
         override suspend fun deleteById(id: String) {
             val entity = sightingDao.getById(id) ?: return
             sightingDao.delete(entity)
+            entity.audioFilePath?.takeIf { it.isNotBlank() }?.let { path ->
+                runCatching { File(path).delete() }
+            }
         }
 
         override suspend fun getById(id: String): Sighting? =

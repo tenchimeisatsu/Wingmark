@@ -84,15 +84,21 @@ class OsmMapProvider : MapProvider {
                     },
                     update = { view ->
                         view.post {
-                            appliedCameraKey =
-                                applyMapState(
-                                    view,
-                                    state,
-                                    onPinClick,
-                                    onMapClick,
-                                    appliedCameraKey,
-                                )
+                            runCatching {
+                                appliedCameraKey =
+                                    applyMapState(
+                                        view,
+                                        state,
+                                        onPinClick,
+                                        onMapClick,
+                                        appliedCameraKey,
+                                    )
+                            }
                         }
+                    },
+                    onRelease = { view ->
+                        view.onPause()
+                        view.onDetach()
                     },
                 )
                 Text(

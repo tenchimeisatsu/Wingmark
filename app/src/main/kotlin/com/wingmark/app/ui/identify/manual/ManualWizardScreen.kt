@@ -220,9 +220,17 @@ private fun ManualWizardStepContent(
                             label = option.labelRu,
                             selected = option.value in selectedValues,
                             multiSelect = step.multiSelect,
-                            leading = {
-                                TraitOptionLeading(traitKey = step.traitKey, value = option.value)
-                            },
+                            leading =
+                                if (traitShowsLeading(step.traitKey)) {
+                                    {
+                                        TraitOptionLeading(
+                                            traitKey = step.traitKey,
+                                            value = option.value,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
                             onClick = { onToggleOption(option.value) },
                         )
                     }

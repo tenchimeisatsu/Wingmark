@@ -45,7 +45,10 @@ class WingmarkApplication :
     override fun onCreate() {
         super.onCreate()
         applicationScope.launch {
-            catalogImporter.importIfNeeded()
+            runCatching { catalogImporter.importIfNeeded() }
+                .onFailure { error ->
+                    android.util.Log.e("WingmarkApplication", "Не удалось открыть справочник", error)
+                }
         }
         weatherBackfillScheduler.enqueuePendingBackfill()
     }
