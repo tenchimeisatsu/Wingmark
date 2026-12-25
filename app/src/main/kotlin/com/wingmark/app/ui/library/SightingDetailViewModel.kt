@@ -90,7 +90,7 @@ class SightingDetailViewModel
                     _uiState.update {
                         it.copy(
                             isDeleting = false,
-                            deleteError = e.message ?: "Не удалось удалить",
+                            deleteError = "Встречу не удалось удалить. Попробуйте ещё раз.",
                         )
                     }
                 }

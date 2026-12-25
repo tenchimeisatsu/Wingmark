@@ -138,7 +138,7 @@ fun LogSightingScreen(
         modifier = modifier,
         title =
             when {
-                uiState.isEditing -> "Правка встречи"
+                uiState.isEditing -> "Изменить встречу"
                 else -> species?.commonNameRu ?: "Новая встреча"
             },
         onNavigateBack = onNavigateBack,
@@ -226,8 +226,8 @@ fun LogSightingScreen(
                 val locationHint =
                     when (uiState.location) {
                         SightingLocationUi.Loading -> "Определяем место…"
-                        SightingLocationUi.PermissionDenied -> "Нет доступа к месту"
-                        SightingLocationUi.Unavailable -> "Место не нашлось. Можно вписать вручную."
+                        SightingLocationUi.PermissionDenied -> "Нет доступа к геолокации"
+                        SightingLocationUi.Unavailable -> "Место не определилось. Можно вписать название."
                         is SightingLocationUi.Coordinates ->
                             uiState.placeLabel.ifBlank { "Место без названия" }
                     }
@@ -242,20 +242,20 @@ fun LogSightingScreen(
                         when (uiState.location) {
                             SightingLocationUi.Loading -> "Определяем место…"
                             SightingLocationUi.PermissionDenied ->
-                                "Место не определилось: нет доступа. Можно вписать название."
+                                "Нет доступа к геолокации. Можно вписать название места или выбрать точку на карте."
                             SightingLocationUi.Unavailable ->
-                                "Место не определилось. Можно вписать название или выбрать точку."
+                                "Место не определилось. Можно вписать название или выбрать точку на карте."
                             is SightingLocationUi.Coordinates ->
                                 if (uiState.placeLabel.isNotBlank()) {
                                     "Место определилось: ${uiState.placeLabel}"
                                 } else {
-                                    "Точка есть, названия нет. Можно вписать вручную."
+                                    "Точка на карте есть, названия нет. Можно вписать место вручную."
                                 }
                         },
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
-                FieldLabel("Другое место")
+                FieldLabel("Поиск места")
                 WingmarkTextField(
                     value = uiState.placeQuery,
                     onValueChange = saveViewModel::onPlaceQueryChange,
@@ -264,7 +264,7 @@ fun LogSightingScreen(
                 )
                 if (uiState.isSearchingPlace) {
                     WingmarkText(
-                        text = "Ищем…",
+                        text = "Ищем место…",
                         style = WingmarkTheme.typography.bodySmall,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                     )
@@ -311,7 +311,7 @@ fun LogSightingScreen(
                 }
                 if (uiState.location is SightingLocationUi.PermissionDenied) {
                     WingmarkTonalButton(
-                        text = "Разрешить место",
+                        text = "Разрешить геолокацию",
                         onClick = { locationPermissionLauncher.launch(fineLocationPermission) },
                     )
                 }
@@ -321,7 +321,7 @@ fun LogSightingScreen(
                     value = uiState.note,
                     onValueChange = saveViewModel::onNoteChange,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = "Например: две птицы у кормушки",
+                    placeholder = "Сколько птиц, самец или самка, что делали",
                     singleLine = false,
                     minLines = 3,
                 )
@@ -460,7 +460,7 @@ private fun SightingSavedConfirmation(
             modifier = Modifier.padding(top = 20.dp),
         )
         WingmarkText(
-            text = speciesName.ifBlank { "Запись сохранена в журнале." },
+            text = speciesName.ifBlank { "Встреча сохранена в журнале." },
             style = WingmarkTheme.typography.titleMedium,
             modifier = Modifier.padding(top = 10.dp),
         )
@@ -521,7 +521,7 @@ private fun PlaceMapPickerDialog(
                         .navigationBarsPadding(),
             ) {
                 WingmarkText(
-                    text = "Нажмите точку на карте",
+                    text = "Нажмите на карту, чтобы отметить место встречи",
                     style = WingmarkTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )

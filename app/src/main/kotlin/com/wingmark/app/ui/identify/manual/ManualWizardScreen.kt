@@ -76,7 +76,7 @@ fun ManualWizardScreen(
             uiState.loadError != null -> {
                 EmptyState(
                     title = "Справочник недоступен",
-                    message = uiState.loadError ?: "Не удалось загрузить данные для подбора.",
+                    message = uiState.loadError ?: "Не удалось открыть справочник для подбора.",
                     icon = WingmarkIcons.Search,
                     primaryActionLabel = "Закрыть",
                     onPrimaryAction = onNavigateBack,
@@ -201,7 +201,7 @@ private fun ManualWizardStepContent(
                             traitStep.options
                                 .filter { it.value in filterState.selections[traitStep.traitKey].orEmpty() }
                                 .joinToString(", ") { it.labelRu }
-                                .ifBlank { "не указано" }
+                                .ifBlank { "Признак не выбран" }
                         WingmarkText(
                             text = traitStep.title,
                             style = WingmarkTheme.typography.labelLarge,
@@ -310,8 +310,8 @@ private fun ManualResultsContent(
         when {
             !isLoading && species.isEmpty() -> {
                 EmptyState(
-                    title = "Никого не осталось",
-                    message = "Вернитесь и снимите лишний признак.",
+                    title = "Ни одного вида не осталось",
+                    message = "Вернитесь к шагам и снимите слишком строгий признак.",
                     icon = WingmarkIcons.Search,
                     primaryActionLabel = "Искать по названию",
                     onPrimaryAction = onNameSearch,

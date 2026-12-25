@@ -75,7 +75,7 @@ class ExportBackupViewModel
                     _uiState.update {
                         it.copy(
                             isLoadingPreview = false,
-                            errorMessage = error.message ?: "Не удалось подготовить экспорт",
+                            errorMessage = "Не удалось подготовить копию журнала.",
                         )
                     }
                 }
@@ -98,11 +98,11 @@ class ExportBackupViewModel
                         it.copy(
                             isExporting = false,
                             successMessage =
-                                "Экспортировано наблюдений: ${result.sightingsExported}" +
+                                "Сохранено встреч: ${result.sightingsExported}" +
                                     if (result.audioFilesExported > 0) {
-                                        ", аудио: ${result.audioFilesExported}"
+                                        ". Записей пения: ${result.audioFilesExported}."
                                     } else {
-                                        ""
+                                        "."
                                     },
                         )
                     }
@@ -110,7 +110,7 @@ class ExportBackupViewModel
                     _uiState.update {
                         it.copy(
                             isExporting = false,
-                            errorMessage = error.message ?: "Ошибка экспорта",
+                            errorMessage = "Не удалось сохранить копию журнала.",
                         )
                     }
                 }

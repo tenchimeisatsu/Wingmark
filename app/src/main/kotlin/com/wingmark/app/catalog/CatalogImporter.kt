@@ -26,7 +26,7 @@ class CatalogImporter
             val storedVersion = appPreferences.getCatalogVersionOrNull()
             val packInstalled = appPreferences.isCatalogDownloadCompleted()
             if (appPreferences.isCatalogImported() && (packInstalled || storedVersion == assetVersion)) {
-                importProgress.start("Проверяем справочник", "Сверяем признаки видов")
+                importProgress.start("Проверяем справочник", "Сверяем признаки птиц")
                 importTraitsFromAssetsIfEmpty()
                 importProgress.finish()
                 return
@@ -47,7 +47,7 @@ class CatalogImporter
             }
 
         suspend fun reimportFromAssets(markImported: Boolean = false) {
-            importProgress.start("Загружаем справочник", "Читаем список видов из приложения")
+            importProgress.start("Открываем справочник", "Читаем список видов из приложения")
             try {
                 val json =
                     context.assets
@@ -57,13 +57,13 @@ class CatalogImporter
                 val parsed = CatalogJsonParser.parseSpeciesCatalog(json)
                 importProgress.update(
                     stage = "Записываем виды",
-                    detail = "В базу попадут ${parsed.species.size} видов птиц России",
+                    detail = "В справочник войдут ${parsed.species.size} видов птиц России",
                     progress = 0.45f,
                 )
                 speciesDao.importCatalog(parsed.species)
                 importProgress.update(
                     stage = "Записываем признаки",
-                    detail = "Размер, места, окраска, клюв и сезон",
+                    detail = "Размер, места, окраска и клюв",
                     progress = 0.8f,
                 )
                 importTraitsFromAssets()

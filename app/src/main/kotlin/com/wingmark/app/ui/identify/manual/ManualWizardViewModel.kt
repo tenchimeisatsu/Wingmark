@@ -75,7 +75,7 @@ class ManualWizardViewModel
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            loadError = error.message ?: "Не удалось загрузить справочник",
+                            loadError = "Не удалось открыть справочник для подбора.",
                         )
                     }
                 }
@@ -162,7 +162,7 @@ class ManualWizardViewModel
                     _uiState.update {
                         it.copy(
                             isLoadingResults = false,
-                            loadError = it.loadError ?: "Не удалось построить список",
+                            loadError = it.loadError ?: "Не удалось составить список видов.",
                         )
                     }
                 }

@@ -52,7 +52,7 @@ fun FieldScreen(
             item {
                 WingmarkScreenHeader(
                     title = "Определить",
-                    subtitle = "Пение, признаки или последние встречи",
+                    subtitle = "Определите птицу по пению или признакам",
                 )
             }
             item {
@@ -88,7 +88,7 @@ fun FieldScreen(
                 item {
                     EmptyState(
                         title = "Пока нет встреч",
-                        message = "Откройте вид и нажмите «Записать встречу».",
+                        message = "Откройте вид в справочнике и нажмите «Записать встречу».",
                         icon = WingmarkIcons.Journal,
                         primaryActionLabel = "Открыть справочник",
                         onPrimaryAction = onNavigateToCatalog,

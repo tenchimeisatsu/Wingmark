@@ -37,9 +37,9 @@ fun WingmarkIdentifyHero(
     ) {
         val recordSubtitle =
             if (soundIdOnline) {
-                "От 3 секунд, лучше 5–15"
+                "Запись от 3 секунд, лучше 5–15"
             } else {
-                "Без сети. Подберите вид ниже"
+                "Без сети определить по пению нельзя. Подберите вид ниже"
             }
         WingmarkSurface(
             modifier =

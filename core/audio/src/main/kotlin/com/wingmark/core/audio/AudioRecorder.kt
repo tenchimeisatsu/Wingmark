@@ -61,7 +61,7 @@ class AudioRecorder(
         )
         if (minBufferSize == AudioRecord.ERROR || minBufferSize == AudioRecord.ERROR_BAD_VALUE) {
             return AudioRecorderStartResult.Failed(
-                AudioRecordingResult.Failure.Error("Не удалось подготовить запись звука."),
+                AudioRecordingResult.Failure.Error("Не удалось подготовить запись."),
             )
         }
         val bufferSize = minBufferSize * 4
@@ -76,7 +76,7 @@ class AudioRecorder(
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
             return AudioRecorderStartResult.Failed(
-                AudioRecordingResult.Failure.Error("Микрофон не удалось включить."),
+                AudioRecordingResult.Failure.Error("Не удалось включить микрофон."),
             )
         }
 

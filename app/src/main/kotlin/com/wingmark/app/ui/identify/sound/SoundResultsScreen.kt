@@ -48,7 +48,7 @@ fun SoundResultsScreen(
                     title = "Вид не определился",
                     message =
                         "В списке птиц России совпадений нет. " +
-                            "Запишите ещё раз или подберите по признакам.",
+                            "Запишите ещё раз или подберите вид по признакам.",
                     icon = WingmarkIcons.Mic,
                     primaryActionLabel = "Подбор по признакам",
                     onPrimaryAction = {
@@ -72,7 +72,7 @@ fun SoundResultsScreen(
                 ) {
                     item {
                         WingmarkText(
-                            text = "До пяти вариантов. Сверьте вид по фото.",
+                            text = "До пяти вариантов. Откройте вид и сверьте его по фотографиям.",
                             style = WingmarkTheme.typography.bodyMedium,
                             color = WingmarkTheme.colors.onSurfaceVariant,
                             modifier =

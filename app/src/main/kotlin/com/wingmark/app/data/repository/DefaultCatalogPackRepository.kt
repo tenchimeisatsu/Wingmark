@@ -81,7 +81,7 @@ class DefaultCatalogPackRepository
                     downloadInProgress = true,
                     downloadProgress = 0f,
                     downloadStage = "Готовим загрузку",
-                    downloadDetail = "Скачивание идёт в фоне и не оборвётся при переходе на другой экран",
+                    downloadDetail = "Загрузка идёт в фоне и не остановится, если открыть другой экран",
                     lastError = null,
                 )
             }
@@ -110,7 +110,7 @@ class DefaultCatalogPackRepository
                     downloadInProgress = true,
                     downloadProgress = 0f,
                     downloadStage = "Скачиваем справочник",
-                    downloadDetail = "Получаем архив со списком видов и фото",
+                    downloadDetail = "Получаем файл со списком видов и фотографиями",
                     lastError = null,
                 )
             }
@@ -154,7 +154,7 @@ class DefaultCatalogPackRepository
                     _status.update {
                         it.copy(
                             downloadStage = "Проверяем файл",
-                            downloadDetail = "Сверяем контрольную сумму архива",
+                            downloadDetail = "Проверяем, что файл скачался целиком",
                             downloadProgress = 1f,
                         )
                     }
@@ -162,7 +162,7 @@ class DefaultCatalogPackRepository
                     _status.update {
                         it.copy(
                             downloadStage = "Распаковываем справочник",
-                            downloadDetail = "Достаём список видов и фото из архива",
+                            downloadDetail = "Достаём список видов и фотографии",
                         )
                     }
                     CatalogZipExtractor.unzip(zipFile, catalogRoot)
@@ -171,7 +171,7 @@ class DefaultCatalogPackRepository
                     _status.update {
                         it.copy(
                             downloadStage = "Записываем виды",
-                            downloadDetail = "Обновляем локальную базу справочника",
+                            downloadDetail = "Обновляем справочник на телефоне",
                         )
                     }
                     val result = packImporter.importFromDirectory(catalogRoot)
@@ -200,7 +200,7 @@ class DefaultCatalogPackRepository
                 }
                 throw e
             } catch (e: Exception) {
-                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
+                val wrapped = CatalogPackException.DownloadFailed("Не удалось скачать справочник")
                 _status.update {
                     it.copy(
                         downloadInProgress = false,
@@ -219,7 +219,7 @@ class DefaultCatalogPackRepository
                 it.copy(
                     downloadInProgress = true,
                     downloadProgress = 0f,
-                    downloadStage = "Скачиваем фото птиц",
+                    downloadStage = "Скачиваем фотографии птиц",
                     downloadDetail = "Берём снимки из iNaturalist, Wikipedia и Wikimedia",
                     lastError = null,
                 )
@@ -237,14 +237,14 @@ class DefaultCatalogPackRepository
                             _status.update { state ->
                                 state.copy(
                                     downloadProgress = fraction.coerceIn(0f, 1f),
-                                    downloadStage = "Скачиваем фото птиц",
+                                    downloadStage = "Скачиваем фотографии птиц",
                                     downloadDetail = formatIllustrationProgress(progress),
                                 )
                             }
                         }
                     if (result.saved == 0) {
                         throw CatalogPackException.DownloadFailed(
-                            "Не удалось сохранить ни одного фото. Проверьте интернет и попробуйте снова.",
+                            "Не удалось сохранить ни одной фотографии. Проверьте сеть и попробуйте снова.",
                         )
                     }
                     appPreferences.setCatalogDownloadCompleted(true)
@@ -270,7 +270,7 @@ class DefaultCatalogPackRepository
                 }
                 throw e
             } catch (e: Exception) {
-                val wrapped = CatalogPackException.DownloadFailed(e.message ?: "Не удалось скачать пакет")
+                val wrapped = CatalogPackException.DownloadFailed("Не удалось скачать справочник")
                 _status.update {
                     it.copy(
                         downloadInProgress = false,
@@ -322,9 +322,9 @@ class DefaultCatalogPackRepository
                 progress.speedLabel.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
             val eta =
                 progress.remainingMinutes?.let { minutes ->
-                    if (minutes <= 1) " · осталось около минуты" else " · осталось ~$minutes мин"
+                    if (minutes <= 1) " · осталось около минуты" else " · осталось около $minutes мин"
                 }.orEmpty()
-            return "Фото ${progress.completed} из ${progress.total}$connection$eta"
+            return "Фотографии: ${progress.completed} из ${progress.total}$connection$eta"
         }
 
         private fun formatMegabytes(bytes: Long): String {
@@ -332,7 +332,7 @@ class DefaultCatalogPackRepository
             return if (mb >= 10) {
                 "${mb.toInt()} МБ"
             } else {
-                String.format("%.1f МБ", mb)
+                String.format("%.1f МБ", mb).replace('.', ',')
             }
         }
 

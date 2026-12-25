@@ -48,14 +48,14 @@ object ManualWizardSteps {
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.SIZE,
                 title = "Насколько крупная птица?",
-                hint = "Сравните с знакомыми видами: воробей, дрозд, ворона, гусь",
+                hint = "Сравните со знакомыми птицами: воробьём, дроздом, вороной или гусем.",
                 multiSelect = false,
                 options =
                     listOf(
                         TraitOption("tiny", "Мельче воробья — королёк, крапивник"),
                         TraitOption("sparrow", "С воробья — синица, воробей"),
                         TraitOption("thrush", "С дрозда — скворец, дрозд"),
-                        TraitOption("crow", "С ворону — галка, ворона"),
+                        TraitOption("crow", "С вороны — галка, ворона"),
                         TraitOption("goose", "С гуся — утка, чайка"),
                         TraitOption("eagle", "Крупнее гуся — цапля, хищник"),
                     ),
@@ -63,7 +63,7 @@ object ManualWizardSteps {
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.HABITAT,
                 title = "Где вы её встретили?",
-                hint = "Можно выбрать несколько мест",
+                hint = "Можно выбрать несколько мест.",
                 multiSelect = true,
                 options =
                     listOf(
@@ -77,7 +77,7 @@ object ManualWizardSteps {
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.PRIMARY_COLOR,
                 title = "Какой цвет бросается в глаза?",
-                hint = "Смотрите на самый заметный цвет издалека. Можно несколько.",
+                hint = "Смотрите на самый заметный цвет издалека. Можно выбрать несколько.",
                 multiSelect = true,
                 options =
                     listOf(
@@ -95,7 +95,7 @@ object ManualWizardSteps {
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.BEAK_SHAPE,
                 title = "Какой клюв?",
-                hint = "Форма клюва часто важнее цвета",
+                hint = "Форма клюва часто важнее цвета.",
                 multiSelect = false,
                 options =
                     listOf(
@@ -103,7 +103,7 @@ object ManualWizardSteps {
                         TraitOption("medium", "Обычный, без особенностей"),
                         TraitOption("hooked", "Крючковатый, как у хищника"),
                         TraitOption("flat", "Широкий, как у утки"),
-                        TraitOption("crossbill", "Перекрещенный, как у клеста"),
+                        TraitOption("crossbill", "Перекрещённый, как у клёста"),
                     ),
             ),
         )

@@ -225,11 +225,11 @@ class SoundRecordViewModel
                 is AudioRecordingResult.Failure.TooShort ->
                     "Слишком коротко. Запишите хотя бы 3 секунды."
                 AudioRecordingResult.Failure.NotRecording ->
-                    "Запись не была начата."
+                    "Запись не началась."
                 AudioRecordingResult.Failure.AlreadyRecording ->
                     "Запись уже идёт."
                 is AudioRecordingResult.Failure.Error ->
-                    failure.message.ifBlank { "Не удалось записать звук." }
+                    failure.message.ifBlank { "Не удалось записать пение." }
             }
 
         companion object {

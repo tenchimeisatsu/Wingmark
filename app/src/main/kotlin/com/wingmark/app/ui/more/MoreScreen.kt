@@ -40,7 +40,7 @@ fun MoreScreen(
             item {
                 WingmarkScreenHeader(
                     title = "Ещё",
-                    subtitle = "Фото, копия журнала, вид",
+                    subtitle = "Фотографии, копия журнала и оформление",
                 )
             }
             item {
@@ -54,21 +54,21 @@ fun MoreScreen(
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Настройки",
-                        subtitle = "Схема и светлая или тёмная тема",
+                        subtitle = "Цветовая схема и светлая или тёмная тема",
                         icon = WingmarkIcons.Settings,
                         onClick = onNavigateToSettings,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
-                        title = "Экспорт",
-                        subtitle = "Сохранить копию журнала",
+                        title = "Сохранить копию",
+                        subtitle = "Сохранить журнал и перенести его на другой телефон",
                         icon = WingmarkIcons.Backup,
                         onClick = onNavigateToExport,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
-                        title = "Импорт",
-                        subtitle = "Вернуть журнал из копии",
+                        title = "Вернуть журнал",
+                        subtitle = "Загрузить встречи из сохранённой копии",
                         icon = WingmarkIcons.Download,
                         onClick = onNavigateToImport,
                     )

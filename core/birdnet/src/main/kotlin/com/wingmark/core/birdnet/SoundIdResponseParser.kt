@@ -6,7 +6,7 @@ import org.json.JSONObject
 internal object SoundIdResponseParser {
     fun parse(body: String): SoundIdAnalyzeResult {
         if (body.isBlank()) {
-            return invalid("Пустой ответ сервера.")
+            return invalid("Сервис прислал пустой ответ.")
         }
         return try {
             val root = JSONObject(body)
@@ -14,7 +14,7 @@ internal object SoundIdResponseParser {
                 when {
                     root.has("predictions") -> root.getJSONArray("predictions")
                     root.has("results") -> root.getJSONArray("results")
-                    else -> return invalid("В ответе нет списка predictions.")
+                    else -> return invalid("Сервис не прислал список совпадений.")
                 }
             val predictions = buildList {
                 for (index in 0 until predictionsArray.length()) {
@@ -23,7 +23,7 @@ internal object SoundIdResponseParser {
             }
             SoundIdAnalyzeResult.Success(predictions)
         } catch (_: Exception) {
-            invalid("Не удалось разобрать ответ сервера.")
+            invalid("Не удалось разобрать ответ сервиса.")
         }
     }
 

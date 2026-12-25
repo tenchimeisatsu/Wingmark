@@ -95,7 +95,7 @@ fun SettingsContent(
                     )
                     WingmarkSegmentedControl(
                         options = listOf(
-                            ThemeMode.SYSTEM to "Авто",
+                            ThemeMode.SYSTEM to "Системная",
                             ThemeMode.LIGHT to "Светлая",
                             ThemeMode.DARK to "Тёмная",
                         ),
@@ -112,7 +112,7 @@ fun SettingsContent(
                         style = WingmarkTheme.typography.titleMedium,
                     )
                     WingmarkText(
-                        text = "Журнал только на этом телефоне. Интернет нужен для карты, фото, справки и определения по пению.",
+                        text = "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды и определения по пению.",
                         style = WingmarkTheme.typography.bodyMedium,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),

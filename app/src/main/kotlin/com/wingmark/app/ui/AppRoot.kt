@@ -29,7 +29,7 @@ fun AppRoot(
                 contentAlignment = Alignment.Center,
             ) {
                 CatalogLoadStatus(
-                    stage = "Открываем справочник птиц",
+                    stage = "Открываем приложение",
                     detail = "",
                     progress = null,
                 )

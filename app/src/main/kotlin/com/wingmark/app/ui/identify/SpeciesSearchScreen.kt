@@ -68,7 +68,7 @@ fun SpeciesSearchContent(
             item {
                 WingmarkScreenHeader(
                     title = "Справочник",
-                    subtitle = "Имя, латынь или семейство",
+                    subtitle = "Найдите птицу по имени, латыни или семейству",
                 )
             }
             item {
@@ -94,7 +94,7 @@ fun SpeciesSearchContent(
                     item {
                         EmptyState(
                             title = "Ничего не найдено",
-                            message = "Проверьте имя или подберите вид на вкладке Определить.",
+                            message = "Проверьте написание или подберите вид на вкладке «Определить».",
                             icon = WingmarkIcons.Search,
                             modifier =
                                 Modifier
@@ -106,7 +106,7 @@ fun SpeciesSearchContent(
                 species.isEmpty() && catalogImportInProgress -> {
                     item {
                         CatalogLoadStatus(
-                            stage = catalogImportStage.ifBlank { "Загружаем справочник" },
+                            stage = catalogImportStage.ifBlank { "Открываем справочник" },
                             detail =
                                 catalogImportDetail.ifBlank {
                                     "Открываем список птиц"
@@ -125,8 +125,8 @@ fun SpeciesSearchContent(
                 species.isEmpty() -> {
                     item {
                         EmptyState(
-                            title = "Список видов ещё не открылся",
-                            message = "Подождите или откройте Ещё → Фото справочника.",
+                            title = "Список видов ещё не загрузился",
+                            message = "Подождите немного. Если список так и не появится, откройте приложение снова.",
                             useBrandMark = true,
                             modifier =
                                 Modifier

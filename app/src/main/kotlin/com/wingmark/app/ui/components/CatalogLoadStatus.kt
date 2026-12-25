@@ -29,7 +29,7 @@ fun CatalogLoadStatus(
         ) {
             WingmarkLoadingIndicator(modifier = Modifier.size(22.dp), size = 22.dp, strokeWidth = 3.dp)
             WingmarkText(
-                text = stage.ifBlank { "Загружаем справочник" },
+                text = stage.ifBlank { "Открываем справочник" },
                 style = WingmarkTheme.typography.titleMedium,
             )
         }

@@ -74,7 +74,7 @@ fun SoundRecordScreen(
         WingmarkDialog(
             onDismissRequest = { confirmLeave = false },
             title = "Остановить запись и выйти?",
-            text = "Текущая запись не сохранится.",
+            text = "Если выйти сейчас, эта запись не сохранится.",
             confirmLabel = "Выйти",
             onConfirm = {
                 confirmLeave = false
@@ -129,7 +129,7 @@ fun SoundRecordScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             WingmarkText(
-                text = "Запишите пение или позывку. От 3 секунд, лучше 5–15. Микрофон направьте к птице.",
+                text = "Запишите пение или позывку: от 3 секунд, лучше 5–15. Направьте микрофон к птице.",
                 style = WingmarkTheme.typography.bodyMedium,
                 color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
@@ -174,12 +174,12 @@ fun SoundRecordScreen(
                         SoundRecordPhase.Recording ->
                             if (uiState.durationMs < 3_000L) {
                                 val left = ((3_000L - uiState.durationMs) / 1000L).coerceAtLeast(1L)
-                                "Держите ещё $left с"
+                                "Подождите ещё $left ${secondsWord(left)}"
                             } else {
-                                "Можно остановить. Запись сама закончится через 15 с."
+                                "Можно остановить. Через 15 секунд запись закончится сама."
                             }
                         SoundRecordPhase.Processing -> "Распознаём запись…"
-                        else -> "Нажмите микрофон, чтобы начать."
+                        else -> "Нажмите на микрофон, чтобы начать запись."
                     },
                 style = WingmarkTheme.typography.bodyMedium,
                 color = WingmarkTheme.colors.onSurfaceVariant,
@@ -198,15 +198,15 @@ fun SoundRecordScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         WingmarkText(
-                            text = "Без сети пение не определить.",
+                            text = "Без сети определить птицу по пению нельзя. Можно открыть справочник или повторить запись позже.",
                             style = WingmarkTheme.typography.bodyLarge,
                         )
                         WingmarkTonalButton(
-                            text = "К справочнику",
+                            text = "Открыть справочник",
                             onClick = onNavigateToManualSearch,
                         )
                         WingmarkTonalButton(
-                            text = "Записать снова",
+                            text = "Записать ещё раз",
                             onClick = { viewModel.dismissOfflineState() },
                         )
                     }
@@ -283,7 +283,7 @@ private fun SoundLevelMeter(
     val fill = WingmarkTheme.colors.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         WingmarkText(
-            text = if (active) "Уровень звука" else "Уровень появится во время записи",
+            text = if (active) "Уровень звука" else "Уровень звука появится во время записи",
             style = WingmarkTheme.typography.labelLarge,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
@@ -354,4 +354,15 @@ private fun formatRecordingTimer(durationMs: Long): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "%02d:%02d".format(minutes, seconds)
+}
+
+private fun secondsWord(count: Long): String {
+    val mod100 = (count % 100).toInt()
+    val mod10 = (count % 10).toInt()
+    return when {
+        mod100 in 11..14 -> "секунд"
+        mod10 == 1 -> "секунду"
+        mod10 in 2..4 -> "секунды"
+        else -> "секунд"
+    }
 }

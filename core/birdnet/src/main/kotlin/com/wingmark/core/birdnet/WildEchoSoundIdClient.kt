@@ -64,12 +64,12 @@ class WildEchoSoundIdClient(
                         response.code == 413 ->
                             SoundIdAnalyzeResult.Failure(
                                 kind = SoundIdAnalyzeResult.Failure.Kind.PayloadTooLarge,
-                                message = "Запись слишком большая для отправки на сервер.",
+                                message = "Запись слишком большая. Попробуйте записать короче.",
                             )
                         response.code == 429 ->
                             SoundIdAnalyzeResult.Failure(
                                 kind = SoundIdAnalyzeResult.Failure.Kind.ServiceUnavailable,
-                                message = "Сервис распознавания ограничил частоту запросов. Подождите и повторите.",
+                                message = "Сервис распознавания просит подождать. Повторите чуть позже.",
                             )
                         response.code == 503 ->
                             SoundIdAnalyzeResult.Failure(
@@ -80,15 +80,14 @@ class WildEchoSoundIdClient(
                             SoundIdAnalyzeResult.Failure(
                                 kind = SoundIdAnalyzeResult.Failure.Kind.Http,
                                 message =
-                                    "Ошибка сервера (${response.code}). " +
-                                        response.message.ifBlank { "Повторите позже." },
+                                    "Сервис распознавания ответил с ошибкой. Попробуйте позже.",
                             )
                     }
                 }
             } catch (_: SocketTimeoutException) {
-                networkFailure("Сервер слишком долго не отвечал. Попробуйте ещё раз.")
+                networkFailure("Сервис слишком долго не отвечал. Попробуйте ещё раз.")
             } catch (_: IOException) {
-                networkFailure("Не удалось связаться с сервером. Проверьте интернет.")
+                networkFailure("Не удалось связаться с сервисом. Проверьте сеть.")
             }
         }
 

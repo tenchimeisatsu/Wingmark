@@ -136,7 +136,7 @@ private fun SightingFeed(
             JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
             EmptyState(
                 title = "Пока нет встреч",
-                message = "Откройте вид и запишите первую встречу.",
+                message = "Откройте вид в справочнике и запишите первую встречу.",
                 useBrandMark = true,
                 primaryActionLabel = "Открыть справочник",
                 onPrimaryAction = onNavigateToCatalog,
@@ -233,7 +233,7 @@ private fun LifeListPane(
 
 private fun journalFeedSubtitle(count: Int): String =
     if (count == 0) {
-        "Встречи по датам"
+        "Лента встреч по датам"
     } else {
         "$count ${sightingWord(count)}"
     }
@@ -270,5 +270,5 @@ private fun formatLifeListMeta(entry: LifeListEntry): String {
     val countLabel = "${entry.sightingCount} ${sightingWord(entry.sightingCount)}"
     val dateLabel = lifeListDateFormatter.format(Instant.ofEpochMilli(entry.lastSeen))
     val family = entry.species.familyRu.takeIf { it.isNotBlank() }
-    return listOfNotNull(countLabel, "последняя $dateLabel", family).joinToString(" · ")
+    return listOfNotNull(countLabel, "последняя встреча $dateLabel", family).joinToString(" · ")
 }

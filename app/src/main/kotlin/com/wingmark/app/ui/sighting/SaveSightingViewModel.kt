@@ -339,7 +339,7 @@ class SaveSightingViewModel
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = e.message ?: "Не удалось сохранить",
+                            errorMessage = "Не удалось сохранить встречу. Попробуйте ещё раз.",
                         )
                     }
                 }

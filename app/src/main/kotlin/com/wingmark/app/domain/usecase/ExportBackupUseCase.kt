@@ -24,7 +24,7 @@ class ExportBackupUseCase
             val payload = snapshotFactory.build(appVersion = appVersion, options = options)
             val outputStream =
                 context.contentResolver.openOutputStream(destination, "w")
-                    ?: error("Не удалось открыть файл для записи")
+                    ?: error("Не удалось открыть файл для записи.")
             return outputStream.use { stream -> exporter.export(stream, payload) }
         }
     }

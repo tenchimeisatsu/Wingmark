@@ -33,7 +33,7 @@ class NoOpMapProvider : MapProvider {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Карта появится, когда будет интернет",
+                    text = "Карта появится, когда будет сеть",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

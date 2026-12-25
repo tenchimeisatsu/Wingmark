@@ -27,6 +27,7 @@ import com.wingmark.app.catalog.SpeciesFieldGuide
 import com.wingmark.app.catalog.SpeciesPhoto
 import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.catalog.familyLabelRu
+import com.wingmark.app.catalog.handbookBlurb
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.components.SpeciesPhotoGallery
 import com.wingmark.app.ui.components.WingmarkListRow
@@ -166,13 +167,14 @@ fun SpeciesDetailContent(
                                         vertical = 16.dp,
                                     ),
                         ) {
-                            if (species.descriptionShort.isNotBlank()) {
+                            val handbookText = handbookBlurb(species.descriptionShort)
+                            if (handbookText != null) {
                                 WingmarkText(
                                     text = "Как узнать",
                                     style = WingmarkTheme.typography.titleMedium,
                                 )
                                 WingmarkText(
-                                    text = species.descriptionShort,
+                                    text = handbookText,
                                     style = WingmarkTheme.typography.bodyLarge,
                                     color = WingmarkTheme.colors.onSurface,
                                     modifier = Modifier.padding(top = 6.dp, bottom = 8.dp),
@@ -225,9 +227,9 @@ fun SpeciesDetailContent(
                                     )
                                 }
                                 else -> {
-                                    if (species.descriptionShort.isBlank()) {
+                                    if (handbookText == null) {
                                         WingmarkText(
-                                            text = "Короткой справки в каталоге нет. Смотрите фото и семейство.",
+                                            text = "Краткой справки пока нет. Смотрите фотографии, семейство и статус.",
                                             style = WingmarkTheme.typography.bodyMedium,
                                             color = WingmarkTheme.colors.onSurfaceVariant,
                                         )
@@ -409,10 +411,10 @@ private fun SpeciesMapStrip(
 
 private fun breedingStatusLabel(species: Species): String =
     when (species.breedingStatus) {
-        BreedingStatus.NESTING -> "В России: гнездится"
-        BreedingStatus.MIGRANT -> "пролётный вид"
-        BreedingStatus.VAGRANT -> "залётный вид"
-        BreedingStatus.EXTINCT_LOCAL -> "локально исчезнувший"
+        BreedingStatus.NESTING -> "Гнездится в России"
+        BreedingStatus.MIGRANT -> "Пролётный вид"
+        BreedingStatus.VAGRANT -> "Залётный вид"
+        BreedingStatus.EXTINCT_LOCAL -> "Локально исчезнувший"
     }
 
 private fun sightingWord(count: Int): String {

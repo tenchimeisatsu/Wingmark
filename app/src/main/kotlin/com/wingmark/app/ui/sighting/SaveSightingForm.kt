@@ -110,8 +110,8 @@ fun SaveSightingForm(
         val locationHint =
             when (val location = uiState.location) {
                 SightingLocationUi.Loading -> "Определяем место…"
-                SightingLocationUi.PermissionDenied -> "Нет доступа к месту"
-                SightingLocationUi.Unavailable -> "Место не нашлось. Можно вписать вручную."
+                SightingLocationUi.PermissionDenied -> "Нет доступа к геолокации"
+                SightingLocationUi.Unavailable -> "Место не определилось. Можно вписать название."
                 is SightingLocationUi.Coordinates ->
                     formatFormCoordinates(location.latitude, location.longitude)
             }
@@ -135,7 +135,7 @@ fun SaveSightingForm(
         }
         if (uiState.location is SightingLocationUi.PermissionDenied) {
             WingmarkTonalButton(
-                text = "Разрешить место",
+                text = "Разрешить геолокацию",
                 onClick = onRequestLocationPermission,
             )
         }
@@ -176,7 +176,7 @@ fun SaveSightingForm(
                 fillMaxWidth = false,
             )
             WingmarkPrimaryButton(
-                text = if (uiState.isSaving) "Сохранение…" else "Сохранить",
+                text = if (uiState.isSaving) "Сохраняем…" else "Сохранить",
                 onClick = onSave,
                 modifier = Modifier.weight(1f),
                 enabled = uiState.canSave && !uiState.isSaving,

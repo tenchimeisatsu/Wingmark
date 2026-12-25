@@ -28,7 +28,7 @@ class SpeciesFieldGuideTest {
         assertTrue(short.lead.contains("Первое предложение"))
         assertTrue(short.lead.contains("Пятое предложение"))
         assertEquals(listOf("Пение"), short.sections.map { it.title })
-        assertEquals("Wikipedia", SpeciesFieldGuide.sourceLine(short))
+        assertEquals("Читать статью в Wikipedia", SpeciesFieldGuide.sourceLine(short))
     }
 
     @Test
@@ -41,6 +41,6 @@ class SpeciesFieldGuideTest {
                 sourceUrl = "https://en.wikipedia.org/wiki/Great_tit",
                 language = "en",
             )
-        assertEquals("Текст на английском, Wikipedia", SpeciesFieldGuide.sourceLine(article))
+        assertEquals("Текст на английском · Wikipedia", SpeciesFieldGuide.sourceLine(article))
     }
 }

@@ -5,7 +5,7 @@ import org.json.JSONObject
 internal object WildEchoResponseParser {
     fun parse(body: String): SoundIdAnalyzeResult {
         if (body.isBlank()) {
-            return invalid("Пустой ответ сервера.")
+            return invalid("Сервис прислал пустой ответ.")
         }
         return try {
             val root = JSONObject(body)
@@ -13,7 +13,7 @@ internal object WildEchoResponseParser {
                 when {
                     root.has("predictions") -> root.getJSONArray("predictions")
                     root.has("results") -> root.getJSONArray("results")
-                    else -> return invalid("В ответе сервера нет списка совпадений.")
+                    else -> return invalid("Сервис не прислал список совпадений.")
                 }
             val predictions =
                 buildList {
@@ -28,7 +28,7 @@ internal object WildEchoResponseParser {
                 }
             SoundIdAnalyzeResult.Success(predictions)
         } catch (_: Exception) {
-            invalid("Не удалось разобрать ответ сервера.")
+            invalid("Не удалось разобрать ответ сервиса.")
         }
     }
 

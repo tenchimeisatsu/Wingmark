@@ -125,22 +125,22 @@ private fun WelcomeStepContent() {
     )
     WingmarkText(
         text =
-            "Дневник птиц: справочник, встречи, подсказка по пению.",
+            "Дневник встреч с птицами России: справочник, журнал и подсказка по пению.",
         style = WingmarkTheme.typography.bodyLarge,
         color = WingmarkTheme.colors.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
     )
     OnboardingInfoCard(
         title = "Работает без сети",
-        body = "Список видов уже внутри. Поиск, журнал и подбор работают без сети.",
+        body = "Список птиц уже в приложении. Поиск, журнал и подбор по признакам работают без сети.",
     )
     OnboardingInfoCard(
-        title = "Интернет понадобится",
-        body = "Карта, фото, погода и определение по пению — при сети.",
+        title = "Понадобится сеть",
+        body = "Карта, фотографии, погода и определение по пению работают, когда есть сеть.",
     )
     WingmarkText(
         text =
-            "Данные хранятся на этом телефоне. Копию журнала можно сохранить в разделе Ещё.",
+            "Журнал хранится только на этом телефоне. Копию можно сохранить в разделе «Ещё».",
         style = WingmarkTheme.typography.bodySmall,
         color = WingmarkTheme.colors.onSurfaceVariant,
         modifier = Modifier.padding(top = 12.dp),
@@ -181,8 +181,8 @@ private fun CatalogStepContent(
     )
     WingmarkText(
         text =
-            "Скачайте фото ~800 видов из интернета — они сохранятся на телефон. " +
-                "Лучше по Wi‑Fi.",
+            "Скачайте фотографии примерно 800 видов — они сохранятся на телефон. " +
+                "Лучше делать это по Wi‑Fi.",
         style = WingmarkTheme.typography.bodyLarge,
     )
     CatalogOnboardingStatus(status = status)
@@ -194,19 +194,19 @@ private fun CatalogStepContent(
         )
     } else if (!status.fullPackInstalled) {
         WingmarkPrimaryButton(
-            text = "Скачать фото птиц",
+            text = "Скачать фотографии",
             onClick = onDownload,
         )
         WingmarkText(
             text =
-                "Список видов уже в приложении. Загрузку фото можно продолжить в фоне " +
-                    "и вернуться к ней в Ещё → Фото справочника.",
+                "Список видов уже в приложении. Фотографии можно скачать позже: " +
+                    "загрузка продолжится в фоне, её можно открыть в «Ещё» → «Фото справочника».",
             style = WingmarkTheme.typography.bodySmall,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
     } else {
         WingmarkText(
-            text = "Фото сохранены. Список и журнал работают без сети. Справка Wikipedia — при сети.",
+            text = "Фотографии сохранены. Список видов и журнал работают без сети. Справка из Wikipedia открывается, когда есть сеть.",
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.primary,
         )
@@ -218,9 +218,9 @@ private fun CatalogOnboardingStatus(status: CatalogPackStatus) {
     val sourceLabel =
         when {
             status.illustrationCount > 0 ->
-                "Фото: ${status.illustrationCount} из ${status.speciesCount}"
-            status.speciesCount > 0 -> "Фото ещё не скачаны"
-            else -> "Список видов ещё не открыт"
+                "Фотографии: ${status.illustrationCount} из ${status.speciesCount}"
+            status.speciesCount > 0 -> "Фотографии ещё не скачаны"
+            else -> "Список видов ещё не загрузился"
         }
     WingmarkText(text = sourceLabel, style = WingmarkTheme.typography.titleMedium)
     WingmarkText(
@@ -263,19 +263,19 @@ private fun PermissionsStepContent() {
     )
     WingmarkText(
         text =
-            "Можно выдать сейчас или позже — приложение спросит доступ, когда вы запишете пение " +
+            "Разрешения можно выдать сейчас или позже. Приложение спросит доступ, когда вы запишете пение " +
                 "или сохраните место встречи.",
         style = WingmarkTheme.typography.bodyLarge,
     )
     PermissionRow(
         title = "Микрофон",
-        description = "Чтобы записать пение птицы",
+        description = "Чтобы записывать пение и позывки птиц",
         granted = hasMic,
         onRequest = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
     )
     PermissionRow(
         title = "Местоположение",
-        description = "Чтобы сохранять место встречи и показывать карту",
+        description = "Чтобы сохранять место встречи и показывать его на карте",
         granted = hasLocation,
         onRequest = { locationLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION) },
     )
@@ -321,7 +321,7 @@ private fun DoneStepContent() {
     )
     WingmarkText(
         text =
-            "Откройте справочник или запишите пение. Копия журнала — в Ещё.",
+            "Можно открыть справочник или записать пение. Копия журнала сохраняется в разделе «Ещё».",
         style = WingmarkTheme.typography.bodyLarge,
     )
 }
@@ -377,9 +377,9 @@ private fun WizardNavigation(
 
 private fun catalogErrorMessage(error: CatalogPackException): String =
     when (error) {
-        CatalogPackException.NoNetwork -> "Нет подключения к интернету"
-        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку"
-        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку"
+        CatalogPackException.NoNetwork -> "Нет интернета. Подключитесь к сети и попробуйте ещё раз."
+        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку."
+        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку."
         is CatalogPackException.DownloadFailed -> "Не удалось скачать. Проверьте сеть и попробуйте ещё раз."
         is CatalogPackException.Sha256Mismatch -> "Файл скачался с ошибкой. Попробуйте ещё раз."
     }

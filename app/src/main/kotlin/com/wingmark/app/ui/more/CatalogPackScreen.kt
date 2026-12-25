@@ -38,8 +38,8 @@ fun CatalogPackScreen(
     if (showDeleteDialog) {
         WingmarkDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = "Удалить скачанные фото?",
-            text = "Пропадут фото. Список видов останется. Справка Wikipedia снова будет только при сети.",
+            title = "Удалить скачанные фотографии?",
+            text = "Фотографии пропадут с телефона. Список видов останется. Справка из Wikipedia снова будет открываться только при сети.",
             confirmLabel = "Удалить",
             onConfirm = {
                 showDeleteDialog = false
@@ -53,10 +53,10 @@ fun CatalogPackScreen(
     if (showUpdateDialog) {
         WingmarkDialog(
             onDismissRequest = { showUpdateDialog = false },
-            title = "Обновить фото справочника?",
+            title = "Обновить фотографии справочника?",
             text =
-                "Уже скачанные снимки останутся, недостающие догрузятся. " +
-                    "Загрузка пойдёт в фоне: можно уйти с этого экрана.",
+                "Уже скачанные фотографии останутся, недостающие догрузятся. " +
+                    "Загрузка продолжится в фоне: можно уйти с этого экрана.",
             confirmLabel = "Обновить",
             onConfirm = {
                 showUpdateDialog = false
@@ -88,7 +88,7 @@ fun CatalogPackScreen(
                     progress = status.downloadProgress,
                 )
                 WingmarkText(
-                    text = "Можно перейти на другой экран — загрузка не остановится.",
+                    text = "Можно перейти на другой экран: загрузка не остановится.",
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
@@ -102,9 +102,8 @@ fun CatalogPackScreen(
                 WingmarkPrimaryButton(
                     text =
                         when {
-                            status.illustrationCount > 0 -> "Обновить фото"
-                            status.packUrlConfigured -> "Скачать справочник"
-                            else -> "Скачать фото"
+                            status.illustrationCount > 0 -> "Обновить фотографии"
+                            else -> "Скачать фотографии"
                         },
                     onClick = {
                         if (status.illustrationCount > 0) {
@@ -115,7 +114,7 @@ fun CatalogPackScreen(
                     },
                 )
                 WingmarkText(
-                    text = "Список уже в приложении. Фото лучше качать по Wi‑Fi.",
+                    text = "Список видов уже в приложении. Фотографии лучше скачивать по Wi‑Fi.",
                     style = WingmarkTheme.typography.bodySmall,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
@@ -123,7 +122,7 @@ fun CatalogPackScreen(
 
             if (status.illustrationCount > 0 && !status.downloadInProgress) {
                 WingmarkSecondaryButton(
-                    text = "Удалить фото",
+                    text = "Удалить фотографии",
                     onClick = { showDeleteDialog = true },
                 )
             }
@@ -136,9 +135,9 @@ private fun CatalogStatusSection(status: CatalogPackStatus) {
     val sourceLabel =
         when {
             status.illustrationCount > 0 ->
-                "На телефоне ${status.illustrationCount} из ${status.speciesCount} фото"
-            status.speciesCount > 0 -> "Фото ещё не скачаны"
-            else -> "Список видов ещё не открыт"
+                "На телефоне ${status.illustrationCount} из ${status.speciesCount} фотографий"
+            status.speciesCount > 0 -> "Фотографии ещё не скачаны"
+            else -> "Список видов ещё не загрузился"
         }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         WingmarkText(text = sourceLabel, style = WingmarkTheme.typography.titleMedium)
@@ -159,9 +158,9 @@ private fun CatalogStatusSection(status: CatalogPackStatus) {
 
 private fun errorMessage(error: CatalogPackException): String =
     when (error) {
-        CatalogPackException.NoNetwork -> "Нет интернета"
-        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку"
-        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку"
+        CatalogPackException.NoNetwork -> "Нет интернета. Подключитесь к сети и попробуйте ещё раз."
+        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку."
+        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку."
         is CatalogPackException.DownloadFailed -> "Не удалось скачать. Проверьте сеть и попробуйте ещё раз."
         is CatalogPackException.Sha256Mismatch -> "Файл скачался с ошибкой. Попробуйте ещё раз."
     }
@@ -172,6 +171,6 @@ private fun formatSize(bytes: Long): String {
     return if (mb >= 10) {
         "${mb.roundToInt()} МБ"
     } else {
-        String.format("%.1f МБ", mb)
+        String.format("%.1f МБ", mb).replace('.', ',')
     }
 }

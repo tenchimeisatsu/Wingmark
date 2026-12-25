@@ -83,18 +83,18 @@ class ImportBackupViewModel
                 }.onSuccess { result ->
                     val message =
                         buildString {
-                            append("Импортировано наблюдений: ${result.imported}")
+                            append("Добавлено встреч: ${result.imported}.")
                             if (result.skippedConflicts > 0) {
-                                append(", пропущено (конфликт): ${result.skippedConflicts}")
+                                append(" Пропущено уже существующих: ${result.skippedConflicts}.")
                             }
                             if (result.overwritten > 0) {
-                                append(", перезаписано: ${result.overwritten}")
+                                append(" Обновлено: ${result.overwritten}.")
                             }
                             if (result.skippedUnknownSpecies > 0) {
-                                append(", без вида в справочнике: ${result.skippedUnknownSpecies}")
+                                append(" Без вида в справочнике: ${result.skippedUnknownSpecies}.")
                             }
                             if (result.audioFilesRestored > 0) {
-                                append(", аудио: ${result.audioFilesRestored}")
+                                append(" Записей пения: ${result.audioFilesRestored}.")
                             }
                         }
                     _uiState.update {
@@ -114,11 +114,11 @@ class ImportBackupViewModel
         private fun Throwable.toUserMessage(): String =
             when (this) {
                 is BackupImportException.UnsupportedFormatVersion ->
-                    "Неподдерживаемая версия архива ($version)."
+                    "Эта копия сделана в другой версии приложения."
                 is BackupImportException ->
-                    message ?: "Не удалось прочитать архив."
+                    "Не удалось прочитать файл копии."
                 else ->
-                    message ?: "Ошибка импорта."
+                    "Не удалось вернуть журнал."
             }
     }
 

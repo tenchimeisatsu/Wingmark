@@ -46,15 +46,15 @@ class CatalogDownloadWorker
                 manager.createNotificationChannel(
                     NotificationChannel(
                         CHANNEL_ID,
-                        "Загрузка справочника",
+                        "Загрузка фотографий",
                         NotificationManager.IMPORTANCE_LOW,
                     ),
                 )
             }
             val notification =
                 NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-                    .setContentTitle("Скачиваем фото справочника")
-                    .setContentText("Загрузка продолжается, даже если свернуть приложение")
+                    .setContentTitle("Скачиваем фотографии справочника")
+                    .setContentText("Загрузка продолжится, даже если свернуть приложение")
                     .setSmallIcon(android.R.drawable.stat_sys_download)
                     .setOngoing(true)
                     .build()

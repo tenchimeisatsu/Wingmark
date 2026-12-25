@@ -173,7 +173,7 @@ private fun applyMapState(
         val marker =
             Marker(mapView).apply {
                 position = GeoPoint(pin.latitude, pin.longitude)
-                title = pin.title ?: "Наблюдение"
+                title = pin.title ?: "Встреча"
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 setOnMarkerClickListener { _, _ ->
                     onPinClick(pin)

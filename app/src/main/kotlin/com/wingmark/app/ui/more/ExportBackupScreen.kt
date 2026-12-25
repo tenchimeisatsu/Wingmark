@@ -43,7 +43,7 @@ fun ExportBackupScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Экспорт",
+        title = "Сохранить копию",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         Column(
@@ -56,8 +56,8 @@ fun ExportBackupScreen(
         ) {
             WingmarkText(
                 text =
-                    "Сохраните копию журнала в ${WingmarkBackupArtifacts.FILE_EXTENSION}. " +
-                        "Справочник в файл не попадает.",
+                    "Сохраните копию журнала в файл ${WingmarkBackupArtifacts.FILE_EXTENSION}. " +
+                        "Справочник в этот файл не входит.",
                 style = WingmarkTheme.typography.bodyMedium,
             )
 
@@ -69,7 +69,7 @@ fun ExportBackupScreen(
             )
             ExportModeRow(
                 title = "С записями пения",
-                subtitle = "Вместе с записями, если они есть",
+                subtitle = "Если записи есть, они попадут в копию",
                 selected = uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(true) },
             )
@@ -81,7 +81,7 @@ fun ExportBackupScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WingmarkLoadingIndicator(size = 28.dp)
-                        WingmarkText("Подготовка…")
+                        WingmarkText("Готовим копию…")
                     }
                 }
                 uiState.preview != null -> {
@@ -89,8 +89,8 @@ fun ExportBackupScreen(
                     WingmarkText(
                         text =
                             "Встреч: ${preview.sightingCount}. " +
-                                "Аудиофайлов: ${preview.audioFileCount}. " +
-                                "Оценка размера: ~${formatMegabytes(preview.estimatedBytes)} МБ",
+                                "Записей пения: ${preview.audioFileCount}. " +
+                                "Примерный размер: ${formatMegabytes(preview.estimatedBytes)} МБ",
                         style = WingmarkTheme.typography.bodySmall,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                     )
@@ -105,7 +105,7 @@ fun ExportBackupScreen(
             }
 
             WingmarkPrimaryButton(
-                text = if (uiState.isExporting) "Сохранение…" else "Сохранить копию",
+                text = if (uiState.isExporting) "Сохраняем…" else "Сохранить копию",
                 onClick = { createDocumentLauncher.launch(viewModel.suggestedFileName()) },
                 enabled = !uiState.isExporting && !uiState.isLoadingPreview,
                 loading = uiState.isExporting,

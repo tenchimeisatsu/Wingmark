@@ -51,20 +51,20 @@ fun ImportBackupScreen(
         val preview = uiState.preview
         WingmarkDialog(
             onDismissRequest = { showConfirmDialog = false },
-            title = "Подтвердить импорт",
+            title = "Вернуть журнал?",
             text =
                 when (uiState.importMode) {
                     BackupImportMode.REPLACE_ALL ->
-                        "Все ${preview?.localSightingCount ?: 0} локальных наблюдений будут удалены " +
-                            "и заменены ${preview?.sightingCount ?: 0} из архива."
+                        "Все встречи на телефоне (${preview?.localSightingCount ?: 0}) будут удалены " +
+                            "и заменены встречами из копии (${preview?.sightingCount ?: 0})."
                     BackupImportMode.MERGE_OVERWRITE_CONFLICTS ->
-                        "Новые записи будут добавлены; ${preview?.conflictCount ?: 0} совпадений по ID " +
-                            "будут перезаписаны."
+                        "Новые встречи добавятся. Встречи, которые уже есть на телефоне " +
+                            "(${preview?.conflictCount ?: 0}), будут заменены данными из копии."
                     BackupImportMode.MERGE_SKIP_CONFLICTS ->
-                        "Новые записи будут добавлены; совпадения по ID (${preview?.conflictCount ?: 0}) " +
-                            "будут пропущены."
+                        "Новые встречи добавятся. Встречи, которые уже есть на телефоне " +
+                            "(${preview?.conflictCount ?: 0}), останутся без изменений."
                 },
-            confirmLabel = "Импортировать",
+            confirmLabel = "Вернуть журнал",
             onConfirm = {
                 showConfirmDialog = false
                 viewModel.importSelectedArchive()
@@ -75,7 +75,7 @@ fun ImportBackupScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Импорт",
+        title = "Вернуть журнал",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         Column(
@@ -89,19 +89,19 @@ fun ImportBackupScreen(
             WingmarkText(
                 text =
                     "Выберите файл ${WingmarkBackupArtifacts.FILE_EXTENSION} с копией журнала. " +
-                        "Справочник скачивается отдельно.",
+                        "Справочник в копию не входит.",
                 style = WingmarkTheme.typography.bodyMedium,
             )
 
             ImportModeRow(
                 title = "Добавить к текущему",
-                subtitle = "Если запись уже есть — оставить вашу",
+                subtitle = "Если встреча уже есть, оставить ту, что на телефоне",
                 selected = uiState.importMode == BackupImportMode.MERGE_SKIP_CONFLICTS,
                 onSelect = { viewModel.setImportMode(BackupImportMode.MERGE_SKIP_CONFLICTS) },
             )
             ImportModeRow(
                 title = "Добавить и обновить",
-                subtitle = "Если запись уже есть — взять из файла",
+                subtitle = "Если встреча уже есть, взять данные из копии",
                 selected = uiState.importMode == BackupImportMode.MERGE_OVERWRITE_CONFLICTS,
                 onSelect = { viewModel.setImportMode(BackupImportMode.MERGE_OVERWRITE_CONFLICTS) },
             )
@@ -119,18 +119,17 @@ fun ImportBackupScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         WingmarkLoadingIndicator(size = 28.dp)
-                        WingmarkText("Чтение архива…")
+                        WingmarkText("Читаем копию…")
                     }
                 }
                 uiState.preview != null -> {
                     val preview = uiState.preview!!
                     WingmarkText(
                         text =
-                            "Экспорт: ${preview.exportedAt}, приложение ${preview.appVersion}, " +
-                                "список ${preview.catalogVersion}. " +
+                            "Копия от ${preview.exportedAt}, версия приложения ${preview.appVersion}. " +
                                 "Встреч в копии: ${preview.sightingCount}" +
-                                (if (preview.includesAudio) " (с записями пения)" else "") +
-                                ". Одинаковых встреч: ${preview.conflictCount}.",
+                                (if (preview.includesAudio) ", с записями пения" else "") +
+                                ". Уже есть на телефоне встреч: ${preview.conflictCount}.",
                         style = WingmarkTheme.typography.bodySmall,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                     )
@@ -151,7 +150,7 @@ fun ImportBackupScreen(
             )
 
             WingmarkPrimaryButton(
-                text = if (uiState.isImporting) "Импорт…" else "Импортировать",
+                text = if (uiState.isImporting) "Загружаем…" else "Вернуть журнал",
                 onClick = { showConfirmDialog = true },
                 enabled =
                     uiState.preview != null &&

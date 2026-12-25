@@ -22,9 +22,9 @@ object SpeciesFieldGuide {
 
     fun sourceLine(article: SpeciesReferenceArticle): String =
         if (article.language.equals("en", ignoreCase = true)) {
-            "Текст на английском, Wikipedia"
+            "Текст на английском · Wikipedia"
         } else {
-            "Wikipedia"
+            "Читать статью в Wikipedia"
         }
 
     internal fun takeSentences(

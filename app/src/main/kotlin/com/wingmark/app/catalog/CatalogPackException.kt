@@ -6,11 +6,11 @@ sealed class CatalogPackException(message: String) : Exception(message) {
     class Sha256Mismatch(
         val expected: String,
         val actual: String,
-    ) : CatalogPackException("Контрольная сумма пакета не совпала")
+    ) : CatalogPackException("Файл скачался с ошибкой")
 
-    data object Sha256NotConfigured : CatalogPackException("SHA-256 пакета не настроен")
+    data object Sha256NotConfigured : CatalogPackException("Не удалось начать загрузку")
 
-    data object UrlNotConfigured : CatalogPackException("URL пакета не настроен")
+    data object UrlNotConfigured : CatalogPackException("Не удалось начать загрузку")
 
-    data object NoNetwork : CatalogPackException("Нет подключения к интернету")
+    data object NoNetwork : CatalogPackException("Нет интернета")
 }

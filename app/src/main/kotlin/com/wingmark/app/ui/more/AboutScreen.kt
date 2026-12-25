@@ -57,7 +57,7 @@ fun AboutScreen(
                 )
                 WingmarkText(
                     text =
-                        "Журнал только на этом телефоне. Сеть нужна для карты, фото, справки, погоды и определения по пению.",
+                        "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды и определения по пению.",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
@@ -72,7 +72,7 @@ fun AboutScreen(
             )
             AboutLinkRow(
                 title = "WildEcho",
-                subtitle = "Подсказка по записи пения. Нужен интернет.",
+                subtitle = "Подсказка по записи пения. Нужна сеть.",
                 onClick = { openUrl("https://wildecho.arunrajiah.com/") },
             )
             AboutLinkRow(
@@ -82,30 +82,30 @@ fun AboutScreen(
             )
             AboutLinkRow(
                 title = "Nominatim",
-                subtitle = "Название места по координатам, когда есть интернет.",
+                subtitle = "Название места по координатам, когда есть сеть.",
                 onClick = { openUrl("https://nominatim.org/") },
             )
             AboutLinkRow(
                 title = "Open-Meteo",
-                subtitle = "Погода к вашим встречам, когда есть интернет.",
+                subtitle = "Погода для ваших встреч, когда есть сеть.",
                 onClick = { openUrl("https://open-meteo.com/") },
             )
             AboutLinkRow(
                 title = "Wikipedia / Wikimedia",
-                subtitle = "Фото видов, краткая справка и авторы снимков.",
+                subtitle = "Фотографии видов, краткая справка и авторы снимков.",
                 onClick = { openUrl("https://www.wikipedia.org/") },
             )
             AboutLinkRow(
                 title = "iNaturalist",
-                subtitle = "Открытые фото видов с указанием автора и лицензии.",
+                subtitle = "Открытые фотографии видов с указанием автора и лицензии.",
                 onClick = { openUrl("https://www.inaturalist.org/") },
             )
             WingmarkDivider(modifier = Modifier.padding(top = 8.dp))
             WingmarkText(
                 text =
-                    "Запись пения уходит на сервер WildEcho только для распознавания. " +
-                        "Результат — подсказка, вид лучше сверить по фото. " +
-                        "Без сети пение не определить: остаются поиск и подбор по признакам.",
+                    "Запись пения отправляется на сервер WildEcho только для распознавания. " +
+                        "Результат — подсказка: вид лучше сверить по фотографиям. " +
+                        "Без сети определить птицу по пению нельзя. Остаются поиск и подбор по признакам.",
                 style = WingmarkTheme.typography.bodySmall,
                 color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),

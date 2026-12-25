@@ -33,7 +33,7 @@ fun OfflineMapCoordinatesList(
     ) {
         item {
             Text(
-                text = "Координаты наблюдений",
+                text = "Места встреч",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier =
@@ -42,7 +42,7 @@ fun OfflineMapCoordinatesList(
                         .padding(horizontal = 16.dp, vertical = 8.dp),
             )
             Text(
-                text = "Без сети тайлы карты недоступны — точки сохранены на устройстве.",
+                text = "Без сети карта недоступна. Ниже — сохранённые точки встреч.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
@@ -60,7 +60,7 @@ fun OfflineMapCoordinatesList(
                         .clickable { onPinClick(pin) },
                 headlineContent = {
                     Text(
-                        text = pin.title ?: "Наблюдение",
+                        text = pin.title ?: "Встреча",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

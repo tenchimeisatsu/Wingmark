@@ -78,8 +78,8 @@ fun SightingDetailScreen(
                 }
             },
             title = "Удалить встречу?",
-            text = "Встреча пропадёт из журнала.",
-            confirmLabel = if (uiState.isDeleting) "Удаление…" else "Удалить",
+            text = "Встреча исчезнет из журнала. Вернуть её потом не получится.",
+            confirmLabel = if (uiState.isDeleting) "Удаляем…" else "Удалить",
             onConfirm = {
                 viewModel.delete {
                     showDeleteDialog = false
@@ -98,7 +98,7 @@ fun SightingDetailScreen(
     uiState.deleteError?.let { message ->
         WingmarkInfoDialog(
             onDismissRequest = { viewModel.clearDeleteError() },
-            title = "Ошибка",
+            title = "Не удалось удалить встречу",
             text = message,
         )
     }
@@ -285,9 +285,9 @@ private fun SightingDetailContent(
                     )
                 }
                     ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
-                        "Погода появится, когда будет сеть"
+                        "Погода появится, когда будет сеть."
                     } else {
-                        "Чтобы показать погоду, нужно место встречи"
+                        "Чтобы узнать погоду, нужно место встречи."
                     }
             WingmarkText(
                 text = weatherLine,
@@ -365,7 +365,7 @@ private fun SightingAudioPlayer(path: String) {
 
     if (!fileExists) {
         WingmarkText(
-            text = "Записи пения на телефоне нет.",
+            text = "Записи на телефоне нет.",
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
@@ -411,7 +411,7 @@ private fun SightingAudioPlayer(path: String) {
             modifier = Modifier.size(22.dp),
         )
         WingmarkText(
-            text = if (playing) "Остановить запись" else "Слушать запись",
+            text = if (playing) "Остановить" else "Слушать запись",
             style = WingmarkTheme.typography.bodyLarge,
             color = WingmarkTheme.colors.primary,
         )
