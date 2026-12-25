@@ -16,7 +16,7 @@ class RecordingDurationValidatorTest {
 
     @Test
     fun clampDuration_respectsMax() {
-        assertEquals(30_000L, RecordingDurationValidator.clampDurationMs(45_000, config))
+        assertEquals(15_000L, RecordingDurationValidator.clampDurationMs(45_000, config))
     }
 
     @Test

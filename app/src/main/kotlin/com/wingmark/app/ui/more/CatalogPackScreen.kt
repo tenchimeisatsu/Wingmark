@@ -6,12 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import com.wingmark.app.ui.components.WingmarkText
-import com.wingmark.app.ui.components.CatalogLoadStatus
-import com.wingmark.app.ui.components.WingmarkDialog
-import com.wingmark.app.ui.components.WingmarkPrimaryButton
-import com.wingmark.app.ui.components.WingmarkSecondaryButton
-import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +17,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.catalog.CatalogPackException
 import com.wingmark.app.domain.repository.CatalogPackStatus
+import com.wingmark.app.ui.components.CatalogLoadStatus
+import com.wingmark.app.ui.components.WingmarkDialog
+import com.wingmark.app.ui.components.WingmarkPrimaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
+import com.wingmark.app.ui.components.WingmarkText
 import kotlin.math.roundToInt
 
 @Composable
@@ -33,14 +33,13 @@ fun CatalogPackScreen(
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
 
     if (showDeleteDialog) {
         WingmarkDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = "Удалить скачанный справочник?",
-            text =
-                "С телефона пропадут картинки и подробные описания. " +
-                    "Краткий текст останется из версии в приложении.",
+            title = "Удалить скачанные фото?",
+            text = "Пропадут фото. Список видов останется. Справка Wikipedia снова будет только при сети.",
             confirmLabel = "Удалить",
             onConfirm = {
                 showDeleteDialog = false
@@ -51,9 +50,25 @@ fun CatalogPackScreen(
         )
     }
 
+    if (showUpdateDialog) {
+        WingmarkDialog(
+            onDismissRequest = { showUpdateDialog = false },
+            title = "Обновить фото справочника?",
+            text =
+                "Уже скачанные снимки останутся, недостающие догрузятся. " +
+                    "Загрузка пойдёт в фоне: можно уйти с этого экрана.",
+            confirmLabel = "Обновить",
+            onConfirm = {
+                showUpdateDialog = false
+                viewModel.downloadPack()
+            },
+            onDismiss = { showUpdateDialog = false },
+        )
+    }
+
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Справочник",
+        title = "Фото справочника",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         Column(
@@ -61,7 +76,7 @@ fun CatalogPackScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             CatalogStatusSection(status = status)
@@ -72,32 +87,43 @@ fun CatalogPackScreen(
                     detail = status.downloadDetail,
                     progress = status.downloadProgress,
                 )
+                WingmarkText(
+                    text = "Можно перейти на другой экран — загрузка не остановится.",
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.onSurfaceVariant,
+                )
+                WingmarkSecondaryButton(
+                    text = "Остановить загрузку",
+                    onClick = viewModel::cancelDownload,
+                )
             }
 
-            if (!status.fullPackInstalled && !status.downloadInProgress) {
+            if (!status.downloadInProgress) {
                 WingmarkPrimaryButton(
                     text =
-                        if (status.packUrlConfigured) {
-                            "Скачать справочник"
-                        } else {
-                            "Скачать фото птиц"
+                        when {
+                            status.illustrationCount > 0 -> "Обновить фото"
+                            status.packUrlConfigured -> "Скачать справочник"
+                            else -> "Скачать фото"
                         },
-                    onClick = viewModel::downloadPack,
+                    onClick = {
+                        if (status.illustrationCount > 0) {
+                            showUpdateDialog = true
+                        } else {
+                            viewModel.downloadPack()
+                        }
+                    },
                 )
-                if (!status.packUrlConfigured) {
-                    WingmarkText(
-                        text =
-                            "Список видов уже в приложении. По Wi‑Fi или LTE фото подтянутся " +
-                                "из Wikipedia и сохранятся на телефон для офлайна.",
-                        style = WingmarkTheme.typography.bodySmall,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                    )
-                }
+                WingmarkText(
+                    text = "Список уже в приложении. Фото лучше качать по Wi‑Fi.",
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.onSurfaceVariant,
+                )
             }
 
-            if (status.fullPackInstalled && !status.downloadInProgress) {
+            if (status.illustrationCount > 0 && !status.downloadInProgress) {
                 WingmarkSecondaryButton(
-                    text = "Удалить загруженные файлы",
+                    text = "Удалить фото",
                     onClick = { showDeleteDialog = true },
                 )
             }
@@ -110,23 +136,16 @@ private fun CatalogStatusSection(status: CatalogPackStatus) {
     val sourceLabel =
         when {
             status.illustrationCount > 0 ->
-                "Фото на устройстве: ${status.illustrationCount} из ${status.speciesCount}"
-            status.speciesCount > 0 -> "Справочник без локальных фото"
-            else -> "Справочник ещё не загружен"
+                "На телефоне ${status.illustrationCount} из ${status.speciesCount} фото"
+            status.speciesCount > 0 -> "Фото ещё не скачаны"
+            else -> "Список видов ещё не открыт"
         }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         WingmarkText(text = sourceLabel, style = WingmarkTheme.typography.titleMedium)
         WingmarkText(
-            text = "Версия: ${status.catalogVersion ?: "—"}",
-            style = WingmarkTheme.typography.bodyLarge,
-        )
-        WingmarkText(
-            text = "Видов в базе: ${status.speciesCount}",
-            style = WingmarkTheme.typography.bodyLarge,
-        )
-        WingmarkText(
-            text = "Размер на диске: ${formatSize(status.installedSizeBytes)}",
-            style = WingmarkTheme.typography.bodyLarge,
+            text = "${status.speciesCount} видов · на телефоне ${formatSize(status.installedSizeBytes)}",
+            style = WingmarkTheme.typography.bodyMedium,
+            color = WingmarkTheme.colors.onSurfaceVariant,
         )
         status.lastError?.let { error ->
             WingmarkText(
@@ -140,11 +159,11 @@ private fun CatalogStatusSection(status: CatalogPackStatus) {
 
 private fun errorMessage(error: CatalogPackException): String =
     when (error) {
-        CatalogPackException.NoNetwork -> "Нет подключения к интернету"
-        CatalogPackException.UrlNotConfigured -> "URL пакета не настроен"
-        CatalogPackException.Sha256NotConfigured -> "SHA-256 пакета не настроен"
-        is CatalogPackException.DownloadFailed -> "Ошибка загрузки: ${error.message}"
-        is CatalogPackException.Sha256Mismatch -> "Контрольная сумма не совпала — файл повреждён"
+        CatalogPackException.NoNetwork -> "Нет интернета"
+        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку"
+        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку"
+        is CatalogPackException.DownloadFailed -> "Не удалось скачать. Проверьте сеть и попробуйте ещё раз."
+        is CatalogPackException.Sha256Mismatch -> "Файл скачался с ошибкой. Попробуйте ещё раз."
     }
 
 private fun formatSize(bytes: Long): String {

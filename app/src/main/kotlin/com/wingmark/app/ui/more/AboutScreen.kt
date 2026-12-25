@@ -57,9 +57,7 @@ fun AboutScreen(
                 )
                 WingmarkText(
                     text =
-                        "Личный дневник птиц России. Справочник, поиск и журнал работают без сети. " +
-                            "Карта OpenStreetMap, погода и определение по голосу нуждаются в интернете. " +
-                            "Аккаунта и облака нет: копия журнала — файл .wingmark.zip.",
+                        "Журнал только на этом телефоне. Сеть нужна для карты, фото, справки, погоды и голоса.",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
@@ -74,12 +72,12 @@ fun AboutScreen(
             )
             AboutLinkRow(
                 title = "WildEcho",
-                subtitle = "Бесплатное распознавание записи без ключа. Модель Perch 2.0, нужен интернет.",
+                subtitle = "Подсказка по записи голоса. Нужен интернет.",
                 onClick = { openUrl("https://wildecho.arunrajiah.com/") },
             )
             AboutLinkRow(
                 title = "OpenStreetMap",
-                subtitle = "Карта точек наблюдений. Тайлы © участники OpenStreetMap.",
+                subtitle = "Карта встреч. © OpenStreetMap",
                 onClick = { openUrl("https://www.openstreetmap.org/copyright") },
             )
             AboutLinkRow(
@@ -105,9 +103,9 @@ fun AboutScreen(
             WingmarkDivider(modifier = Modifier.padding(top = 8.dp))
             WingmarkText(
                 text =
-                    "Запись пения уходит на сервер WildEcho только для распознавания. " +
-                        "Результат — подсказка, вид лучше сверить по справочнику. " +
-                        "Без сети определение по голосу недоступно: остаются поиск и подбор по признакам.",
+                    "Запись голоса уходит на сервер WildEcho только для распознавания. " +
+                        "Результат — подсказка, вид лучше сверить по фото. " +
+                        "Без сети голос не определить: остаются поиск и подбор по признакам.",
                 style = WingmarkTheme.typography.bodySmall,
                 color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),

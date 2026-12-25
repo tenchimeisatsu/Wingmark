@@ -59,18 +59,18 @@ fun SoundResultsScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Кто поёт?",
+        title = "Кто на записи?",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         when {
             uiState.isEmpty -> {
                 EmptyState(
-                    title = "Не удалось угадать",
+                    title = "Вид не определился",
                     message =
-                        "По этой записи нет подходящих видов из списка РФ. " +
-                            "Попробуйте записать ещё раз или подберите вид по описанию.",
+                        "В списке птиц России совпадений нет. " +
+                            "Запишите ещё раз или подберите по признакам.",
                     icon = WingmarkIcons.Mic,
-                    primaryActionLabel = "Подбор по описанию",
+                    primaryActionLabel = "Подбор по признакам",
                     onPrimaryAction = {
                         viewModel.prepareManualWizardFullCatalog()
                         onNavigateToManualWizard()
@@ -92,7 +92,7 @@ fun SoundResultsScreen(
                 ) {
                     item {
                         WingmarkText(
-                            text = "До пяти вариантов из списка РФ. Сверьте вид по справочнику — сервис может ошибаться.",
+                            text = "До пяти вариантов. Сверьте вид по фото.",
                             style = WingmarkTheme.typography.bodyMedium,
                             color = WingmarkTheme.colors.onSurfaceVariant,
                             modifier =
@@ -143,12 +143,12 @@ fun SoundResultsScreen(
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         WingmarkTextButton(
-                                            text = "Подробнее о виде",
+                                            text = "Открыть вид",
                                             onClick = { onNavigateToSpeciesDetail(row.speciesId) },
                                         )
                                         val audioPath = viewModel.recordedAudioFilePath()
                                         WingmarkPrimaryButton(
-                                            text = "Верно, в журнал",
+                                            text = "Записать встречу",
                                             onClick = {
                                                 if (audioPath != null) {
                                                     soundSaveContext =
@@ -177,7 +177,7 @@ fun SoundResultsScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             WingmarkSecondaryButton(
-                                text = "Подбор по описанию",
+                                text = "Подбор по признакам",
                                 onClick = {
                                     viewModel.prepareManualWizardFromSoundResults()
                                     onNavigateToManualWizard()

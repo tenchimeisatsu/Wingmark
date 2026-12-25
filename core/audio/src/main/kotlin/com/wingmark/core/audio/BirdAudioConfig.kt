@@ -8,7 +8,7 @@ data class BirdAudioConfig(
     val channelConfig: Int = AudioFormat.CHANNEL_IN_MONO,
     val encoding: Int = AudioFormat.ENCODING_PCM_16BIT,
     val minDurationMs: Long = 3_000,
-    val maxDurationMs: Long = 30_000,
+    val maxDurationMs: Long = 15_000,
 ) {
     val bytesPerSample: Int
         get() = when (encoding) {

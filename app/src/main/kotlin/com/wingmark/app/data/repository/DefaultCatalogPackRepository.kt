@@ -59,23 +59,38 @@ class DefaultCatalogPackRepository
             val fullPack =
                 appPreferences.isCatalogDownloadCompleted() && illustrationCount > 0
             val size = installedSizeBytes()
-            _status.update {
-                it.copy(
+            _status.update { current ->
+                current.copy(
                     speciesCount = speciesCount,
                     catalogVersion = version,
                     fullPackInstalled = fullPack,
                     illustrationCount = illustrationCount,
                     installedSizeBytes = size,
                     packUrlConfigured = packUrl.isNotBlank() && packSha256.isNotBlank(),
-                    downloadInProgress = false,
-                    downloadProgress = null,
-                    downloadStage = "",
-                    downloadDetail = "",
+                    downloadInProgress = current.downloadInProgress,
+                    downloadProgress = if (current.downloadInProgress) current.downloadProgress else null,
+                    downloadStage = if (current.downloadInProgress) current.downloadStage else "",
+                    downloadDetail = if (current.downloadInProgress) current.downloadDetail else "",
+                )
+            }
+        }
+
+        override fun markDownloadQueued() {
+            _status.update {
+                it.copy(
+                    downloadInProgress = true,
+                    downloadProgress = 0f,
+                    downloadStage = "Готовим загрузку",
+                    downloadDetail = "Скачивание идёт в фоне и не оборвётся при переходе на другой экран",
+                    lastError = null,
                 )
             }
         }
 
         override suspend fun downloadAndImport() {
+            if (_status.value.downloadInProgress && _status.value.downloadStage != "Готовим загрузку") {
+                return
+            }
             if (!networkStatus.isOnline()) {
                 throw CatalogPackException.NoNetwork
             }
@@ -210,8 +225,7 @@ class DefaultCatalogPackRepository
                                 state.copy(
                                     downloadProgress = fraction.coerceIn(0f, 1f),
                                     downloadStage = "Скачиваем фото птиц",
-                                    downloadDetail =
-                                        "Обработано ${progress.completed} из ${progress.total}. Сохранено: ${progress.saved}",
+                                    downloadDetail = formatIllustrationProgress(progress),
                                 )
                             }
                         }
@@ -249,6 +263,17 @@ class DefaultCatalogPackRepository
             }
         }
 
+        override fun cancelDownload() {
+            _status.update {
+                it.copy(
+                    downloadInProgress = false,
+                    downloadProgress = null,
+                    downloadStage = "",
+                    downloadDetail = "",
+                )
+            }
+        }
+
         override suspend fun removeDownloadedPack() {
             withContext(Dispatchers.IO) {
                 if (catalogRoot.exists()) {
@@ -269,6 +294,20 @@ class DefaultCatalogPackRepository
         private fun directorySize(dir: File): Long {
             if (!dir.isDirectory) return 0L
             return dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        }
+
+        private fun formatIllustrationProgress(progress: com.wingmark.app.catalog.IllustrationBulkProgress): String {
+            val speed =
+                if (progress.photosPerMinute > 0) {
+                    " · ${progress.photosPerMinute} фото/мин"
+                } else {
+                    ""
+                }
+            val eta =
+                progress.remainingMinutes?.let { minutes ->
+                    if (minutes <= 1) " · осталось около минуты" else " · осталось ~$minutes мин"
+                }.orEmpty()
+            return "Фото ${progress.completed} из ${progress.total}$speed$eta"
         }
 
         private fun formatMegabytes(bytes: Long): String {

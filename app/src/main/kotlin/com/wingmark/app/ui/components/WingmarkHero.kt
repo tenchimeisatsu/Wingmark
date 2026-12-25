@@ -37,16 +37,16 @@ fun WingmarkIdentifyHero(
     ) {
         val recordSubtitle =
             if (soundIdOnline) {
-                "Нужен интернет, 3–10 секунд"
+                "От 3 секунд, лучше 5–15"
             } else {
-                "Нужен интернет · без сети доступен подбор ниже"
+                "Без сети. Подберите вид ниже"
             }
         WingmarkSurface(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Запись пения. $recordSubtitle"
+                        contentDescription = "Запись голоса. $recordSubtitle"
                     },
             onClick = onRecordSound,
             shape = WingmarkTheme.shapes.extraLarge,
@@ -125,7 +125,7 @@ fun WingmarkIdentifyHero(
                     .fillMaxWidth()
                     .semantics {
                         contentDescription =
-                            "Подбор по описанию. Размер, окраска и место встречи"
+                            "Подбор по признакам. Размер, окраска, место, клюв"
                     },
             shape = WingmarkTheme.shapes.extraLarge,
             color = WingmarkTheme.colors.surface,
@@ -157,11 +157,11 @@ fun WingmarkIdentifyHero(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     WingmarkText(
-                        text = "Подбор по описанию",
+                        text = "Подбор по признакам",
                         style = WingmarkTheme.typography.titleMedium,
                     )
                     WingmarkText(
-                        text = "Размер, окраска и место встречи",
+                        text = "Размер, окраска, место, клюв",
                         style = WingmarkTheme.typography.bodyMedium,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp),

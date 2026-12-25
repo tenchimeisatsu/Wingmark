@@ -3,6 +3,7 @@ package com.wingmark.app.ui.identify
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -61,13 +62,13 @@ fun SpeciesSearchContent(
 ) {
     WingmarkTabScreen(modifier = modifier) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().imePadding(),
             contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
         ) {
             item {
                 WingmarkScreenHeader(
                     title = "Справочник",
-                    subtitle = "Птицы России: имя, латынь или семейство",
+                    subtitle = "Имя, латынь или семейство",
                 )
             }
             item {
@@ -78,7 +79,7 @@ fun SpeciesSearchContent(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = WingmarkTheme.screenHorizontal),
-                    placeholder = "Имя или латынь",
+                    placeholder = "Синица, Parus или Синицевые",
                     leadingIcon = {
                         WingmarkIcon(
                             imageVector = WingmarkIcons.Search,
@@ -93,7 +94,7 @@ fun SpeciesSearchContent(
                     item {
                         EmptyState(
                             title = "Ничего не найдено",
-                            message = "Проверьте написание или откройте подбор по признакам на вкладке Поле.",
+                            message = "Проверьте имя или подберите вид на вкладке Определить.",
                             icon = WingmarkIcons.Search,
                             modifier =
                                 Modifier
@@ -108,7 +109,7 @@ fun SpeciesSearchContent(
                             stage = catalogImportStage.ifBlank { "Загружаем справочник" },
                             detail =
                                 catalogImportDetail.ifBlank {
-                                    "Читаем список видов и полевые признаки"
+                                    "Открываем список птиц"
                                 },
                             progress = catalogImportProgress,
                             modifier =
@@ -124,8 +125,8 @@ fun SpeciesSearchContent(
                 species.isEmpty() -> {
                     item {
                         EmptyState(
-                            title = "Справочник пока пуст",
-                            message = "Подождите загрузку каталога или обновите пакет в разделе Ещё.",
+                            title = "Список видов ещё не открылся",
+                            message = "Подождите или откройте Ещё → Фото справочника.",
                             useBrandMark = true,
                             modifier =
                                 Modifier

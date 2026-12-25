@@ -116,23 +116,23 @@ private fun WizardProgress(step: FirstRunStep) {
 private fun WelcomeStepContent() {
     WingmarkMark(size = 80.dp, modifier = Modifier.padding(bottom = 8.dp))
     WingmarkText(
-        text = "Добро пожаловать в Wingmark",
+        text = "Wingmark",
         style = WingmarkTheme.typography.displaySmall,
     )
     WingmarkText(
         text =
-            "Личный дневник птиц России: справочник, журнал встреч и подсказки по голосу.",
+            "Дневник птиц: справочник, встречи, подсказка по голосу.",
         style = WingmarkTheme.typography.bodyLarge,
         color = WingmarkTheme.colors.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
     )
     OnboardingInfoCard(
         title = "Работает без сети",
-        body = "Справочник уже в приложении: поиск, журнал и подбор по описанию работают без сети.",
+        body = "Список видов уже внутри. Поиск, журнал и подбор работают без сети.",
     )
     OnboardingInfoCard(
         title = "Интернет понадобится",
-        body = "Для карты OpenStreetMap, фото видов, погоды и распознавания записи.",
+        body = "Карта, фото, погода и голос — при сети.",
     )
     WingmarkText(
         text =
@@ -195,14 +195,14 @@ private fun CatalogStepContent(
         )
         WingmarkText(
             text =
-                "Список видов уже в приложении. Загрузку фото можно пропустить и " +
-                    "вернуться к ней в Ещё → Справочник.",
+                "Список видов уже в приложении. Загрузку фото можно продолжить в фоне " +
+                    "и вернуться к ней в Ещё → Фото справочника.",
             style = WingmarkTheme.typography.bodySmall,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )
     } else {
         WingmarkText(
-            text = "Справочник скачан — можно пользоваться без интернета.",
+            text = "Фото сохранены. Список и журнал работают без сети. Справка Wikipedia — при сети.",
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.primary,
         )
@@ -215,12 +215,12 @@ private fun CatalogOnboardingStatus(status: CatalogPackStatus) {
         when {
             status.illustrationCount > 0 ->
                 "Фото: ${status.illustrationCount} из ${status.speciesCount}"
-            status.speciesCount > 0 -> "Справочник без локальных фото"
-            else -> "Справочник ещё не загружен"
+            status.speciesCount > 0 -> "Фото ещё не скачаны"
+            else -> "Список видов ещё не открыт"
         }
     WingmarkText(text = sourceLabel, style = WingmarkTheme.typography.titleMedium)
     WingmarkText(
-        text = "Видов в базе: ${status.speciesCount}",
+        text = "${status.speciesCount} видов",
         style = WingmarkTheme.typography.bodyLarge,
     )
     status.lastError?.let { error ->
@@ -265,7 +265,7 @@ private fun PermissionsStepContent() {
     )
     PermissionRow(
         title = "Микрофон",
-        description = "Чтобы записать пение и определить вид",
+        description = "Чтобы записать голос птицы",
         granted = hasMic,
         onRequest = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
     )
@@ -317,8 +317,7 @@ private fun DoneStepContent() {
     )
     WingmarkText(
         text =
-            "Ищите виды, сохраняйте встречи и пробуйте определение по голосу, когда есть сеть. " +
-                "Справочник и копии журнала — в разделе Ещё.",
+            "Откройте справочник или запишите голос. Копия журнала — в Ещё.",
         style = WingmarkTheme.typography.bodyLarge,
     )
 }
@@ -332,7 +331,6 @@ private fun WizardNavigation(
     onNext: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    val catalogBusy = step == FirstRunStep.Catalog && catalogStatus.downloadInProgress
     Row(
         modifier =
             Modifier
@@ -344,14 +342,14 @@ private fun WizardNavigation(
             WingmarkTextButton(
                 text = "Назад",
                 onClick = onBack,
-                enabled = !catalogBusy && !completing,
+                enabled = !completing,
             )
         }
         Spacer(modifier = Modifier.weight(1f))
         when (step) {
             FirstRunStep.Done ->
                 WingmarkPrimaryButton(
-                    text = if (completing) "Загрузка…" else "Начать",
+                    text = if (completing) "Открываем…" else "Открыть справочник",
                     onClick = onFinish,
                     enabled = !completing,
                     loading = completing,
@@ -359,9 +357,14 @@ private fun WizardNavigation(
                 )
             else ->
                 WingmarkPrimaryButton(
-                    text = "Далее",
+                    text =
+                        if (step == FirstRunStep.Catalog && catalogStatus.downloadInProgress) {
+                            "Продолжить"
+                        } else {
+                            "Далее"
+                        },
                     onClick = onNext,
-                    enabled = !catalogBusy,
+                    enabled = true,
                     fillMaxWidth = false,
                 )
         }
@@ -371,8 +374,8 @@ private fun WizardNavigation(
 private fun catalogErrorMessage(error: CatalogPackException): String =
     when (error) {
         CatalogPackException.NoNetwork -> "Нет подключения к интернету"
-        CatalogPackException.UrlNotConfigured -> "URL пакета не настроен"
-        CatalogPackException.Sha256NotConfigured -> "SHA-256 пакета не настроен"
-        is CatalogPackException.DownloadFailed -> "Ошибка загрузки: ${error.message}"
-        is CatalogPackException.Sha256Mismatch -> "Контрольная сумма не совпала — файл повреждён"
+        CatalogPackException.UrlNotConfigured -> "Не удалось начать загрузку"
+        CatalogPackException.Sha256NotConfigured -> "Не удалось начать загрузку"
+        is CatalogPackException.DownloadFailed -> "Не удалось скачать. Проверьте сеть и попробуйте ещё раз."
+        is CatalogPackException.Sha256Mismatch -> "Файл скачался с ошибкой. Попробуйте ещё раз."
     }

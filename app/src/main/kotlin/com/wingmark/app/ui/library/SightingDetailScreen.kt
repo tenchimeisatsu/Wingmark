@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.SpeciesThumbnail
@@ -35,7 +39,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -60,6 +63,7 @@ private val detailDateTimeFormatter =
 @Composable
 fun SightingDetailScreen(
     onNavigateBack: () -> Unit,
+    onOpenSpecies: (speciesId: String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SightingDetailViewModel = hiltViewModel(),
 ) {
@@ -86,8 +90,8 @@ fun SightingDetailScreen(
                     viewModel.clearDeleteError()
                 }
             },
-            title = "Удалить наблюдение?",
-            text = "Запись исчезнет из журнала без возможности вернуть.",
+            title = "Удалить встречу?",
+            text = "Встреча пропадёт из журнала.",
             confirmLabel = if (uiState.isDeleting) "Удаление…" else "Удалить",
             onConfirm = {
                 viewModel.delete {
@@ -114,7 +118,7 @@ fun SightingDetailScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = uiState.species?.commonNameRu ?: "Наблюдение",
+        title = uiState.species?.commonNameRu ?: "Встреча",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
         SightingDetailBody(
@@ -123,6 +127,7 @@ fun SightingDetailScreen(
             onEdit = { showEditSheet = true },
             onDelete = { showDeleteDialog = true },
             onNavigateBack = onNavigateBack,
+            onOpenSpecies = onOpenSpecies,
         )
     }
 }
@@ -134,6 +139,7 @@ private fun SightingDetailBody(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onNavigateBack: () -> Unit = {},
+    onOpenSpecies: (speciesId: String) -> Unit = {},
 ) {
     when {
         uiState.isLoading -> {
@@ -159,7 +165,7 @@ private fun SightingDetailBody(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 WingmarkText(
-                    text = "Наблюдение не найдено",
+                    text = "Встреча не найдена",
                     style = WingmarkTheme.typography.titleMedium,
                 )
                 WingmarkSecondaryButton(
@@ -181,6 +187,7 @@ private fun SightingDetailBody(
                         .padding(innerPadding),
                 onEdit = onEdit,
                 onDelete = onDelete,
+                onOpenSpecies = onOpenSpecies,
             )
         }
     }
@@ -193,18 +200,36 @@ private fun SightingDetailContent(
     weather: WeatherSnapshot?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onOpenSpecies: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(WingmarkTheme.screenHorizontal)) {
+    Column(
+        modifier =
+            modifier
+                .verticalScroll(rememberScrollState())
+                .padding(WingmarkTheme.screenHorizontal),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         species?.let { item ->
             SpeciesThumbnail(
                 species = item,
                 modifier = Modifier
+                    .widthIn(max = WingmarkDimens.contentMaxWidth)
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
-                    .height(240.dp),
+                    .height(if (WingmarkTheme.wideLayout) 280.dp else 220.dp)
+                    .clickable { onOpenSpecies(item.id) },
                 shape = SpeciesThumbnailShape.RoundedRect,
                 contentScale = ContentScale.Crop,
+            )
+            WingmarkText(
+                text = "Открыть вид",
+                style = WingmarkTheme.typography.bodyMedium,
+                color = WingmarkTheme.colors.primary,
+                modifier =
+                    Modifier
+                        .padding(bottom = 12.dp)
+                        .clickable { onOpenSpecies(item.id) },
             )
         }
         WingmarkListGroup {
@@ -221,7 +246,7 @@ private fun SightingDetailContent(
                     ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
                         formatCoordinates(sighting.latitude, sighting.longitude)
                     } else {
-                        "Не указано"
+                        "Место не указано"
                     }
             WingmarkText(
                 text = placeLine,
@@ -263,17 +288,16 @@ private fun SightingDetailContent(
         DetailSection(title = "Погода") {
             val weatherLine =
                 weather?.let { snapshot ->
-                    "%.0f °C, облачность %d%%, ветер %.1f м/с".format(
+                    "%.0f °C, ветер %.0f м/с".format(
                         Locale.US,
                         snapshot.tempC,
-                        snapshot.cloudCoverPct,
                         snapshot.windMs,
                     )
                 }
                     ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
-                        "Подтянется, когда появится интернет"
+                        "Погода появится, когда будет сеть"
                     } else {
-                        "Нужны координаты встречи"
+                        "Чтобы показать погоду, нужно место встречи"
                     }
             WingmarkText(
                 text = weatherLine,
@@ -294,14 +318,14 @@ private fun SightingDetailContent(
                 )
             }
         }
-        DetailSection(title = "Определение") {
+        DetailSection(title = "Как определили") {
             WingmarkText(
                 text = idSourceLabel(sighting.idSource),
                 style = WingmarkTheme.typography.bodyLarge,
             )
             sighting.idConfidence?.let { confidence ->
                 WingmarkText(
-                    text = "Уверенность: ${(confidence * 100).toInt()}%",
+                    text = "Совпадение по голосу: ${(confidence * 100).toInt()}%",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
@@ -309,7 +333,7 @@ private fun SightingDetailContent(
             }
         }
         if (!sighting.audioFilePath.isNullOrBlank()) {
-            DetailSection(title = "Аудио") {
+            DetailSection(title = "Запись") {
                 SightingAudioPlayer(path = sighting.audioFilePath!!)
             }
         }
@@ -328,7 +352,7 @@ private fun SightingDetailContent(
                 modifier = Modifier.weight(1f),
             )
             WingmarkPrimaryButton(
-                text = "Редактировать",
+                text = "Изменить",
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
             )
@@ -351,7 +375,7 @@ private fun SightingAudioPlayer(path: String) {
 
     if (!fileExists) {
         WingmarkText(
-            text = "Файл записи не найден на устройстве.",
+            text = "Записи голоса на телефоне нет.",
             style = WingmarkTheme.typography.bodyMedium,
             color = WingmarkTheme.colors.onSurfaceVariant,
         )

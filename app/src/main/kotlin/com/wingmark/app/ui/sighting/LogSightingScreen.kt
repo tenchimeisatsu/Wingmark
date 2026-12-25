@@ -4,16 +4,24 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
@@ -21,11 +29,27 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wingmark.app.ui.components.SpeciesThumbnail
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
+import com.wingmark.app.ui.components.WingmarkPrimaryButton
+import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
+import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.WingmarkTextField
 import com.wingmark.app.ui.components.WingmarkTimePickerDialog
+import com.wingmark.app.ui.components.WingmarkTonalButton
+import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val dateFormatter =
+    DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ru")).withZone(ZoneId.systemDefault())
+private val timeFormatter =
+    DateTimeFormatter.ofPattern("HH:mm", Locale("ru")).withZone(ZoneId.systemDefault())
 
 @Composable
 fun LogSightingScreen(
@@ -79,61 +103,146 @@ fun LogSightingScreen(
 
     WingmarkSecondaryScaffold(
         modifier = modifier,
-        title = "Новая встреча",
+        title = species?.commonNameRu ?: "Новая встреча",
         onNavigateBack = onNavigateBack,
     ) { innerPadding ->
-        LazyColumn(
+        Column(
             modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .padding(innerPadding),
-            contentPadding = PaddingValues(bottom = 24.dp),
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .imePadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            species?.let { item ->
-                item {
-                    WingmarkText(
-                        text = item.commonNameRu,
-                        style = WingmarkTheme.typography.headlineSmall,
-                        modifier =
-                            Modifier.padding(
-                                horizontal = WingmarkTheme.screenHorizontal,
-                                vertical = 8.dp,
-                            ),
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .widthIn(max = WingmarkDimens.contentMaxWidth)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                species?.let { item ->
+                    WingmarkSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = WingmarkTheme.shapes.large,
+                        color = WingmarkTheme.colors.surface,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            SpeciesThumbnail(
+                                species = item,
+                                modifier = Modifier.size(64.dp),
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                WingmarkText(
+                                    text = item.commonNameRu,
+                                    style = WingmarkTheme.typography.titleMedium,
+                                )
+                                WingmarkText(
+                                    text = item.scientificName,
+                                    style =
+                                        WingmarkTheme.typography.bodyMedium.copy(
+                                            fontStyle = FontStyle.Italic,
+                                        ),
+                                    color = WingmarkTheme.colors.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                FieldLabel("Когда")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WingmarkSecondaryButton(
+                        text = dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+                        onClick = { showDatePicker = true },
+                        modifier = Modifier.weight(1.3f),
+                        fillMaxWidth = false,
                     )
+                    WingmarkSecondaryButton(
+                        text = timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+                        onClick = { showTimePicker = true },
+                        modifier = Modifier.weight(0.7f),
+                        fillMaxWidth = false,
+                    )
+                }
+
+                FieldLabel("Где")
+                val locationHint =
+                    when (val location = uiState.location) {
+                        SightingLocationUi.Loading -> "Определяем место…"
+                        SightingLocationUi.PermissionDenied -> "Нет доступа к месту"
+                        SightingLocationUi.Unavailable -> "Место не нашлось. Можно вписать вручную."
+                        is SightingLocationUi.Coordinates ->
+                            formatFormCoordinates(location.latitude, location.longitude)
+                    }
+                WingmarkTextField(
+                    value = uiState.placeLabel,
+                    onValueChange = saveViewModel::onPlaceLabelChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = locationHint,
+                )
+                WingmarkText(
+                    text =
+                        if (uiState.location is SightingLocationUi.Coordinates && uiState.placeLabel.isNotBlank()) {
+                            "Точка сохранена"
+                        } else {
+                            locationHint
+                        },
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.onSurfaceVariant,
+                )
+                if (uiState.location is SightingLocationUi.PermissionDenied) {
+                    WingmarkTonalButton(
+                        text = "Разрешить место",
+                        onClick = { locationPermissionLauncher.launch(fineLocationPermission) },
+                    )
+                }
+                if (uiState.location is SightingLocationUi.Unavailable && hasLocationPermission) {
+                    WingmarkTonalButton(
+                        text = "Найти место снова",
+                        onClick = saveViewModel::fetchLocation,
+                    )
+                }
+
+                FieldLabel("Заметка")
+                WingmarkTextField(
+                    value = uiState.note,
+                    onValueChange = saveViewModel::onNoteChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = "Сколько птиц, самец или самка, что делала",
+                    singleLine = false,
+                    minLines = 3,
+                )
+                uiState.errorMessage?.let { message ->
                     WingmarkText(
-                        text = item.scientificName,
-                        style =
-                            WingmarkTheme.typography.titleMedium.copy(
-                                fontStyle = FontStyle.Italic,
-                            ),
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                        modifier =
-                            Modifier.padding(
-                                horizontal = WingmarkTheme.screenHorizontal,
-                            ),
+                        text = message,
+                        color = WingmarkTheme.colors.error,
+                        style = WingmarkTheme.typography.bodySmall,
                     )
                 }
             }
-            item {
-                SaveSightingForm(
-                    uiState = uiState,
-                    onNoteChange = saveViewModel::onNoteChange,
-                    onPlaceLabelChange = saveViewModel::onPlaceLabelChange,
-                    onPickDate = { showDatePicker = true },
-                    onPickTime = { showTimePicker = true },
-                    onRequestLocationPermission = {
-                        locationPermissionLauncher.launch(fineLocationPermission)
-                    },
-                    onRetryLocation = saveViewModel::fetchLocation,
-                    onCancel = onNavigateBack,
-                    onSave = { saveViewModel.save(onSaved) },
-                    showSpeciesSummary = false,
-                    hasLocationPermission = hasLocationPermission,
-                    modifier =
-                        Modifier.padding(
-                            horizontal = WingmarkTheme.screenHorizontal,
-                            vertical = 16.dp,
-                        ),
+            Row(
+                modifier =
+                    Modifier
+                        .widthIn(max = WingmarkDimens.contentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
+            ) {
+                WingmarkPrimaryButton(
+                    text = if (uiState.isSaving) "Сохраняем…" else "Сохранить",
+                    onClick = { saveViewModel.save(onSaved) },
+                    enabled = uiState.canSave && !uiState.isSaving,
+                    loading = uiState.isSaving,
                 )
             }
         }
@@ -160,4 +269,13 @@ fun LogSightingScreen(
             },
         )
     }
+}
+
+@Composable
+private fun FieldLabel(text: String) {
+    WingmarkText(
+        text = text,
+        style = WingmarkTheme.typography.labelLarge,
+        color = WingmarkTheme.colors.onSurfaceVariant,
+    )
 }

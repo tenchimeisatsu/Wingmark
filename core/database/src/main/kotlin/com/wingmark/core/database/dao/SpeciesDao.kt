@@ -37,6 +37,15 @@ interface SpeciesDao {
     )
     fun searchFts(matchQuery: String): Flow<List<SpeciesEntity>>
 
+    @Query(
+        """
+        SELECT * FROM species
+        WHERE family_ru LIKE :prefix || '%'
+        ORDER BY common_name_ru ASC
+        """,
+    )
+    fun searchFamily(prefix: String): Flow<List<SpeciesEntity>>
+
     @Query("SELECT COUNT(*) FROM species")
     suspend fun count(): Int
 

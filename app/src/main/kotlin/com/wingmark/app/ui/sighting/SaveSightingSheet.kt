@@ -6,7 +6,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.wingmark.app.ui.components.WingmarkModalSheet
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
@@ -104,6 +108,9 @@ fun SaveSightingSheet(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .heightIn(max = 640.dp)
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = WingmarkTheme.screenHorizontal)
                     .padding(bottom = 32.dp),
         ) {

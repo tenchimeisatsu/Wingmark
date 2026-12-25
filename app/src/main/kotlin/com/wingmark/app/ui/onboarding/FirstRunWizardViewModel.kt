@@ -2,10 +2,10 @@ package com.wingmark.app.ui.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wingmark.app.catalog.CatalogPackException
 import com.wingmark.app.data.AppPreferences
 import com.wingmark.app.domain.repository.CatalogPackRepository
 import com.wingmark.app.domain.repository.CatalogPackStatus
+import com.wingmark.app.work.CatalogDownloadScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +33,7 @@ class FirstRunWizardViewModel
     constructor(
         private val appPreferences: AppPreferences,
         private val catalogPackRepository: CatalogPackRepository,
+        private val catalogDownloadScheduler: CatalogDownloadScheduler,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(FirstRunUiState())
         val uiState: StateFlow<FirstRunUiState> = _uiState.asStateFlow()
@@ -62,13 +63,8 @@ class FirstRunWizardViewModel
 
         fun downloadCatalogPack() {
             if (_uiState.value.catalogStatus.downloadInProgress) return
-            viewModelScope.launch {
-                try {
-                    catalogPackRepository.downloadAndImport()
-                } catch (_: CatalogPackException) {
-                    // surfaced via catalogStatus.lastError
-                }
-            }
+            catalogPackRepository.markDownloadQueued()
+            catalogDownloadScheduler.enqueue()
         }
 
         fun completeFirstRun() {

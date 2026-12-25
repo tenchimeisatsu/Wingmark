@@ -51,7 +51,7 @@ fun ExportBackupScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             WingmarkText(
@@ -62,14 +62,14 @@ fun ExportBackupScreen(
             )
 
             ExportModeRow(
-                title = "Только данные",
-                subtitle = "Наблюдения и метаданные без аудиозаписей",
+                title = "Без записей голоса",
+                subtitle = "Встречи, места и заметки",
                 selected = !uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(false) },
             )
             ExportModeRow(
-                title = "Данные и аудио",
-                subtitle = "Вместе с записями пения, если они есть",
+                title = "С записями голоса",
+                subtitle = "Вместе с записями, если они есть",
                 selected = uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(true) },
             )
@@ -88,7 +88,7 @@ fun ExportBackupScreen(
                     val preview = uiState.preview!!
                     WingmarkText(
                         text =
-                            "Наблюдений: ${preview.sightingCount}. " +
+                            "Встреч: ${preview.sightingCount}. " +
                                 "Аудиофайлов: ${preview.audioFileCount}. " +
                                 "Оценка размера: ~${formatMegabytes(preview.estimatedBytes)} МБ",
                         style = WingmarkTheme.typography.bodySmall,
@@ -105,7 +105,7 @@ fun ExportBackupScreen(
             }
 
             WingmarkPrimaryButton(
-                text = if (uiState.isExporting) "Сохранение…" else "Сохранить архив…",
+                text = if (uiState.isExporting) "Сохранение…" else "Сохранить копию",
                 onClick = { createDocumentLauncher.launch(viewModel.suggestedFileName()) },
                 enabled = !uiState.isExporting && !uiState.isLoadingPreview,
                 loading = uiState.isExporting,

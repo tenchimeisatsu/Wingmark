@@ -41,6 +41,20 @@ object SpeciesFtsQuery {
         return Result.Search(match)
     }
 
+    /** Префикс семейства: «синицевые» → «Синицевые». */
+    fun familyPrefix(input: String): String? {
+        val trimmed = input.trim()
+        if (trimmed.isEmpty()) return null
+        val token =
+            trimmed
+                .split(WHITESPACE)
+                .firstOrNull()
+                ?.filter { ch -> !ch.isISOControl() }
+                .orEmpty()
+        if (token.isEmpty()) return null
+        return normalizeLeadingToken(token)
+    }
+
     private fun formatPrefixToken(token: String): String {
         val escaped = token.replace("\"", "\"\"")
         return if (escaped.any { it in FTS_SPECIAL_CHARS }) {

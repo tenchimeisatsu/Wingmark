@@ -33,4 +33,9 @@ class SpeciesFtsQueryTest {
             (partial as SpeciesFtsQuery.Result.Search).matchQuery,
         )
     }
+
+    @Test
+    fun familyPrefix_capitalizesRussianQuery() {
+        assertEquals("Синицевые", SpeciesFtsQuery.familyPrefix("синицевые"))
+    }
 }

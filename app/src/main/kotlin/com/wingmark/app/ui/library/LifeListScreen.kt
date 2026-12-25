@@ -1,5 +1,6 @@
 package com.wingmark.app.ui.library
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,33 +79,21 @@ fun JournalContent(
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
-        WingmarkScreenHeader(
-            title = "Журнал",
-            subtitle =
-                if (mode == 0) {
-                    journalFeedSubtitle(sightings.size)
-                } else {
-                    journalLifeListSubtitle(lifeList)
-                },
-        )
-        WingmarkSegmentedControl(
-            options = listOf(0 to "Встречи", 1 to "Виды"),
-            selected = mode,
-            onSelected = onModeChange,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
-        )
         if (mode == 0) {
             SightingFeed(
                 sightings = sightings,
+                subtitle = journalFeedSubtitle(sightings.size),
+                mode = mode,
+                onModeChange = onModeChange,
                 onNavigateToCatalog = onNavigateToCatalog,
                 onSightingClick = onSightingClick,
             )
         } else {
             LifeListPane(
                 entries = lifeList,
+                subtitle = journalLifeListSubtitle(lifeList),
+                mode = mode,
+                onModeChange = onModeChange,
                 onNavigateToCatalog = onNavigateToCatalog,
                 onSpeciesClick = onSpeciesClick,
             )
@@ -113,20 +102,47 @@ fun JournalContent(
 }
 
 @Composable
+private fun JournalHeader(
+    subtitle: String,
+    mode: Int,
+    onModeChange: (Int) -> Unit,
+) {
+    WingmarkScreenHeader(
+        title = "Журнал",
+        subtitle = subtitle,
+    )
+    WingmarkSegmentedControl(
+        options = listOf(0 to "Встречи", 1 to "Мои виды"),
+        selected = mode,
+        onSelected = onModeChange,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
+    )
+}
+
+@Composable
 private fun SightingFeed(
     sightings: List<JournalSightingItem>,
+    subtitle: String,
+    mode: Int,
+    onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
 ) {
     if (sightings.isEmpty()) {
-        EmptyState(
-            title = "Пока пусто",
-            message = "Откройте вид в справочнике и запишите первую встречу.",
-            useBrandMark = true,
-            primaryActionLabel = "Открыть справочник",
-            onPrimaryAction = onNavigateToCatalog,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Column {
+            JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
+            EmptyState(
+                title = "Пока нет встреч",
+                message = "Откройте вид и запишите первую встречу.",
+                useBrandMark = true,
+                primaryActionLabel = "Открыть справочник",
+                onPrimaryAction = onNavigateToCatalog,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         return
     }
     val grouped =
@@ -139,6 +155,9 @@ private fun SightingFeed(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
     ) {
+        item(key = "journal-header") {
+            JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
+        }
         grouped.forEach { (day, rows) ->
             item(key = "day-$day") {
                 WingmarkSectionLabel(
@@ -168,24 +187,33 @@ private fun SightingFeed(
 @Composable
 private fun LifeListPane(
     entries: List<LifeListEntry>,
+    subtitle: String,
+    mode: Int,
+    onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
 ) {
     if (entries.isEmpty()) {
-        EmptyState(
-            title = "Список видов пуст",
-            message = "После первой встречи здесь появятся встреченные виды.",
-            icon = WingmarkIcons.Bird,
-            primaryActionLabel = "Открыть справочник",
-            onPrimaryAction = onNavigateToCatalog,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Column {
+            JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
+            EmptyState(
+                title = "Пока нет видов",
+                message = "Здесь появятся виды из ваших встреч.",
+                icon = WingmarkIcons.Bird,
+                primaryActionLabel = "Открыть справочник",
+                onPrimaryAction = onNavigateToCatalog,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         return
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = WingmarkDimens.listGroupBottom),
     ) {
+        item(key = "journal-header") {
+            JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
+        }
         items(entries, key = { it.species.id }) { entry ->
             SpeciesRow(
                 species = entry.species,
@@ -199,7 +227,7 @@ private fun LifeListPane(
 
 private fun journalFeedSubtitle(count: Int): String =
     if (count == 0) {
-        "Лента встреч по датам"
+        "Встречи по датам"
     } else {
         "$count ${sightingWord(count)}"
     }
@@ -233,7 +261,7 @@ private fun sightingWord(count: Int): String {
 }
 
 private fun formatLifeListMeta(entry: LifeListEntry): String {
-    val countLabel = "$entry.sightingCount ${sightingWord(entry.sightingCount)}"
+    val countLabel = "${entry.sightingCount} ${sightingWord(entry.sightingCount)}"
     val dateLabel = lifeListDateFormatter.format(Instant.ofEpochMilli(entry.lastSeen))
     return "$countLabel · $dateLabel"
 }

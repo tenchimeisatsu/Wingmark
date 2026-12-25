@@ -1,14 +1,24 @@
 package com.wingmark.app.catalog
 
 import com.wingmark.core.database.dao.SpeciesDao
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.coroutineContext
 
 data class IllustrationBulkProgress(
     val completed: Int,
     val total: Int,
     val saved: Int,
+    val photosPerMinute: Int = 0,
+    val remainingMinutes: Int? = null,
 )
 
 @Singleton
@@ -20,37 +30,56 @@ class SpeciesIllustrationBulkDownloader
     ) {
         suspend fun downloadAll(
             onProgress: (IllustrationBulkProgress) -> Unit,
-        ): IllustrationBulkResult {
-            val species = speciesDao.getAllOrdered()
-            val total = species.size
-            var saved = 0
-            species.forEachIndexed { index, row ->
-                if (diskCache.hasLocalImage(row.id)) {
-                    saved++
-                } else {
-                    val file =
-                        diskCache.fetchAndPersist(
-                            speciesId = row.id,
-                            scientificName = row.scientificName,
-                        )
-                    if (file != null) {
-                        saved++
+        ): IllustrationBulkResult =
+            coroutineScope {
+                val species = speciesDao.getAllOrdered()
+                val total = species.size
+                val saved = AtomicInteger(0)
+                val completed = AtomicInteger(0)
+                val startedAt = AtomicLong(System.currentTimeMillis())
+                val semaphore = Semaphore(PARALLELISM)
+                species.map { row ->
+                    async {
+                        semaphore.withPermit {
+                            coroutineContext.ensureActive()
+                            if (diskCache.hasLocalImage(row.id)) {
+                                saved.incrementAndGet()
+                            } else {
+                                val file =
+                                    diskCache.fetchAndPersist(
+                                        speciesId = row.id,
+                                        scientificName = row.scientificName,
+                                    )
+                                if (file != null) {
+                                    saved.incrementAndGet()
+                                }
+                            }
+                            val done = completed.incrementAndGet()
+                            val elapsedMs = (System.currentTimeMillis() - startedAt.get()).coerceAtLeast(1L)
+                            val perMinute = ((done * 60_000L) / elapsedMs).toInt()
+                            val remaining =
+                                if (perMinute > 0 && done < total) {
+                                    ((total - done) + perMinute - 1) / perMinute
+                                } else {
+                                    null
+                                }
+                            onProgress(
+                                IllustrationBulkProgress(
+                                    completed = done,
+                                    total = total,
+                                    saved = saved.get(),
+                                    photosPerMinute = perMinute,
+                                    remainingMinutes = remaining,
+                                ),
+                            )
+                        }
                     }
-                    delay(REQUEST_DELAY_MS)
-                }
-                onProgress(
-                    IllustrationBulkProgress(
-                        completed = index + 1,
-                        total = total,
-                        saved = saved,
-                    ),
+                }.awaitAll()
+                IllustrationBulkResult(
+                    total = total,
+                    saved = saved.get(),
                 )
             }
-            return IllustrationBulkResult(
-                total = total,
-                saved = saved,
-            )
-        }
 
         data class IllustrationBulkResult(
             val total: Int,
@@ -58,6 +87,6 @@ class SpeciesIllustrationBulkDownloader
         )
 
         companion object {
-            private const val REQUEST_DELAY_MS = 120L
+            private const val PARALLELISM = 3
         }
     }

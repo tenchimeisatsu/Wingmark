@@ -59,8 +59,9 @@ fun WingmarkPrimaryButton(
                 text = text,
                 style = WingmarkTheme.typography.titleMedium,
                 color = WingmarkTheme.colors.onPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                softWrap = false,
                 textAlign = TextAlign.Center,
             )
         }
@@ -88,8 +89,9 @@ fun WingmarkSecondaryButton(
             text = text,
             style = WingmarkTheme.typography.titleMedium,
             color = if (enabled) WingmarkTheme.colors.onSurface else WingmarkTheme.colors.onSurface.copy(alpha = 0.38f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            softWrap = false,
             textAlign = TextAlign.Center,
         )
     }
@@ -121,8 +123,9 @@ fun WingmarkTonalButton(
                 } else {
                     WingmarkTheme.colors.onSecondaryContainer.copy(alpha = 0.38f)
                 },
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            softWrap = false,
             textAlign = TextAlign.Center,
         )
     }
@@ -155,7 +158,9 @@ fun WingmarkDangerButton(
                     WingmarkTheme.colors.onError.copy(alpha = 0.38f)
                 },
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            overflow = TextOverflow.Clip,
+            softWrap = false,
+            textAlign = TextAlign.Center,
         )
     }
 }

@@ -25,6 +25,7 @@ data class ManualWizardUiState(
     val showResults: Boolean = false,
     val resultSpecies: List<SpeciesEntity> = emptyList(),
     val isLoadingResults: Boolean = false,
+    val steps: List<ManualWizardStepDef> = ManualWizardSteps.all,
 )
 
 @HiltViewModel
@@ -43,7 +44,8 @@ class ManualWizardViewModel
         private val _uiState = MutableStateFlow(ManualWizardUiState())
         val uiState: StateFlow<ManualWizardUiState> = _uiState.asStateFlow()
 
-        val steps: List<ManualWizardStepDef> = ManualWizardSteps.all
+        val steps: List<ManualWizardStepDef>
+            get() = _uiState.value.steps.ifEmpty { ManualWizardSteps.all }
 
         init {
             viewModelScope.launch {
@@ -60,11 +62,13 @@ class ManualWizardViewModel
                             )
                         }
                     traitsIndex = SpeciesTraitsIndex.fromRows(traitRows)
-                }.onSuccess {
+                    ManualWizardSteps.available(traitsIndex::valuesForKey)
+                }.onSuccess { availableSteps ->
                     _uiState.update { state ->
                         state.copy(
                             isLoading = false,
                             remainingCount = computeRemaining(FilterState()),
+                            steps = availableSteps.ifEmpty { ManualWizardSteps.all },
                         )
                     }
                 }.onFailure { error ->

@@ -36,6 +36,7 @@ enum class SoundRecordNavTarget {
 data class SoundRecordUiState(
     val phase: SoundRecordPhase = SoundRecordPhase.Idle,
     val durationMs: Long = 0L,
+    val currentLevel: Float = 0f,
     val waveformSamples: List<Float> = emptyList(),
     val errorMessage: String? = null,
     val navigation: SoundRecordNavTarget? = null,
@@ -68,6 +69,7 @@ class SoundRecordViewModel
                 it.copy(
                     phase = SoundRecordPhase.Recording,
                     durationMs = 0L,
+                    currentLevel = 0f,
                     waveformSamples = emptyList(),
                     errorMessage = null,
                     navigation = null,
@@ -113,6 +115,7 @@ class SoundRecordViewModel
                                     it.copy(
                                         phase = SoundRecordPhase.Idle,
                                         durationMs = 0L,
+                                        currentLevel = 0f,
                                         waveformSamples = emptyList(),
                                         navigation = SoundRecordNavTarget.Results,
                                     )
@@ -123,6 +126,7 @@ class SoundRecordViewModel
                                     it.copy(
                                         phase = SoundRecordPhase.OfflineUnavailable,
                                         durationMs = 0L,
+                                        currentLevel = 0f,
                                         waveformSamples = emptyList(),
                                     )
                                 }
@@ -132,6 +136,7 @@ class SoundRecordViewModel
                                     it.copy(
                                         phase = SoundRecordPhase.Idle,
                                         durationMs = 0L,
+                                        currentLevel = 0f,
                                         waveformSamples = emptyList(),
                                         errorMessage = identifyResult.message,
                                     )
@@ -144,6 +149,7 @@ class SoundRecordViewModel
                             it.copy(
                                 phase = SoundRecordPhase.Idle,
                                 durationMs = 0L,
+                                currentLevel = 0f,
                                 waveformSamples = emptyList(),
                                 errorMessage = failureMessage(result),
                             )
@@ -187,7 +193,10 @@ class SoundRecordViewModel
                                         samples
                                     }
                                 }
-                            state.copy(waveformSamples = next)
+                            state.copy(
+                                waveformSamples = next,
+                                currentLevel = level,
+                            )
                         }
                     }
                 }
@@ -208,7 +217,7 @@ class SoundRecordViewModel
         private fun failureMessage(failure: AudioRecordingResult.Failure): String =
             when (failure) {
                 is AudioRecordingResult.Failure.TooShort ->
-                    "Запись слишком короткая (${failure.durationMs / 1000} с). Держите микрофон 3–10 секунд."
+                    "Запись слишком короткая (${failure.durationMs / 1000} с). Держите микрофон хотя бы 3 секунды."
                 AudioRecordingResult.Failure.NotRecording ->
                     "Запись не была начата."
                 AudioRecordingResult.Failure.AlreadyRecording ->

@@ -127,10 +127,10 @@ fun ImportBackupScreen(
                     WingmarkText(
                         text =
                             "Экспорт: ${preview.exportedAt}, приложение ${preview.appVersion}, " +
-                                "каталог ${preview.catalogVersion}. " +
-                                "Наблюдений в архиве: ${preview.sightingCount}" +
-                                (if (preview.includesAudio) " (с аудио)" else "") +
-                                ". Конфликтов ID: ${preview.conflictCount}.",
+                                "список ${preview.catalogVersion}. " +
+                                "Встреч в копии: ${preview.sightingCount}" +
+                                (if (preview.includesAudio) " (с записями голоса)" else "") +
+                                ". Одинаковых встреч: ${preview.conflictCount}.",
                         style = WingmarkTheme.typography.bodySmall,
                         color = WingmarkTheme.colors.onSurfaceVariant,
                     )
@@ -145,7 +145,7 @@ fun ImportBackupScreen(
             }
 
             WingmarkSecondaryButton(
-                text = "Выбрать архив…",
+                text = "Выбрать копию",
                 onClick = { openDocumentLauncher.launch(arrayOf(WingmarkBackupArtifacts.MIME_TYPE, "*/*")) },
                 enabled = !uiState.isImporting && !uiState.isLoadingPreview,
             )

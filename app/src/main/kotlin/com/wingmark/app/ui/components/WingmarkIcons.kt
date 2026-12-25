@@ -5,11 +5,11 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.outlined.AcUnit
-import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -25,7 +25,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
-import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Water
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -38,12 +37,12 @@ import androidx.compose.ui.unit.dp
 
 /** Единый набор Material Icons для навигации, действий и признаков. */
 object WingmarkIcons {
-    val Field: ImageVector = Icons.Outlined.Terrain
-    val FieldSelected: ImageVector = Icons.Filled.Terrain
+    val Field: ImageVector = Icons.Outlined.Mic
+    val FieldSelected: ImageVector = Icons.Filled.Mic
     val Catalog: ImageVector = Icons.AutoMirrored.Outlined.MenuBook
     val CatalogSelected: ImageVector = Icons.AutoMirrored.Filled.MenuBook
-    val Journal: ImageVector = Icons.Outlined.AutoStories
-    val JournalSelected: ImageVector = Icons.Filled.AutoStories
+    val Journal: ImageVector = Icons.Outlined.History
+    val JournalSelected: ImageVector = Icons.Filled.History
     val More: ImageVector = Icons.Outlined.MoreHoriz
     val MoreSelected: ImageVector = Icons.Filled.MoreHoriz
     val Find: ImageVector = Field

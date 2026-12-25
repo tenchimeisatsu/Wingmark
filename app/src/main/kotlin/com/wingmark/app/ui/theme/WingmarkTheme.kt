@@ -33,17 +33,27 @@ object WingmarkTheme {
         @ReadOnlyComposable
         get() {
             val widthDp = LocalConfiguration.current.screenWidthDp
-            return if (widthDp >= 600) {
-                WingmarkDimens.screenHorizontalWide
-            } else {
-                WingmarkDimens.screenHorizontal
+            return when {
+                widthDp >= 600 -> WingmarkDimens.screenHorizontalWide
+                widthDp < 400 -> WingmarkDimens.screenHorizontalCover
+                else -> WingmarkDimens.screenHorizontal
             }
         }
 
     val compactWidth: Boolean
         @Composable
         @ReadOnlyComposable
-        get() = LocalConfiguration.current.screenWidthDp < 360
+        get() = LocalConfiguration.current.screenWidthDp < 400
+
+    val wideLayout: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalConfiguration.current.screenWidthDp >= 600
+
+    val coverWidth: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalConfiguration.current.screenWidthDp < 380
 }
 
 @Composable

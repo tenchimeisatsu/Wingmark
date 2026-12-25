@@ -28,8 +28,8 @@ fun AppRoot(
                 contentAlignment = Alignment.Center,
             ) {
                 CatalogLoadStatus(
-                    stage = "Открываем Wingmark",
-                    detail = "Читаем настройки и готовим справочник птиц",
+                    stage = "Открываем справочник птиц",
+                    detail = "",
                     progress = null,
                 )
             }

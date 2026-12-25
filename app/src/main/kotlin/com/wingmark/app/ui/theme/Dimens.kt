@@ -3,8 +3,9 @@ package com.wingmark.app.ui.theme
 import androidx.compose.ui.unit.dp
 
 object WingmarkDimens {
-    val screenHorizontal = 24.dp
-    val screenHorizontalWide = 32.dp
+    val screenHorizontal = 16.dp
+    val screenHorizontalWide = 20.dp
+    val screenHorizontalCover = 12.dp
     val sectionSpacing = 20.dp
     val listCardSpacing = 6.dp
     val primaryButtonHeight = 52.dp
@@ -20,4 +21,6 @@ object WingmarkDimens {
     /** Минимальная высота нижней панели; каркас учитывает её при отступе содержимого. */
     val bottomBarHeight = 88.dp
     val bottomBarIconSlot = 36.dp
+    val contentMaxWidth = 640.dp
+    val galleryMaxWidth = 720.dp
 }

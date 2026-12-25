@@ -20,6 +20,7 @@ fun WingmarkText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip,
     textAlign: TextAlign? = null,
+    softWrap: Boolean = true,
 ) {
     val resolvedStyle =
         if (fontWeight != null) {
@@ -35,5 +36,6 @@ fun WingmarkText(
         maxLines = maxLines,
         overflow = overflow,
         textAlign = textAlign,
+        softWrap = softWrap,
     )
 }

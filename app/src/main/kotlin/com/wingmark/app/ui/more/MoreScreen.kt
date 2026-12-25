@@ -22,7 +22,6 @@ import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkTabScreen
 import com.wingmark.app.ui.theme.WingmarkDimens
-import com.wingmark.core.backup.WingmarkBackupArtifacts
 
 @Composable
 fun MoreScreen(
@@ -34,47 +33,49 @@ fun MoreScreen(
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
-        WingmarkScreenHeader(
-            title = "Ещё",
-            subtitle = "Пакет фото, резервная копия и оформление",
-        )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 24.dp),
         ) {
             item {
+                WingmarkScreenHeader(
+                    title = "Ещё",
+                    subtitle = "Фото, копия журнала, вид",
+                )
+            }
+            item {
                 WingmarkListGroup {
                     MoreMenuRow(
-                        title = "Пакет справочника",
-                        subtitle = "Скачать или обновить фото видов",
+                        title = "Фото справочника",
+                        subtitle = "Чтобы узнавать птиц без сети",
                         icon = WingmarkIcons.Catalog,
                         onClick = onNavigateToCatalog,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Настройки",
-                        subtitle = "Цветовая тема и яркость",
+                        subtitle = "Светлая или тёмная тема",
                         icon = WingmarkIcons.Settings,
                         onClick = onNavigateToSettings,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Экспорт",
-                        subtitle = "Сохранить журнал в ${WingmarkBackupArtifacts.FILE_EXTENSION}",
+                        subtitle = "Сохранить копию журнала",
                         icon = WingmarkIcons.Backup,
                         onClick = onNavigateToExport,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Импорт",
-                        subtitle = "Вернуть журнал из ${WingmarkBackupArtifacts.FILE_EXTENSION}",
+                        subtitle = "Вернуть журнал из копии",
                         icon = WingmarkIcons.Download,
                         onClick = onNavigateToImport,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "О приложении",
-                        subtitle = "Версия и используемые сервисы",
+                        subtitle = "Версия и источники",
                         icon = WingmarkIcons.Info,
                         onClick = onNavigateToAbout,
                     )

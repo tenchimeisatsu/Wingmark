@@ -86,6 +86,32 @@ class SpeciesDaoFtsTest {
         }
 
     @Test
+    fun searchFamily_findsFamilyPrefix() =
+        runTest {
+            speciesDao.insertAll(
+                listOf(
+                    testSpecies(
+                        id = "1",
+                        commonNameRu = "Большая синица",
+                        scientificName = "Parus major",
+                        familyRu = "Синицевые",
+                    ),
+                    testSpecies(
+                        id = "2",
+                        commonNameRu = "Сорока",
+                        scientificName = "Pica pica",
+                        familyRu = "Врановые",
+                    ),
+                ),
+            )
+
+            val prefix = SpeciesFtsQuery.familyPrefix("синицевые")
+            val results = speciesDao.searchFamily(prefix!!).first()
+
+            assertEquals(listOf("1"), results.map { it.id })
+        }
+
+    @Test
     fun searchFts_multiWordNarrowsResults() =
         runTest {
             speciesDao.insertAll(
@@ -107,13 +133,14 @@ class SpeciesDaoFtsTest {
         id: String,
         commonNameRu: String = "Вид",
         scientificName: String = "Species test",
+        familyRu: String = "Семейство",
     ): SpeciesEntity =
         SpeciesEntity(
             id = id,
             scientificName = scientificName,
             commonNameRu = commonNameRu,
             ebirdCode = id,
-            familyRu = "Семейство",
+            familyRu = familyRu,
             orderName = "Order",
             breedingStatus = BreedingStatus.NESTING,
             descriptionShort = "",

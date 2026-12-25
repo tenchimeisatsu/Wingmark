@@ -21,16 +21,16 @@ object ManualWizardSteps {
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.SIZE,
                 title = "Размер птицы",
-                hint = "Сравните с знакомыми видами: воробей, ворона, гусь…",
+                hint = "С воробья, дрозда, вороны, гуся",
                 multiSelect = false,
                 options =
                     listOf(
-                        TraitOption("tiny", "Очень маленькая"),
-                        TraitOption("sparrow", "Воробьиная"),
-                        TraitOption("thrush", "Дроздовая"),
-                        TraitOption("crow", "Воронья"),
-                        TraitOption("goose", "Гусиная"),
-                        TraitOption("eagle", "Крупная (орёл)"),
+                        TraitOption("tiny", "Мельче воробья"),
+                        TraitOption("sparrow", "С воробья"),
+                        TraitOption("thrush", "С дрозда"),
+                        TraitOption("crow", "С вороны"),
+                        TraitOption("goose", "С гуся"),
+                        TraitOption("eagle", "С орла"),
                     ),
             ),
             ManualWizardStepDef(
@@ -41,17 +41,15 @@ object ManualWizardSteps {
                 options =
                     listOf(
                         TraitOption("forest", "Лес"),
-                        TraitOption("wetland", "Болото / влажные места"),
+                        TraitOption("wetland", "Болото, сырой луг"),
                         TraitOption("water", "Вода"),
-                        TraitOption("field", "Поле / луг"),
+                        TraitOption("field", "Поле, луг"),
                         TraitOption("urban", "Город"),
-                        TraitOption("mountain", "Горы"),
-                        TraitOption("tundra", "Тундра"),
                     ),
             ),
             ManualWizardStepDef(
                 traitKey = SpeciesTraitKeys.PRIMARY_COLOR,
-                title = "Основной цвет оперения",
+                title = "Заметный цвет",
                 hint = "Можно выбрать несколько",
                 multiSelect = true,
                 options =
@@ -65,7 +63,6 @@ object ManualWizardSteps {
                         TraitOption("red", "Красный"),
                         TraitOption("yellow", "Жёлтый"),
                         TraitOption("orange", "Оранжевый"),
-                        TraitOption("multicolor", "Пёстрый"),
                     ),
             ),
             ManualWizardStepDef(
@@ -75,37 +72,22 @@ object ManualWizardSteps {
                 options =
                     listOf(
                         TraitOption("thin", "Тонкий"),
-                        TraitOption("medium", "Средний"),
+                        TraitOption("medium", "Обычный, без особенностей"),
                         TraitOption("hooked", "Крючковатый"),
-                        TraitOption("flat", "Широкий / плоский"),
-                        TraitOption("crossbill", "Крёстовый"),
-                    ),
-            ),
-            ManualWizardStepDef(
-                traitKey = SpeciesTraitKeys.LEG_COLOR,
-                title = "Цвет ног",
-                hint = "Необязательно",
-                multiSelect = false,
-                options =
-                    listOf(
-                        TraitOption("dark", "Тёмные"),
-                        TraitOption("yellow", "Жёлтые"),
-                        TraitOption("pink", "Розовые"),
-                        TraitOption("green", "Зелёные"),
-                    ),
-            ),
-            ManualWizardStepDef(
-                traitKey = SpeciesTraitKeys.SEASON_HINT,
-                title = "Сезон",
-                hint = "Необязательно",
-                multiSelect = false,
-                options =
-                    listOf(
-                        TraitOption(SpeciesTraitKeys.SEASON_ANY, "Любое время"),
-                        TraitOption("breeding", "Гнездовой"),
-                        TraitOption("winter", "Зимующий / зимой"),
-                        TraitOption("migration", "На пролёте"),
+                        TraitOption("flat", "Широкий, как у утки"),
+                        TraitOption("crossbill", "Перекрещенный, как у клеста"),
                     ),
             ),
         )
+
+    fun available(valuesByKey: (String) -> Set<String>): List<ManualWizardStepDef> =
+        all.mapNotNull { step ->
+            val present = valuesByKey(step.traitKey)
+            val options = step.options.filter { it.value in present }
+            if (options.isEmpty()) {
+                null
+            } else {
+                step.copy(options = options)
+            }
+        }
 }

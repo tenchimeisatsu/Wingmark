@@ -36,7 +36,7 @@ private val topLevelDestinations =
     listOf(
         WingmarkBottomBarDestination(
             route = Routes.FIELD,
-            title = "Поле",
+            title = "Определить",
             icon = WingmarkIcons.Field,
             selectedIcon = WingmarkIcons.FieldSelected,
         ),
@@ -236,6 +236,7 @@ fun WingmarkNavHost(modifier: Modifier = Modifier) {
             ) {
                 SightingDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
+                    onOpenSpecies = { speciesId -> openSpecies(speciesId) },
                 )
             }
             composable(Routes.MORE) {

@@ -53,7 +53,7 @@ fun ManualWizardScreen(
             if (uiState.showResults) {
                 "Подходящие виды"
             } else {
-                "Подбор по описанию"
+                "Подбор по признакам"
             },
         onNavigateBack = {
             if (viewModel.canGoBack()) {
@@ -66,7 +66,7 @@ fun ManualWizardScreen(
         when {
             uiState.isLoading -> {
                 WingmarkLoadingBlock(
-                    message = "Загрузка признаков…",
+                    message = "Готовим подбор…",
                     modifier =
                         Modifier
                             .fillMaxSize()
@@ -96,10 +96,10 @@ fun ManualWizardScreen(
                 )
             }
             else -> {
-                val step = viewModel.steps[uiState.currentStepIndex]
+                val step = uiState.steps[uiState.currentStepIndex]
                 ManualWizardStepContent(
                     stepIndex = uiState.currentStepIndex,
-                    stepCount = viewModel.steps.size,
+                    stepCount = uiState.steps.size,
                     step = step,
                     remainingCount = uiState.remainingCount,
                     selectedValues = uiState.filterState.selections[step.traitKey].orEmpty(),
@@ -170,8 +170,7 @@ private fun ManualWizardStepContent(
             Spacer(modifier = Modifier.height(12.dp))
             WingmarkText(
                 text =
-                    "Окраска у молодых птиц и у самцов с самками может отличаться. " +
-                        "Если сомневаетесь — ищите по названию.",
+                    "У молодых и у самок окраска часто другая. Если не уверены — пропустите шаг.",
                 style = WingmarkTheme.typography.bodySmall,
                 color = WingmarkTheme.colors.onSurfaceVariant,
             )
@@ -204,22 +203,38 @@ private fun ManualWizardStepContent(
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            WingmarkSecondaryButton(
-                text = "Пропустить",
-                onClick = onSkip,
-                modifier = Modifier.weight(1f),
-                fillMaxWidth = false,
-            )
-            WingmarkPrimaryButton(
-                text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
-                onClick = onNext,
-                modifier = Modifier.weight(1.35f),
-                fillMaxWidth = false,
-            )
+        if (WingmarkTheme.compactWidth) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WingmarkPrimaryButton(
+                    text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
+                    onClick = onNext,
+                )
+                WingmarkSecondaryButton(
+                    text = "Пропустить",
+                    onClick = onSkip,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                WingmarkSecondaryButton(
+                    text = "Пропустить",
+                    onClick = onSkip,
+                    modifier = Modifier.weight(1f),
+                    fillMaxWidth = false,
+                )
+                WingmarkPrimaryButton(
+                    text = if (stepIndex == stepCount - 1) "К результатам" else "Далее",
+                    onClick = onNext,
+                    modifier = Modifier.weight(1f),
+                    fillMaxWidth = false,
+                )
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
     }
@@ -248,8 +263,8 @@ private fun ManualResultsContent(
         when {
             !isLoading && species.isEmpty() -> {
                 EmptyState(
-                    title = "Ничего не подошло",
-                    message = "Пропустите шаг или выберите менее строгие варианты.",
+                    title = "Никого не осталось",
+                    message = "Вернитесь и снимите лишний признак.",
                     icon = WingmarkIcons.Search,
                     primaryActionLabel = "Искать по названию",
                     onPrimaryAction = onNameSearch,
@@ -258,7 +273,7 @@ private fun ManualResultsContent(
             }
             species.isNotEmpty() -> {
                 WingmarkText(
-                    text = "Найдено ${species.size}: ${formatSpeciesCountLabel(species.size)}",
+                    text = "Найдено ${species.size} ${formatSpeciesCountLabel(species.size)}",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier =
@@ -287,7 +302,7 @@ private fun ManualResultsContent(
     }
 }
 
-internal fun formatRemainingCount(count: Int): String = "Осталось ~$count ${formatSpeciesCountLabel(count)}"
+internal fun formatRemainingCount(count: Int): String = "Осталось $count ${formatSpeciesCountLabel(count)}"
 
 internal fun formatSpeciesCountLabel(count: Int): String {
     val mod10 = count % 10

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -37,10 +38,19 @@ fun SpeciesPhotoGallery(
     modifier: Modifier = Modifier,
 ) {
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
-    val galleryHeight = (screenHeight * 0.48f).coerceIn(280.dp, 460.dp)
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val galleryHeight =
+        if (wide) {
+            (screenHeight * 0.42f).coerceIn(260.dp, 380.dp)
+        } else {
+            (screenHeight * 0.40f).coerceIn(220.dp, 360.dp)
+        }
     var fullscreenIndex by remember { mutableStateOf<Int?>(null) }
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         when {
             photos.isNotEmpty() -> {
                 val pagerState = rememberPagerState(pageCount = { photos.size })
@@ -48,6 +58,7 @@ fun SpeciesPhotoGallery(
                     state = pagerState,
                     modifier =
                         Modifier
+                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
                             .fillMaxWidth()
                             .height(galleryHeight),
                 ) { page ->
@@ -88,6 +99,7 @@ fun SpeciesPhotoGallery(
                 Box(
                     modifier =
                         Modifier
+                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
                             .fillMaxWidth()
                             .height(galleryHeight)
                             .background(WingmarkTheme.colors.primaryContainer),
@@ -101,6 +113,7 @@ fun SpeciesPhotoGallery(
                     species = species,
                     modifier =
                         Modifier
+                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
                             .fillMaxWidth()
                             .height(galleryHeight),
                     shape = SpeciesThumbnailShape.RoundedRect,

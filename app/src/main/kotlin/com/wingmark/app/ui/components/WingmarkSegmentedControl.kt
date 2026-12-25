@@ -73,7 +73,8 @@ fun <T> WingmarkSegmentedControl(
                         ),
                     color = textColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Clip,
+                    softWrap = false,
                     textAlign = TextAlign.Center,
                     modifier =
                         Modifier

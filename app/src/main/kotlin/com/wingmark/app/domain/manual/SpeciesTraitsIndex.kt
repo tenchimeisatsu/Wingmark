@@ -12,6 +12,9 @@ class SpeciesTraitsIndex private constructor(
 
     fun allSpeciesIds(): Set<String> = bySpecies.keys
 
+    fun valuesForKey(traitKey: String): Set<String> =
+        bySpecies.values.flatMap { keys -> keys[traitKey].orEmpty() }.toSet()
+
     data class TraitRow(
         val speciesId: String,
         val traitKey: String,

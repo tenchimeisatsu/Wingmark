@@ -13,7 +13,11 @@ interface CatalogPackRepository {
 
     suspend fun refreshStatus()
 
+    fun markDownloadQueued()
+
     suspend fun downloadAndImport()
+
+    fun cancelDownload()
 
     suspend fun removeDownloadedPack()
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -71,6 +72,7 @@ fun WingmarkModalSheet(
                         .fillMaxWidth()
                         .offset { IntOffset(0, animatedOffset.roundToInt()) }
                         .navigationBarsPadding()
+                        .imePadding()
                         .clip(
                             RoundedCornerShape(
                                 topStart = 28.dp,

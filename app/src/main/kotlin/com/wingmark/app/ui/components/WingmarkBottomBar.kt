@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ripple
 import com.wingmark.app.ui.components.WingmarkIcon
@@ -54,8 +53,8 @@ fun WingmarkBottomBar(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(
-                    start = WingmarkDimens.bottomBarHorizontal,
-                    end = WingmarkDimens.bottomBarHorizontal,
+                    start = if (WingmarkTheme.coverWidth) 8.dp else WingmarkDimens.bottomBarHorizontal,
+                    end = if (WingmarkTheme.coverWidth) 8.dp else WingmarkDimens.bottomBarHorizontal,
                     top = 8.dp,
                     bottom = WingmarkDimens.bottomBarOuter,
                 ),
@@ -123,7 +122,7 @@ private fun WingmarkBottomBarItem(
     Column(
         modifier =
             modifier
-                .padding(horizontal = 2.dp)
+                .padding(horizontal = 1.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(pillColor)
                 .clickable(
@@ -134,7 +133,7 @@ private fun WingmarkBottomBarItem(
                 .semantics {
                     role = Role.Tab
                 }
-                .padding(vertical = 8.dp, horizontal = 4.dp),
+                .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -142,15 +141,6 @@ private fun WingmarkBottomBarItem(
             modifier = Modifier.size(WingmarkDimens.bottomBarIconSlot),
             contentAlignment = Alignment.Center,
         ) {
-            if (selected) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(WingmarkDimens.bottomBarIconSlot)
-                            .clip(CircleShape)
-                            .background(WingmarkTheme.colors.primary.copy(alpha = 0.12f)),
-                )
-            }
             WingmarkIcon(
                 imageVector = if (selected) destination.selectedIcon else destination.icon,
                 contentDescription = destination.title,
@@ -162,8 +152,8 @@ private fun WingmarkBottomBarItem(
             text = destination.title,
             style = WingmarkTheme.typography.labelSmall,
             color = labelTint,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )

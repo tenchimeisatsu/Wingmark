@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -46,7 +47,21 @@ class SpeciesSearchViewModel
                     when (val fts = SpeciesFtsQuery.fromUserInput(q)) {
                         SpeciesFtsQuery.Result.BrowseAll -> speciesDao.observeAllOrdered()
                         SpeciesFtsQuery.Result.NoResults -> flowOf(emptyList())
-                        is SpeciesFtsQuery.Result.Search -> speciesDao.searchFts(fts.matchQuery)
+                        is SpeciesFtsQuery.Result.Search -> {
+                            val familyPrefix = SpeciesFtsQuery.familyPrefix(q)
+                            if (familyPrefix == null) {
+                                speciesDao.searchFts(fts.matchQuery)
+                            } else {
+                                combine(
+                                    speciesDao.searchFts(fts.matchQuery),
+                                    speciesDao.searchFamily(familyPrefix),
+                                ) { byName, byFamily ->
+                                    (byName + byFamily)
+                                        .distinctBy { it.id }
+                                        .sortedBy { it.commonNameRu }
+                                }
+                            }
+                        }
                     }
                 }
                 .stateIn(

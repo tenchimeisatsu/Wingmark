@@ -282,7 +282,7 @@ class SpeciesIllustrationSource
                         if (currentTitle != null) {
                             val body = currentBody.toString().trim()
                             if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
-                                sections.add(SpeciesWikiSection(currentTitle!!, body.take(1200)))
+                                sections.add(SpeciesWikiSection(currentTitle!!, body.take(2200)))
                             }
                         }
                         currentTitle = match.groupValues[1].trim()
@@ -300,10 +300,10 @@ class SpeciesIllustrationSource
                 if (currentTitle != null) {
                     val body = currentBody.toString().trim()
                     if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
-                        sections.add(SpeciesWikiSection(currentTitle!!, body.take(1200)))
+                        sections.add(SpeciesWikiSection(currentTitle!!, body.take(2200)))
                     }
                 }
-                return lead.toString().trim() to sections.take(8)
+                return lead.toString().trim() to sections.take(12)
             }
 
             private fun isUsefulWikiSection(title: String): Boolean {
