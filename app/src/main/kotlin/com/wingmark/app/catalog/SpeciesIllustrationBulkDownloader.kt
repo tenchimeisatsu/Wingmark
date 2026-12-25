@@ -59,15 +59,16 @@ class SpeciesIllustrationBulkDownloader
                                 }
                             }
                             val done = completed.incrementAndGet()
-                            val elapsedMs = (System.currentTimeMillis() - startedAt.get()).coerceAtLeast(1L)
-                            val perMinute = ((done * 60_000L) / elapsedMs).toInt()
+                            val elapsedMs = (System.currentTimeMillis() - startedAt.get()).coerceAtLeast(1_000L)
+                            val perMinute = ((done * 60_000L) / elapsedMs).toInt().coerceAtMost(120)
                             val remaining =
                                 if (perMinute > 0 && done < total) {
                                     ((total - done) + perMinute - 1) / perMinute
                                 } else {
                                     null
                                 }
-                            val bytesPerSecond = speedMeter.add(diskCache.consumeDownloadedBytes())
+                            val bytesPerSecond =
+                                speedMeter.add(diskCache.consumeDownloadedBytes()).coerceAtMost(20.0 * 1024 * 1024)
                             onProgress(
                                 IllustrationBulkProgress(
                                     completed = done,

@@ -115,7 +115,8 @@ fun SoundResultsScreen(
                                         Modifier.padding(
                                             start = WingmarkDimens.listRowDividerIndent,
                                             end = WingmarkTheme.screenHorizontal,
-                                            bottom = 8.dp,
+                                            top = 8.dp,
+                                            bottom = 10.dp,
                                         ),
                                 )
                                 val audioPath = viewModel.recordedAudioFilePath()

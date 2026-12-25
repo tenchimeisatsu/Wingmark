@@ -168,6 +168,8 @@ private fun SightingDetailBody(
                 sighting = uiState.sighting,
                 species = uiState.species,
                 weather = uiState.weather,
+                photos = uiState.photos,
+                photosLoading = uiState.photosLoading,
                 modifier =
                     Modifier
                         .fillMaxSize()
@@ -185,6 +187,8 @@ private fun SightingDetailContent(
     sighting: Sighting,
     species: com.wingmark.core.model.Species?,
     weather: WeatherSnapshot?,
+    photos: List<com.wingmark.app.catalog.SpeciesPhoto>,
+    photosLoading: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onOpenSpecies: (speciesId: String) -> Unit,
@@ -198,16 +202,15 @@ private fun SightingDetailContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         species?.let { item ->
-            SpeciesThumbnail(
+            com.wingmark.app.ui.components.SpeciesPhotoGallery(
                 species = item,
-                modifier = Modifier
-                    .widthIn(max = WingmarkDimens.contentMaxWidth)
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp)
-                    .height(if (WingmarkTheme.wideLayout) 280.dp else 220.dp)
-                    .clickable { onOpenSpecies(item.id) },
-                shape = SpeciesThumbnailShape.RoundedRect,
-                contentScale = ContentScale.Crop,
+                photos = photos,
+                loading = photosLoading,
+                modifier =
+                    Modifier
+                        .widthIn(max = WingmarkDimens.contentMaxWidth)
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
             )
             WingmarkText(
                 text = "Открыть вид",
@@ -355,7 +358,7 @@ private fun SightingAudioPlayer(path: String) {
 
     DisposableEffect(path) {
         onDispose {
-            player?.release()
+            runCatching { player?.release() }
             player = null
         }
     }
@@ -374,8 +377,10 @@ private fun SightingAudioPlayer(path: String) {
             Modifier.clickable {
                 val current = player
                 if (playing && current != null) {
-                    current.stop()
-                    current.release()
+                    runCatching {
+                        current.stop()
+                        current.release()
+                    }
                     player = null
                     playing = false
                 } else {

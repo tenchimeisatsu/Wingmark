@@ -43,6 +43,7 @@ class OsmMapProvider : MapProvider {
         modifier: Modifier,
         onPinClick: (MapPin) -> Unit,
         onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
+        showExternalMapsLink: Boolean,
     ) {
         val context = LocalContext.current
         val lifecycleOwner = LocalLifecycleOwner.current
@@ -93,7 +94,7 @@ class OsmMapProvider : MapProvider {
                             .padding(8.dp),
                 )
             }
-            state.camera?.let { camera ->
+            if (showExternalMapsLink) state.camera?.let { camera ->
                 Row(
                     modifier =
                         Modifier
@@ -135,9 +136,12 @@ private fun applyMapState(
     onPinClick: (MapPin) -> Unit,
     onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
 ) {
-    state.camera?.let { camera ->
+    val cameraKey = state.camera?.let { "${it.latitude},${it.longitude},${it.zoom}" }
+    if (cameraKey != null && mapView.tag != cameraKey) {
+        val camera = state.camera
         mapView.controller.setZoom(camera.zoom.toDouble())
         mapView.controller.setCenter(GeoPoint(camera.latitude, camera.longitude))
+        mapView.tag = cameraKey
     }
     mapView.overlays.removeAll { it is Marker || it is org.osmdroid.views.overlay.MapEventsOverlay }
     if (onMapClick != null) {

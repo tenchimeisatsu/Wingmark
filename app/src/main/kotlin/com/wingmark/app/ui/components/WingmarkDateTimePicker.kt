@@ -61,7 +61,7 @@ fun WingmarkDatePickerDialog(
         ) {
             WingmarkIconButton(
                 onClick = { visibleMonth = visibleMonth.minusMonths(1) },
-                icon = WingmarkIcons.Back,
+                icon = WingmarkIcons.ChevronLeft,
                 contentDescription = "Предыдущий месяц",
             )
             WingmarkText(
@@ -210,7 +210,7 @@ private fun TimeSpinnerColumn(
         )
         WingmarkIconButton(
             onClick = { onValueChange(if (value <= range.first) range.last else value - 1) },
-            icon = WingmarkIcons.Back,
+            icon = WingmarkIcons.ChevronLeft,
             contentDescription = "Уменьшить",
         )
     }

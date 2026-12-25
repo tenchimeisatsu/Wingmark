@@ -50,12 +50,12 @@ object SpeciesFieldGuide {
             count++
             if (taken.length >= maxChars) break
         }
-        val result = taken.toString().ifBlank { cleaned.take(maxChars).trim() }
-        return if (result.length < cleaned.length && !result.endsWith("…")) {
-            result.trimEnd('.', ' ') + "…"
-        } else {
-            result
+        val result = taken.toString().ifBlank {
+            val cut = cleaned.take(maxChars)
+            val lastStop = cut.indexOfLast { it == '.' || it == '!' || it == '?' }
+            if (lastStop > 40) cut.take(lastStop + 1) else cut.trim()
         }
+        return result.trim()
     }
 
     private fun mapTitle(title: String): String? {

@@ -3,6 +3,8 @@ package com.wingmark.app.ui.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.SpeciesReferenceLoader
 import com.wingmark.app.domain.usecase.DeleteSightingUseCase
 import com.wingmark.app.domain.usecase.GetSightingUseCase
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
@@ -22,6 +24,8 @@ data class SightingDetailUiState(
     val sighting: Sighting? = null,
     val species: Species? = null,
     val weather: WeatherSnapshot? = null,
+    val photos: List<SpeciesPhoto> = emptyList(),
+    val photosLoading: Boolean = false,
     val isLoading: Boolean = true,
     val isDeleting: Boolean = false,
     val deleteError: String? = null,
@@ -36,6 +40,7 @@ class SightingDetailViewModel
         private val getSpeciesUseCase: GetSpeciesUseCase,
         private val deleteSightingUseCase: DeleteSightingUseCase,
         private val getWeatherSnapshotUseCase: GetWeatherSnapshotUseCase,
+        private val referenceLoader: SpeciesReferenceLoader,
     ) : ViewModel() {
         private val sightingId: String = checkNotNull(savedStateHandle["sightingId"])
 
@@ -57,7 +62,18 @@ class SightingDetailViewModel
                         sighting = sighting,
                         species = species,
                         weather = weather,
+                        photosLoading = species != null,
                         isLoading = false,
+                    )
+                }
+                val gallery =
+                    species?.scientificName?.let { name ->
+                        runCatching { referenceLoader.loadGallery(name) }.getOrDefault(emptyList())
+                    }.orEmpty()
+                _uiState.update {
+                    it.copy(
+                        photos = gallery,
+                        photosLoading = false,
                     )
                 }
             }
@@ -68,7 +84,7 @@ class SightingDetailViewModel
                 _uiState.update { it.copy(isDeleting = true, deleteError = null) }
                 try {
                     deleteSightingUseCase(sightingId)
-                    _uiState.update { it.copy(isDeleting = false) }
+                    _uiState.update { it.copy(isDeleting = false, sighting = null) }
                     onSuccess()
                 } catch (e: Exception) {
                     _uiState.update {

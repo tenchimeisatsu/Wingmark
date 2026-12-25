@@ -88,9 +88,6 @@ class DefaultCatalogPackRepository
         }
 
         override suspend fun downloadAndImport() {
-            if (_status.value.downloadInProgress && _status.value.downloadStage != "Готовим загрузку") {
-                return
-            }
             if (!networkStatus.isOnline()) {
                 throw CatalogPackException.NoNetwork
             }
@@ -182,6 +179,14 @@ class DefaultCatalogPackRepository
                     appPreferences.setCatalogDownloadCompleted(true)
                     appPreferences.setCatalogImported(true)
                 }
+                _status.update {
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                    )
+                }
                 refreshStatus()
             } catch (e: CatalogPackException) {
                 _status.update {
@@ -243,6 +248,14 @@ class DefaultCatalogPackRepository
                         )
                     }
                     appPreferences.setCatalogDownloadCompleted(true)
+                }
+                _status.update {
+                    it.copy(
+                        downloadInProgress = false,
+                        downloadProgress = null,
+                        downloadStage = "",
+                        downloadDetail = "",
+                    )
                 }
                 refreshStatus()
             } catch (e: CatalogPackException) {
@@ -307,17 +320,11 @@ class DefaultCatalogPackRepository
         private fun formatIllustrationProgress(progress: com.wingmark.app.catalog.IllustrationBulkProgress): String {
             val connection =
                 progress.speedLabel.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-            val speed =
-                if (progress.photosPerMinute > 0) {
-                    " · ${progress.photosPerMinute} фото/мин"
-                } else {
-                    ""
-                }
             val eta =
                 progress.remainingMinutes?.let { minutes ->
                     if (minutes <= 1) " · осталось около минуты" else " · осталось ~$minutes мин"
                 }.orEmpty()
-            return "Фото ${progress.completed} из ${progress.total}$connection$speed$eta"
+            return "Фото ${progress.completed} из ${progress.total}$connection$eta"
         }
 
         private fun formatMegabytes(bytes: Long): String {
