@@ -43,7 +43,9 @@ class SpeciesIllustrationDiskCache
         fun readCredit(speciesId: String): SpeciesPhoto? {
             val file = localCreditFile(speciesId)
             if (!file.isFile) return null
-            return SpeciesPhotoSidecar.fromJson(file.readText())
+            val text = file.readText()
+            if (!SpeciesPhotoSidecar.isCurrentSelection(text)) return null
+            return SpeciesPhotoSidecar.fromJson(text)
         }
 
         fun hasLocalImage(speciesId: String): Boolean =
@@ -93,14 +95,23 @@ class SpeciesIllustrationDiskCache
                 file
             }
 
-        suspend fun resolveRemotePhoto(scientificName: String): SpeciesPhoto? =
+        suspend fun resolveRemotePhoto(
+            scientificName: String,
+            speciesId: String? = null,
+        ): SpeciesPhoto? =
             withContext(Dispatchers.IO) {
                 val name = scientificName.trim()
                 if (name.isEmpty()) return@withContext null
                 remotePhotoCache[name]?.let { return@withContext it }
                 resolveSemaphore.withPermit {
                     remotePhotoCache[name]?.let { return@withPermit it }
-                    val photo = illustrationSource.fetchGallery(name, limit = 5).coverPhoto()
+                    val commonNameRu = speciesId?.let { speciesDao.getById(it)?.commonNameRu }
+                    val photo =
+                        illustrationSource.fetchGallery(
+                            scientificName = name,
+                            limit = 5,
+                            commonNameRu = commonNameRu,
+                        ).coverPhoto()
                     if (photo != null && photo.isBirdPhoto()) {
                         remotePhotoCache[name] = photo
                         photo
@@ -118,8 +129,8 @@ class SpeciesIllustrationDiskCache
                 if (hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
-                val photo = resolveRemotePhoto(scientificName) ?: return@withContext null
-                persistFromUrl(speciesId, photo)
+                val photo = resolveRemotePhoto(scientificName, speciesId) ?: return@withContext null
+                persistFromUrl(speciesId, photo, overwrite = true)
             }
 
         suspend fun registerSavedFile(

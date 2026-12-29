@@ -29,6 +29,7 @@ import coil.request.ImageRequest
 import com.wingmark.app.catalog.SpeciesIllustrationDiskCache
 import com.wingmark.app.catalog.SpeciesImageResolver
 import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.SpeciesPhotoSidecar
 import com.wingmark.app.di.SpeciesImageResolverEntryPoint
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
@@ -105,8 +106,8 @@ fun SpeciesThumbnail(
                             .Builder(context)
                             .data(model)
                             .size(widthPx, heightPx)
-                            .memoryCacheKey("species-thumb-$speciesId")
-                            .diskCacheKey("species-thumb-$speciesId")
+                            .memoryCacheKey("species-thumb-$speciesId-v${SpeciesPhotoSidecar.SELECTION_VERSION}")
+                            .diskCacheKey("species-thumb-$speciesId-v${SpeciesPhotoSidecar.SELECTION_VERSION}")
                             .crossfade(false)
                             .listener(
                                 onSuccess = { _, result ->
@@ -225,7 +226,7 @@ internal fun rememberResolvedSpeciesThumbnail(
         }
         if (remotePhoto == null) {
             resolvingRemote = true
-            remotePhoto = diskCache.resolveRemotePhoto(name)
+            remotePhoto = diskCache.resolveRemotePhoto(name, speciesId)
         }
         resolvingRemote = false
     }

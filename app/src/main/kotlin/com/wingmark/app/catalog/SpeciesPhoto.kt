@@ -27,7 +27,7 @@ data class SpeciesPhoto(
 
     fun isEggPhoto(): Boolean = EggPhotoHint.matches(url, sourceUrl, label)
 
-    fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto()
+    fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto() && !BirdPhotoSubject.isUnsuitable(label)
 }
 
 internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {

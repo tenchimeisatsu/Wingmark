@@ -67,8 +67,10 @@ class SightingDetailViewModel
                     )
                 }
                 val gallery =
-                    species?.scientificName?.let { name ->
-                        runCatching { referenceLoader.loadGallery(name) }.getOrDefault(emptyList())
+                    species?.let { loaded ->
+                        runCatching {
+                            referenceLoader.loadGallery(loaded.scientificName, loaded.commonNameRu)
+                        }.getOrDefault(emptyList())
                     }.orEmpty()
                 _uiState.update {
                     it.copy(

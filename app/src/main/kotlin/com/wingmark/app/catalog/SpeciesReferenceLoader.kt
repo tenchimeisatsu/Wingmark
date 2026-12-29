@@ -11,9 +11,12 @@ class SpeciesReferenceLoader
     constructor(
         private val illustrationSource: SpeciesIllustrationSource,
     ) {
-        suspend fun loadGallery(scientificName: String): List<SpeciesPhoto> =
+        suspend fun loadGallery(
+            scientificName: String,
+            commonNameRu: String? = null,
+        ): List<SpeciesPhoto> =
             withContext(Dispatchers.IO) {
-                illustrationSource.fetchGallery(scientificName)
+                illustrationSource.fetchGallery(scientificName, commonNameRu = commonNameRu)
             }
 
         suspend fun loadWikiExtract(scientificName: String): SpeciesWikiExtract? =

@@ -79,7 +79,7 @@ class SpeciesDetailViewModel
             viewModelScope.launch {
                 val loaded = getSpeciesUseCase(speciesId)
                 if (loaded != null) {
-                    val gallery = referenceLoader.loadGallery(loaded.scientificName)
+                    val gallery = referenceLoader.loadGallery(loaded.scientificName, loaded.commonNameRu)
                     _photos.value = gallery
                     gallery.coverPhoto()?.let { photo ->
                         illustrationDiskCache.rememberRemotePhoto(loaded.scientificName, photo)

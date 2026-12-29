@@ -28,6 +28,7 @@ class SpeciesIllustrationSourceTest {
             {
               "results": [
                 {
+                  "taxon": {"id": 203153, "name": "Parus major", "rank": "species", "iconic_taxon_name": "Aves", "ancestor_ids": [1, 203153]},
                   "photos": [{
                     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
                     "original_dimensions": {"width": 2048, "height": 1536},
@@ -36,6 +37,7 @@ class SpeciesIllustrationSourceTest {
                   }]
                 },
                 {
+                  "taxon": {"id": 203153, "name": "Parus major", "rank": "species", "iconic_taxon_name": "Aves", "ancestor_ids": [1, 203153]},
                   "photos": [{
                     "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2/square.jpeg",
                     "original_dimensions": {"width": 750, "height": 426},
@@ -46,7 +48,14 @@ class SpeciesIllustrationSourceTest {
               ]
             }
             """.trimIndent()
-        val photos = SpeciesIllustrationSource.parseINaturalistObservationPhotos(json, 5)
+        val photos =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                json,
+                5,
+                scientificName = "Parus major",
+                acceptedName = "Parus major",
+                expectedTaxonId = 203153,
+            )
         assertEquals(1, photos.size)
         assertEquals(
             "https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpeg",
@@ -122,7 +131,7 @@ class SpeciesIllustrationSourceTest {
               }
             }
             """.trimIndent()
-        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5)
+        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5, "Parus major")
         assertEquals(1, photos.size)
         assertEquals("https://upload.wikimedia.org/thumb.jpg", photos[0].url)
         assertEquals("Автор", photos[0].author)
@@ -174,7 +183,7 @@ class SpeciesIllustrationSourceTest {
               }
             }
             """.trimIndent()
-        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5)
+        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5, "Parus major")
         assertEquals("https://upload.wikimedia.org/bird.jpg", photos[0].url)
         assertTrue(photos[1].isEggPhoto())
         assertEquals("https://upload.wikimedia.org/bird.jpg", photos.coverPhoto()?.url)
@@ -208,7 +217,7 @@ class SpeciesIllustrationSourceTest {
               }
             }
             """.trimIndent()
-        assertTrue(SpeciesIllustrationSource.parseWikimediaGallery(json, 5).isEmpty())
+        assertTrue(SpeciesIllustrationSource.parseWikimediaGallery(json, 5, "Parus major").isEmpty())
     }
 
     @Test
@@ -273,5 +282,143 @@ class SpeciesIllustrationSourceTest {
         assertEquals("Певчая птица.", article?.lead)
         assertEquals("Ареал", article?.sections?.first()?.title)
         assertEquals("https://ru.wikipedia.org/wiki/Большая_синица", article?.sourceUrl)
+    }
+
+    @Test
+    fun parseBirdTaxon_requiresAvesSpeciesAndExactName() {
+        val json =
+            """
+            {
+              "results": [
+                {"id": 1, "name": "Parus", "rank": "genus", "iconic_taxon_name": "Aves", "matched_term": "Parus"},
+                {"id": 99, "name": "Quercus robur", "rank": "species", "iconic_taxon_name": "Plantae", "matched_term": "Parus major"},
+                {"id": 203153, "name": "Parus major", "rank": "species", "iconic_taxon_name": "Aves", "matched_term": "Parus major"}
+              ]
+            }
+            """.trimIndent()
+        val taxon = SpeciesIllustrationSource.parseBirdTaxon(json, "Parus major")
+        assertEquals(203153, taxon?.id)
+        assertEquals("Parus major", taxon?.name)
+    }
+
+    @Test
+    fun parseINaturalistObservationPhotos_rejectsOtherTaxaAndInsects() {
+        val json =
+            """
+            {
+              "results": [
+                {
+                  "taxon": {"id": 555, "name": "Cyanistes caeruleus", "rank": "species", "iconic_taxon_name": "Aves", "ancestor_ids": [1, 555]},
+                  "photos": [{
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8/square.jpg",
+                    "original_dimensions": {"width": 2048, "height": 1536},
+                    "attribution": "(c) Иван, CC BY",
+                    "license_code": "cc-by"
+                  }]
+                },
+                {
+                  "taxon": {"id": 777, "name": "Bombus terrestris", "rank": "species", "iconic_taxon_name": "Insecta", "ancestor_ids": [1, 777]},
+                  "photos": [{
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/9/square.jpg",
+                    "original_dimensions": {"width": 2048, "height": 1536},
+                    "attribution": "(c) Иван, CC BY",
+                    "license_code": "cc-by"
+                  }]
+                }
+              ]
+            }
+            """.trimIndent()
+        val photos =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                json,
+                5,
+                scientificName = "Parus major",
+                acceptedName = "Parus major",
+                expectedTaxonId = 203153,
+            )
+        assertTrue(photos.isEmpty())
+    }
+
+    @Test
+    fun parseWikimediaGallery_rejectsPlantsOtherBirdsAndAudio() {
+        val json =
+            """
+            {
+              "query": {
+                "pages": {
+                  "1": {
+                    "title": "File:2022-11-30 Meisenbirne.jpg",
+                    "categories": [{"title": "Category:Pears"}, {"title": "Category:Parus major"}],
+                    "imageinfo": [{
+                      "thumburl": "https://upload.wikimedia.org/pear.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 900,
+                      "url": "https://upload.wikimedia.org/pear-full.jpg",
+                      "width": 3898,
+                      "height": 2192,
+                      "mime": "image/jpeg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY-SA 4.0"}
+                      }
+                    }]
+                  },
+                  "2": {
+                    "title": "File:Kessel Weerdbeemden Pimpelmees.jpg",
+                    "categories": [{"title": "Category:Parus major"}],
+                    "imageinfo": [{
+                      "thumburl": "https://upload.wikimedia.org/blue.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1067,
+                      "url": "https://upload.wikimedia.org/blue-full.jpg",
+                      "width": 5184,
+                      "height": 3456,
+                      "mime": "image/jpeg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY 2.0"}
+                      }
+                    }]
+                  },
+                  "3": {
+                    "title": "File:Parus major song.ogg",
+                    "imageinfo": [{
+                      "url": "https://upload.wikimedia.org/song.ogg",
+                      "width": 0,
+                      "height": 0,
+                      "mime": "application/ogg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY-SA 4.0"}
+                      }
+                    }]
+                  },
+                  "4": {
+                    "title": "File:Parus major male.jpg",
+                    "imageinfo": [{
+                      "thumburl": "https://upload.wikimedia.org/bird.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1067,
+                      "url": "https://upload.wikimedia.org/bird-full.jpg",
+                      "width": 3200,
+                      "height": 2133,
+                      "mime": "image/jpeg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY-SA 4.0"}
+                      }
+                    }]
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5, "Parus major", "Большая синица")
+        assertEquals(1, photos.size)
+        assertEquals("https://upload.wikimedia.org/bird.jpg", photos[0].url)
     }
 }

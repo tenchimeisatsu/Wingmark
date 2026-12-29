@@ -30,6 +30,7 @@ class SpeciesIllustrationSource
         fun fetchGallery(
             scientificName: String,
             limit: Int = 5,
+            commonNameRu: String? = null,
         ): List<SpeciesPhoto> {
             val name = scientificName.trim()
             if (name.isEmpty()) return emptyList()
@@ -39,7 +40,7 @@ class SpeciesIllustrationSource
                 photos.putIfAbsent(photo.url, photo)
             }
             if (photos.values.count { it.isBirdPhoto() } < limit) {
-                fetchWikimediaGallery(name, poolLimit).forEach { photo ->
+                fetchWikimediaGallery(name, poolLimit, commonNameRu).forEach { photo ->
                     photos.putIfAbsent(photo.url, photo)
                 }
             }
@@ -69,25 +70,47 @@ class SpeciesIllustrationSource
             scientificName: String,
             limit: Int,
         ): List<SpeciesPhoto> {
-            val encoded = URLEncoder.encode(scientificName.trim(), StandardCharsets.UTF_8)
+            val taxon = resolveBirdTaxon(scientificName) ?: return emptyList()
+            val photos = LinkedHashMap<String, SpeciesPhoto>()
+            val taxonJson = getJson("https://api.inaturalist.org/v1/taxa/${taxon.id}")
+            if (taxonJson != null) {
+                parseINaturalistTaxonPhotos(
+                    json = taxonJson,
+                    limit = limit,
+                    scientificName = scientificName,
+                    acceptedName = taxon.name,
+                    expectedTaxonId = taxon.id,
+                ).forEach { photo -> photos.putIfAbsent(photo.url, photo) }
+            }
+            if (photos.values.count { it.isBirdPhoto() } >= limit) {
+                return photos.values.toList().withBirdPhotosFirst().take(limit)
+            }
             val perPage = (limit * 3).coerceIn(limit, 30)
             val observationsJson =
                 getJson(
                     "https://api.inaturalist.org/v1/observations" +
-                        "?taxon_name=$encoded&photos=true&quality_grade=research" +
+                        "?taxon_id=${taxon.id}&iconic_taxa=Aves&photos=true&quality_grade=research" +
                         "&photo_license=cc0,cc-by,cc-by-sa" +
                         "&per_page=$perPage&order=desc&order_by=votes",
-                ) ?: return emptyList()
-            return parseINaturalistObservationPhotos(observationsJson, limit)
+                ) ?: return photos.values.toList().withBirdPhotosFirst().take(limit)
+            parseINaturalistObservationPhotos(
+                json = observationsJson,
+                limit = limit,
+                scientificName = scientificName,
+                acceptedName = taxon.name,
+                expectedTaxonId = taxon.id,
+            ).forEach { photo -> photos.putIfAbsent(photo.url, photo) }
+            return photos.values.toList().withBirdPhotosFirst().take(limit)
         }
 
         internal fun fetchWikimediaGallery(
             scientificName: String,
             limit: Int,
+            commonNameRu: String? = null,
         ): List<SpeciesPhoto> {
             val photos = LinkedHashMap<String, SpeciesPhoto>()
             for (category in commonsCategoryNames(scientificName)) {
-                fetchWikimediaCategory(category, limit).forEach { photo ->
+                fetchWikimediaCategory(category, scientificName, commonNameRu, limit).forEach { photo ->
                     photos.putIfAbsent(photo.url, photo)
                 }
                 if (photos.values.count { it.isBirdPhoto() } >= limit) break
@@ -95,19 +118,30 @@ class SpeciesIllustrationSource
             return photos.values.toList().withBirdPhotosFirst().take(limit)
         }
 
+        private fun resolveBirdTaxon(scientificName: String): INaturalistBirdTaxon? {
+            val encoded = URLEncoder.encode(scientificName.trim(), StandardCharsets.UTF_8)
+            val json =
+                getJson(
+                    "https://api.inaturalist.org/v1/taxa?q=$encoded&per_page=10&is_active=true",
+                ) ?: return null
+            return parseBirdTaxon(json, scientificName)
+        }
+
         private fun fetchWikimediaCategory(
             categoryName: String,
+            scientificName: String,
+            commonNameRu: String?,
             limit: Int,
         ): List<SpeciesPhoto> {
             val title = URLEncoder.encode("Category:${categoryName.replace(' ', '_')}", StandardCharsets.UTF_8)
             val url =
                 "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
-                    "&generator=categorymembers&gcmtitle=$title&gcmtype=file&gcmlimit=${limit.coerceAtLeast(8)}" +
-                    "&prop=imageinfo|categories&cllimit=20" +
+                    "&generator=categorymembers&gcmtitle=$title&gcmtype=file&gcmlimit=40" +
+                    "&prop=imageinfo|categories&cllimit=30" +
                     "&iiprop=url|size|mime|user|extmetadata&iiurlwidth=1600"
             val json = getJson(url) ?: return emptyList()
             if (json.contains("cirrussearch-too-busy-error")) return emptyList()
-            return parseWikimediaGallery(json, limit)
+            return parseWikimediaGallery(json, limit, scientificName, commonNameRu)
         }
 
         private fun fetchWikipediaSummaryJson(
@@ -201,13 +235,36 @@ class SpeciesIllustrationSource
             internal fun commonsCategoryNames(scientificName: String): List<String> {
                 val name = scientificName.trim()
                 if (name.isEmpty()) return emptyList()
-                val synonym =
-                    when (name.lowercase()) {
-                        "leucogeranus leucogeranus" -> "Grus leucogeranus"
-                        "ketupa blakistoni" -> "Bubo blakistoni"
-                        else -> null
+                return (listOf(name) + BirdPhotoSubject.speciesSynonyms(name)).distinct()
+            }
+
+            internal fun parseBirdTaxon(
+                json: String,
+                scientificName: String,
+            ): INaturalistBirdTaxon? {
+                val results = JSONObject(json).optJSONArray("results") ?: return null
+                val wanted = scientificName.trim()
+                if (wanted.isEmpty()) return null
+                var fallback: INaturalistBirdTaxon? = null
+                for (index in 0 until results.length()) {
+                    val taxon = results.optJSONObject(index) ?: continue
+                    if (!taxon.optString("iconic_taxon_name").equals("Aves", ignoreCase = true)) continue
+                    val rank = taxon.optString("rank").trim().lowercase()
+                    if (rank != "species" && rank != "subspecies") continue
+                    val id = taxon.optInt("id", 0)
+                    val name = taxon.optString("name").trim()
+                    if (id <= 0 || name.isEmpty()) continue
+                    val matched = taxon.optString("matched_term").trim()
+                    val parsed = INaturalistBirdTaxon(id = id, name = name)
+                    if (name.equals(wanted, ignoreCase = true) && rank == "species") return parsed
+                    if (matched.equals(wanted, ignoreCase = true) && rank == "species" && fallback == null) {
+                        fallback = parsed
                     }
-                return listOfNotNull(name, synonym).distinct()
+                    if (name.equals(wanted, ignoreCase = true) && fallback == null) {
+                        fallback = parsed
+                    }
+                }
+                return fallback
             }
 
             internal fun parseWikiExtract(
@@ -342,6 +399,9 @@ class SpeciesIllustrationSource
             internal fun parseINaturalistTaxonPhotos(
                 json: String,
                 limit: Int,
+                scientificName: String = "",
+                acceptedName: String = scientificName,
+                expectedTaxonId: Int = 0,
             ): List<SpeciesPhoto> {
                 val root = JSONObject(json)
                 val results = root.optJSONArray("results")
@@ -351,12 +411,18 @@ class SpeciesIllustrationSource
                         root.has("taxon_photos") || root.has("id") -> root
                         else -> return emptyList()
                     }
+                if (scientificName.isNotBlank() &&
+                    !taxonMatches(taxon, scientificName, acceptedName.ifBlank { scientificName }, expectedTaxonId)
+                ) {
+                    return emptyList()
+                }
                 val photos = taxon.optJSONArray("taxon_photos") ?: return emptyList()
                 val out = ArrayList<SpeciesPhoto>()
+                val taxonLabel = taxon.optString("name").ifBlank { scientificName }
                 for (index in 0 until photos.length()) {
                     if (out.size >= limit) break
                     val photo = photos.getJSONObject(index).optJSONObject("photo") ?: continue
-                    speciesPhotoFromINaturalist(photo)?.let { out.add(it) }
+                    speciesPhotoFromINaturalist(photo, taxonLabel)?.let { out.add(it) }
                 }
                 return out.withBirdPhotosFirst()
             }
@@ -364,20 +430,46 @@ class SpeciesIllustrationSource
             internal fun parseINaturalistObservationPhotos(
                 json: String,
                 limit: Int,
+                scientificName: String = "",
+                acceptedName: String = scientificName,
+                expectedTaxonId: Int = 0,
             ): List<SpeciesPhoto> {
                 val results = JSONObject(json).optJSONArray("results") ?: return emptyList()
                 val out = ArrayList<SpeciesPhoto>()
                 val seen = HashSet<String>()
                 for (index in 0 until results.length()) {
-                    val photos = results.getJSONObject(index).optJSONArray("photos") ?: continue
-                    if (photos.length() == 0) continue
-                    val photo = photos.getJSONObject(0)
-                    val parsed = speciesPhotoFromINaturalist(photo) ?: continue
+                    if (out.size >= limit) break
+                    val observation = results.getJSONObject(index)
+                    val taxon = observation.optJSONObject("taxon")
+                    if (scientificName.isNotBlank()) {
+                        if (taxon == null ||
+                            !taxonMatches(
+                                taxon,
+                                scientificName,
+                                acceptedName.ifBlank { scientificName },
+                                expectedTaxonId,
+                            )
+                        ) {
+                            continue
+                        }
+                    } else if (taxon != null &&
+                        !taxon.optString("iconic_taxon_name").equals("Aves", ignoreCase = true)
+                    ) {
+                        continue
+                    }
+                    val photos = observation.optJSONArray("photos") ?: continue
+                    val taxonLabel = taxon?.optString("name").orEmpty().ifBlank { scientificName }
+                    var parsed: SpeciesPhoto? = null
+                    for (photoIndex in 0 until photos.length()) {
+                        parsed = speciesPhotoFromINaturalist(photos.getJSONObject(photoIndex), taxonLabel)
+                        if (parsed != null) break
+                    }
+                    val photo = parsed ?: continue
                     val labeled =
-                        if (EggPhotoHint.observationLooksLikeEgg(results.getJSONObject(index))) {
-                            parsed.copy(label = parsed.label.ifBlank { "egg" })
+                        if (EggPhotoHint.observationLooksLikeEgg(observation)) {
+                            photo.copy(label = listOf(photo.label, "egg").filter { it.isNotBlank() }.joinToString(" "))
                         } else {
-                            parsed
+                            photo
                         }
                     if (seen.add(labeled.url)) out.add(labeled)
                 }
@@ -387,6 +479,8 @@ class SpeciesIllustrationSource
             internal fun parseWikimediaGallery(
                 json: String,
                 limit: Int,
+                scientificName: String = "",
+                commonNameRu: String? = null,
             ): List<SpeciesPhoto> {
                 val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages") ?: return emptyList()
                 val out = ArrayList<SpeciesPhoto>()
@@ -395,7 +489,7 @@ class SpeciesIllustrationSource
                     val page = pages.optJSONObject(keys.next()) ?: continue
                     val info = page.optJSONArray("imageinfo")?.optJSONObject(0) ?: continue
                     val mime = info.optString("mime").trim().lowercase()
-                    if (mime.contains("svg") || mime.contains("tiff") || mime == "image/gif") continue
+                    if (mime.isNotEmpty() && !BirdPhotoSubject.isStillPhotoMime(mime)) continue
                     val imageUrl = commonsDisplayUrl(info) ?: continue
                     val meta = info.optJSONObject("extmetadata")
                     val artist =
@@ -405,6 +499,13 @@ class SpeciesIllustrationSource
                         meta?.optJSONObject("LicenseShortName")?.optString("value")?.trim().orEmpty()
                     val pageTitle = page.optString("title").removePrefix("File:")
                     val categories = wikimediaCategoryText(page)
+                    val combined = listOf(pageTitle, categories).filter { it.isNotBlank() }.joinToString(" ")
+                    if (BirdPhotoSubject.isUnsuitable(combined)) continue
+                    if (scientificName.isNotBlank() &&
+                        !BirdPhotoSubject.depictsSpecies(pageTitle, scientificName, commonNameRu)
+                    ) {
+                        continue
+                    }
                     val photo =
                         SpeciesPhoto(
                             url = imageUrl,
@@ -417,16 +518,44 @@ class SpeciesIllustrationSource
                                 } else {
                                     null
                                 },
-                            label = listOf(pageTitle, categories).filter { it.isNotBlank() }.joinToString(" "),
+                            label = combined,
                         )
-                    if (photo.hasOpenCredit() && !isUnsuitableCommonsSubject(photo.label)) out.add(photo)
+                    if (photo.hasOpenCredit()) out.add(photo)
                 }
                 return out.withBirdPhotosFirst().take(limit)
             }
 
-            private fun speciesPhotoFromINaturalist(photo: JSONObject): SpeciesPhoto? {
+            private fun taxonMatches(
+                taxon: JSONObject,
+                scientificName: String,
+                acceptedName: String,
+                expectedTaxonId: Int,
+            ): Boolean {
+                val ancestors = ArrayList<Int>()
+                val ancestorIds = taxon.optJSONArray("ancestor_ids")
+                if (ancestorIds != null) {
+                    for (index in 0 until ancestorIds.length()) {
+                        ancestors.add(ancestorIds.optInt(index))
+                    }
+                }
+                return BirdPhotoSubject.matchesINaturalistTaxon(
+                    taxonName = taxon.optString("name"),
+                    taxonRank = taxon.optString("rank"),
+                    iconicTaxonName = taxon.optString("iconic_taxon_name"),
+                    taxonId = taxon.optInt("id", 0),
+                    ancestorIds = ancestors,
+                    expectedTaxonId = expectedTaxonId,
+                    scientificName = scientificName,
+                    acceptedName = acceptedName,
+                )
+            }
+
+            private fun speciesPhotoFromINaturalist(
+                photo: JSONObject,
+                taxonLabel: String = "",
+            ): SpeciesPhoto? {
                 val url = iNaturalistOriginalUrl(photo) ?: return null
-                if (!hasMinLongSide(photo.optJSONObject("original_dimensions"), INATURALIST_MIN_LONG_SIDE)) {
+                if (!hasUsableINaturalistFrame(photo.optJSONObject("original_dimensions"))) {
                     return null
                 }
                 val attribution = photo.optString("attribution").trim()
@@ -443,6 +572,7 @@ class SpeciesIllustrationSource
                 return parsed.takeIf { it.hasOpenCredit() }?.copy(
                     label =
                         listOf(
+                            taxonLabel,
                             photo.optString("native_page_url"),
                             url,
                         ).filter { it.isNotBlank() }.joinToString(" "),
@@ -465,32 +595,29 @@ class SpeciesIllustrationSource
             private fun isOpenINaturalistUrl(url: String): Boolean =
                 url.startsWith("http") && url.contains("inaturalist-open-data")
 
-            private fun hasMinLongSide(
-                dimensions: JSONObject?,
-                minLongSide: Int,
-            ): Boolean {
+            private fun hasUsableINaturalistFrame(dimensions: JSONObject?): Boolean {
                 if (dimensions == null) return false
-                val width = dimensions.optInt("width", 0)
-                val height = dimensions.optInt("height", 0)
-                return maxOf(width, height) >= minLongSide
+                return BirdPhotoSubject.hasUsableFrame(
+                    width = dimensions.optInt("width", 0),
+                    height = dimensions.optInt("height", 0),
+                    minLongSide = INATURALIST_MIN_LONG_SIDE,
+                )
             }
 
             private fun commonsDisplayUrl(info: JSONObject): String? {
                 val width = info.optInt("width", 0)
                 val height = info.optInt("height", 0)
-                val originalLong = maxOf(width, height)
-                if (originalLong < COMMONS_MIN_LONG_SIDE) return null
+                if (!BirdPhotoSubject.hasUsableFrame(width, height, COMMONS_MIN_LONG_SIDE)) return null
                 val thumb = info.optString("thumburl").trim()
-                val thumbLong = maxOf(info.optInt("thumbwidth", 0), info.optInt("thumbheight", 0))
-                if (thumb.startsWith("http") && thumbLong >= COMMONS_MIN_LONG_SIDE) return thumb
+                val thumbWidth = info.optInt("thumbwidth", 0)
+                val thumbHeight = info.optInt("thumbheight", 0)
+                if (thumb.startsWith("http") &&
+                    BirdPhotoSubject.hasUsableFrame(thumbWidth, thumbHeight, COMMONS_MIN_LONG_SIDE)
+                ) {
+                    return thumb
+                }
                 val full = info.optString("url").trim()
                 return full.takeIf { it.startsWith("http") }
-            }
-
-            private fun isUnsuitableCommonsSubject(label: String): Boolean {
-                val key = label.lowercase()
-                val skip = listOf(" map", "maps", "карта", "range map", "distribution map", "locator", "diagram", "схем")
-                return skip.any { key.contains(it) }
             }
 
             private fun wikimediaCategoryText(page: JSONObject): String {
@@ -509,3 +636,8 @@ class SpeciesIllustrationSource
                 value.replace(Regex("<[^>]*>"), " ").replace("&nbsp;", " ").replace(Regex("\\s+"), " ").trim()
         }
     }
+
+internal data class INaturalistBirdTaxon(
+    val id: Int,
+    val name: String,
+)
