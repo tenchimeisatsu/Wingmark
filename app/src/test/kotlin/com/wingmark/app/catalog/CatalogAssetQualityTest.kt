@@ -27,6 +27,7 @@ class CatalogAssetQualityTest {
             val description = item.getString("description_short")
             assertFalse(description.contains("checklist"))
             assertTrue(description.contains(item.getString("common_name_ru")))
+            assertEquals(null, handbookBlurb(description))
             val scientific = item.getString("scientific_name")
             val id = item.getString("id")
             assertTrue(ids.add(id))

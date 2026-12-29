@@ -35,7 +35,7 @@ fun ConfidenceChip(
         color = containerColor,
     ) {
         WingmarkText(
-            text = "$clamped% · это подсказка",
+            text = "совпадение $clamped%",
             style =
                 WingmarkTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.SemiBold,
