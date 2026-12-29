@@ -19,6 +19,7 @@ import com.wingmark.core.model.Sighting
 import com.wingmark.core.model.Species
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class SpeciesDetailViewModel
@@ -69,6 +71,9 @@ class SpeciesDetailViewModel
         private val _photos = MutableStateFlow<List<SpeciesPhoto>>(emptyList())
         val photos: StateFlow<List<SpeciesPhoto>> = _photos.asStateFlow()
 
+        private val _photosLoading = MutableStateFlow(true)
+        val photosLoading: StateFlow<Boolean> = _photosLoading.asStateFlow()
+
         private val _article = MutableStateFlow<SpeciesReferenceArticle?>(null)
         val article: StateFlow<SpeciesReferenceArticle?> = _article.asStateFlow()
 
@@ -78,8 +83,26 @@ class SpeciesDetailViewModel
         init {
             viewModelScope.launch {
                 val loaded = getSpeciesUseCase(speciesId)
-                if (loaded != null) {
-                    val gallery = referenceLoader.loadGallery(loaded.scientificName, loaded.commonNameRu)
+                if (loaded == null) {
+                    _photosLoading.value = false
+                    _referenceLoading.value = false
+                    return@launch
+                }
+                withContext(Dispatchers.IO) {
+                    referenceLoader.peekGallery(loaded.scientificName)
+                }?.let { cached ->
+                    _photos.value = cached
+                    _photosLoading.value = false
+                }
+                withContext(Dispatchers.IO) {
+                    referenceLoader.peekArticle(loaded.scientificName)
+                }?.let { cached ->
+                    _article.value = SpeciesFieldGuide.shorten(cached)
+                    _referenceLoading.value = false
+                }
+                launch {
+                    val gallery =
+                        referenceLoader.loadGallery(loaded.scientificName, loaded.commonNameRu)
                     _photos.value = gallery
                     gallery.coverPhoto()?.let { photo ->
                         illustrationDiskCache.rememberRemotePhoto(loaded.scientificName, photo)
@@ -90,11 +113,16 @@ class SpeciesDetailViewModel
                             overwrite = replaceThumbnail,
                         )
                     }
-                    _article.value =
-                        referenceLoader.loadReferenceArticle(loaded.scientificName)
-                            ?.let(SpeciesFieldGuide::shorten)
+                    _photosLoading.value = false
                 }
-                _referenceLoading.value = false
+                launch {
+                    _article.value =
+                        referenceLoader.loadReferenceArticle(
+                            loaded.scientificName,
+                            loaded.commonNameRu,
+                        )?.let(SpeciesFieldGuide::shorten)
+                    _referenceLoading.value = false
+                }
             }
         }
     }

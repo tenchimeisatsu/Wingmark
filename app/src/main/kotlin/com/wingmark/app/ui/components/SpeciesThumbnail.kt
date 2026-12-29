@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import coil.compose.SubcomposeAsyncImage
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -56,15 +55,16 @@ fun SpeciesThumbnail(
     scientificName: String? = null,
     onCreditChange: ((SpeciesPhoto?) -> Unit)? = null,
     placeholderSize: Dp = 28.dp,
+    allowRemoteResolve: Boolean = true,
 ) {
     val diskCache = rememberOptionalSpeciesIllustrationDiskCache()
     val scope = rememberCoroutineScope()
-    val resolved = rememberResolvedSpeciesThumbnail(speciesId, scientificName, diskCache)
+    val resolved = rememberResolvedSpeciesThumbnail(speciesId, scientificName, diskCache, allowRemoteResolve)
     val localFile = resolved.localFile
     val remotePhoto = resolved.remotePhoto
     val resolvingRemote = resolved.resolvingRemote
     // Показываем кадр только вместе с автором и открытой лицензией.
-    val model = localFile ?: remotePhoto?.url
+    val model = localFile ?: remotePhoto?.previewUrl()
     val credit = resolved.credit
     LaunchedEffect(credit) {
         onCreditChange?.invoke(credit)
@@ -93,9 +93,6 @@ fun SpeciesThumbnail(
         val widthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
         val heightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
         when {
-            model == null && resolvingRemote -> {
-                WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
-            }
             model == null -> {
                 SpeciesThumbnailPlaceholder(modifier = Modifier.size(placeholderSize))
             }
@@ -122,13 +119,8 @@ fun SpeciesThumbnail(
                                                 cache.hasLocalImage(speciesId)
                                             }
                                         if (alreadySaved) return@launch
-                                        val bitmap =
-                                            withContext(Dispatchers.Default) {
-                                                result.drawable.toBitmap()
-                                            }
-                                        cache.persistFromBitmap(
+                                        cache.persistFromUrl(
                                             speciesId = speciesId,
-                                            bitmap = bitmap,
                                             photo = photo,
                                         )
                                     }
@@ -170,6 +162,7 @@ fun SpeciesThumbnail(
     contentScale: ContentScale = ContentScale.Crop,
     onCreditChange: ((SpeciesPhoto?) -> Unit)? = null,
     placeholderSize: Dp = 28.dp,
+    allowRemoteResolve: Boolean = true,
 ) {
     SpeciesThumbnail(
         speciesId = species.id,
@@ -181,6 +174,7 @@ fun SpeciesThumbnail(
         contentScale = contentScale,
         onCreditChange = onCreditChange,
         placeholderSize = placeholderSize,
+        allowRemoteResolve = allowRemoteResolve,
     )
 }
 
@@ -196,6 +190,7 @@ internal fun rememberResolvedSpeciesThumbnail(
     speciesId: String,
     scientificName: String?,
     diskCache: SpeciesIllustrationDiskCache? = rememberOptionalSpeciesIllustrationDiskCache(),
+    allowRemoteResolve: Boolean = true,
 ): ResolvedSpeciesThumbnail {
     val localCredit =
         remember(speciesId) {
@@ -214,7 +209,7 @@ internal fun rememberResolvedSpeciesThumbnail(
     var resolvingRemote by remember(speciesId, scientificName) {
         mutableStateOf(localFile == null && cachedRemote == null)
     }
-    LaunchedEffect(speciesId, scientificName) {
+    LaunchedEffect(speciesId, scientificName, allowRemoteResolve) {
         if (localFile != null) {
             resolvingRemote = false
             return@LaunchedEffect
@@ -224,7 +219,7 @@ internal fun rememberResolvedSpeciesThumbnail(
             resolvingRemote = false
             return@LaunchedEffect
         }
-        if (remotePhoto == null) {
+        if (remotePhoto == null && allowRemoteResolve) {
             resolvingRemote = true
             remotePhoto = diskCache.resolveRemotePhoto(name, speciesId)
         }

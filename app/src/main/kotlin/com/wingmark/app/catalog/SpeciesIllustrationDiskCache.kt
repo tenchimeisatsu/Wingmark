@@ -7,7 +7,9 @@ import android.os.Build
 import com.wingmark.core.database.dao.SpeciesDao
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -27,9 +29,11 @@ class SpeciesIllustrationDiskCache
         private val speciesDao: SpeciesDao,
         private val okHttpClient: OkHttpClient,
         private val illustrationSource: SpeciesIllustrationSource,
+        private val remoteCache: SpeciesRemoteCache,
     ) {
         private val remotePhotoCache = ConcurrentHashMap<String, SpeciesPhoto>()
-        private val resolveSemaphore = Semaphore(1)
+        private val resolveSemaphore = Semaphore(3)
+        private val resolveLocks = ConcurrentHashMap<String, Mutex>()
         private val downloadedBytes = AtomicLong(0)
 
         fun consumeDownloadedBytes(): Long = downloadedBytes.getAndSet(0)
@@ -67,8 +71,11 @@ class SpeciesIllustrationDiskCache
                 file
             }
 
-        fun peekRemotePhoto(scientificName: String): SpeciesPhoto? =
-            remotePhotoCache[scientificName.trim()]?.takeIf { it.isBirdPhoto() }
+        fun peekRemotePhoto(scientificName: String): SpeciesPhoto? {
+            val name = scientificName.trim()
+            remotePhotoCache[name]?.takeIf { it.isBirdPhoto() }?.let { return it }
+            return remoteCache.readCover(name)
+        }
 
         fun rememberRemotePhoto(
             scientificName: String,
@@ -77,6 +84,7 @@ class SpeciesIllustrationDiskCache
             val name = scientificName.trim()
             if (name.isNotEmpty() && photo.isBirdPhoto()) {
                 remotePhotoCache[name] = photo
+                remoteCache.writeCover(name, photo)
             }
         }
 
@@ -102,21 +110,35 @@ class SpeciesIllustrationDiskCache
             withContext(Dispatchers.IO) {
                 val name = scientificName.trim()
                 if (name.isEmpty()) return@withContext null
-                remotePhotoCache[name]?.let { return@withContext it }
-                resolveSemaphore.withPermit {
-                    remotePhotoCache[name]?.let { return@withPermit it }
-                    val commonNameRu = speciesId?.let { speciesDao.getById(it)?.commonNameRu }
-                    val photo =
-                        illustrationSource.fetchGallery(
-                            scientificName = name,
-                            limit = 5,
-                            commonNameRu = commonNameRu,
-                        ).coverPhoto()
-                    if (photo != null && photo.isBirdPhoto()) {
+                peekRemotePhoto(name)?.let { photo ->
+                    remotePhotoCache[name] = photo
+                    return@withContext photo
+                }
+                val lock = resolveLocks.getOrPut(name) { Mutex() }
+                lock.withLock {
+                    peekRemotePhoto(name)?.let { photo ->
                         remotePhotoCache[name] = photo
-                        photo
-                    } else {
-                        null
+                        return@withLock photo
+                    }
+                    resolveSemaphore.withPermit {
+                        peekRemotePhoto(name)?.let { photo ->
+                            remotePhotoCache[name] = photo
+                            return@withPermit photo
+                        }
+                        val commonNameRu = speciesId?.let { speciesDao.getById(it)?.commonNameRu }
+                        val photo =
+                            illustrationSource.fetchGallery(
+                                scientificName = name,
+                                limit = 1,
+                                commonNameRu = commonNameRu,
+                            ).coverPhoto()
+                        if (photo != null && photo.isBirdPhoto()) {
+                            remotePhotoCache[name] = photo
+                            remoteCache.writeCover(name, photo)
+                            photo
+                        } else {
+                            null
+                        }
                     }
                 }
             }

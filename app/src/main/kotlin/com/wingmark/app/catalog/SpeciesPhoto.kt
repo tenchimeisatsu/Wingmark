@@ -28,6 +28,35 @@ data class SpeciesPhoto(
     fun isEggPhoto(): Boolean = EggPhotoHint.matches(url, sourceUrl, label)
 
     fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto() && !BirdPhotoSubject.isUnsuitable(label)
+
+    /** Крупный кадр для карточки и полного просмотра. */
+    fun galleryUrl(): String = url
+
+    /** Меньший файл для списка и мелких превью. */
+    fun previewUrl(): String = SpeciesPhotoUrls.previewUrl(url)
+}
+
+/** Подмена URL на превью без повторного поиска источника. */
+object SpeciesPhotoUrls {
+    private val iNaturalistSize = Regex("/(original|large)\\.", RegexOption.IGNORE_CASE)
+    private val commonsThumbWidth = Regex("/(\\d+)px-", RegexOption.IGNORE_CASE)
+
+    fun previewUrl(url: String): String {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return trimmed
+        if (trimmed.contains("inaturalist-open-data", ignoreCase = true)) {
+            return trimmed.replace(iNaturalistSize, "/medium.")
+        }
+        if (trimmed.contains("upload.wikimedia.org", ignoreCase = true)) {
+            return commonsThumbWidth.replace(trimmed) { match ->
+                val width = match.groupValues[1].toIntOrNull() ?: return@replace match.value
+                if (width > COMMONS_PREVIEW_WIDTH) "/${COMMONS_PREVIEW_WIDTH}px-" else match.value
+            }
+        }
+        return trimmed
+    }
+
+    internal const val COMMONS_PREVIEW_WIDTH = 480
 }
 
 internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {

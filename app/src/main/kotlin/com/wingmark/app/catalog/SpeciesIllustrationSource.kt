@@ -5,6 +5,8 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,9 +19,12 @@ class SpeciesIllustrationSource
     @Inject
     constructor(
         private val okHttpClient: OkHttpClient,
+        private val remoteCache: SpeciesRemoteCache,
     ) {
         private val inaturalistLock = Any()
         private var lastINaturalistRequestAt = 0L
+        private val wikimediaSlots = Semaphore(WIKIMEDIA_PARALLELISM)
+        private val taxonMemory = ConcurrentHashMap<String, INaturalistBirdTaxon>()
 
         fun resolveRemoteImageUrl(scientificName: String): String? {
             val name = scientificName.trim()
@@ -34,7 +39,7 @@ class SpeciesIllustrationSource
         ): List<SpeciesPhoto> {
             val name = scientificName.trim()
             if (name.isEmpty()) return emptyList()
-            val poolLimit = (limit * 2).coerceAtLeast(8)
+            val poolLimit = (limit + 2).coerceAtLeast(limit)
             val photos = LinkedHashMap<String, SpeciesPhoto>()
             fetchINaturalistGallery(name, poolLimit).forEach { photo ->
                 photos.putIfAbsent(photo.url, photo)
@@ -57,9 +62,16 @@ class SpeciesIllustrationSource
             )
         }
 
-        fun fetchReferenceArticle(scientificName: String): SpeciesReferenceArticle? {
+        fun fetchReferenceArticle(
+            scientificName: String,
+            commonNameRu: String? = null,
+        ): SpeciesReferenceArticle? {
             val name = scientificName.trim()
             if (name.isEmpty()) return null
+            val russianTitle = commonNameRu?.trim().orEmpty()
+            if (russianTitle.isNotEmpty()) {
+                parseWikiArticle(queryWikipediaExtract(russianTitle, "ru"), "ru")?.let { return it }
+            }
             parseWikiArticle(fetchWikipediaExtractJson(name, "ru"), "ru")?.let { return it }
             parseWikiArticle(fetchWikipediaExtractJson(name, "en"), "en")?.let { return it }
             parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")?.toArticle()?.let { return it }
@@ -85,7 +97,7 @@ class SpeciesIllustrationSource
             if (photos.values.count { it.isBirdPhoto() } >= limit) {
                 return photos.values.toList().withBirdPhotosFirst().take(limit)
             }
-            val perPage = (limit * 3).coerceIn(limit, 30)
+            val perPage = (limit + 2).coerceIn(limit.coerceAtLeast(4), 10)
             val observationsJson =
                 getJson(
                     "https://api.inaturalist.org/v1/observations" +
@@ -119,12 +131,21 @@ class SpeciesIllustrationSource
         }
 
         private fun resolveBirdTaxon(scientificName: String): INaturalistBirdTaxon? {
-            val encoded = URLEncoder.encode(scientificName.trim(), StandardCharsets.UTF_8)
+            val name = scientificName.trim()
+            taxonMemory[name]?.let { return it }
+            remoteCache.readTaxon(name)?.let { cached ->
+                taxonMemory[name] = cached
+                return cached
+            }
+            val encoded = URLEncoder.encode(name, StandardCharsets.UTF_8)
             val json =
                 getJson(
                     "https://api.inaturalist.org/v1/taxa?q=$encoded&per_page=10&is_active=true",
                 ) ?: return null
-            return parseBirdTaxon(json, scientificName)
+            val taxon = parseBirdTaxon(json, name) ?: return null
+            taxonMemory[name] = taxon
+            remoteCache.writeTaxon(name, taxon)
+            return taxon
         }
 
         private fun fetchWikimediaCategory(
@@ -199,7 +220,20 @@ class SpeciesIllustrationSource
         private fun getJson(url: String): String? {
             if (url.contains("api.inaturalist.org")) {
                 waitForINaturalistSlot()
+                return executeGet(url)
             }
+            if (url.contains("wikipedia.org") || url.contains("wikimedia.org")) {
+                wikimediaSlots.acquire()
+                try {
+                    return executeGet(url)
+                } finally {
+                    wikimediaSlots.release()
+                }
+            }
+            return executeGet(url)
+        }
+
+        private fun executeGet(url: String): String? {
             val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
             return try {
                 okHttpClient.newCall(request).execute().use { response ->
@@ -229,6 +263,7 @@ class SpeciesIllustrationSource
             const val USER_AGENT =
                 "Wingmark/1.0 (Android; species illustrations; https://github.com/tenchimeisatsu/Wingmark; Wikimedia/iNaturalist)"
             private const val INATURALIST_MIN_INTERVAL_MS = 1_100L
+            private const val WIKIMEDIA_PARALLELISM = 3
             internal const val INATURALIST_MIN_LONG_SIDE = 1280
             internal const val COMMONS_MIN_LONG_SIDE = 1600
 
@@ -637,7 +672,7 @@ class SpeciesIllustrationSource
         }
     }
 
-internal data class INaturalistBirdTaxon(
+data class INaturalistBirdTaxon(
     val id: Int,
     val name: String,
 )

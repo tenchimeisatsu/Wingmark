@@ -65,6 +65,7 @@ fun SpeciesDetailScreen(
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val photos by viewModel.photos.collectAsStateWithLifecycle()
+    val photosLoading by viewModel.photosLoading.collectAsStateWithLifecycle()
     val article by viewModel.article.collectAsStateWithLifecycle()
     val referenceLoading by viewModel.referenceLoading.collectAsStateWithLifecycle()
 
@@ -72,6 +73,7 @@ fun SpeciesDetailScreen(
         species = species,
         sightings = sightings,
         photos = photos,
+        photosLoading = photosLoading,
         article = article,
         referenceLoading = referenceLoading,
         mapProvider = viewModel.mapProvider,
@@ -88,6 +90,7 @@ fun SpeciesDetailContent(
     species: Species?,
     sightings: List<Sighting>,
     photos: List<SpeciesPhoto>,
+    photosLoading: Boolean,
     article: SpeciesReferenceArticle?,
     referenceLoading: Boolean,
     mapProvider: MapProvider,
@@ -132,7 +135,7 @@ fun SpeciesDetailContent(
                         SpeciesPhotoGallery(
                             species = species,
                             photos = photos,
-                            loading = referenceLoading,
+                            loading = photosLoading,
                         )
                     }
                     item {

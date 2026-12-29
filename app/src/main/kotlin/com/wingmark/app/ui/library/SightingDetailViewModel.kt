@@ -14,11 +14,13 @@ import com.wingmark.core.model.Species
 import com.wingmark.core.model.WeatherSnapshot
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SightingDetailUiState(
     val sighting: Sighting? = null,
@@ -66,8 +68,21 @@ class SightingDetailViewModel
                         isLoading = false,
                     )
                 }
+                val loadedSpecies = species
+                loadedSpecies?.let { loaded ->
+                    withContext(Dispatchers.IO) {
+                        referenceLoader.peekGallery(loaded.scientificName)
+                    }?.let { cached ->
+                        _uiState.update {
+                            it.copy(
+                                photos = cached,
+                                photosLoading = false,
+                            )
+                        }
+                    }
+                }
                 val gallery =
-                    species?.let { loaded ->
+                    loadedSpecies?.let { loaded ->
                         runCatching {
                             referenceLoader.loadGallery(loaded.scientificName, loaded.commonNameRu)
                         }.getOrDefault(emptyList())

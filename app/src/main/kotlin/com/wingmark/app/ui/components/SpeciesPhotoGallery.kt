@@ -70,7 +70,7 @@ fun SpeciesPhotoGallery(
                             .height(galleryHeight),
                 ) { page ->
                     GalleryImage(
-                        url = photos[page].url,
+                        url = photos[page].galleryUrl(),
                         contentDescription = species.commonNameRu,
                         modifier =
                             Modifier
@@ -104,17 +104,18 @@ fun SpeciesPhotoGallery(
                 }
             }
             loading -> {
-                Box(
+                SpeciesThumbnail(
+                    species = species,
                     modifier =
                         Modifier
                             .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
                             .fillMaxWidth()
-                            .height(galleryHeight)
-                            .background(WingmarkTheme.colors.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    WingmarkLoadingIndicator()
-                }
+                            .height(galleryHeight),
+                    shape = SpeciesThumbnailShape.RoundedRect,
+                    contentScale = ContentScale.Crop,
+                    placeholderSize = 88.dp,
+                    allowRemoteResolve = false,
+                )
             }
             else -> {
                 var fallbackCredit by remember(species.id) {
@@ -174,7 +175,7 @@ fun SpeciesPhotoGallery(
                     modifier = Modifier.fillMaxSize(),
                 ) { page ->
                     ZoomableGalleryImage(
-                        url = photos[page].url,
+                        url = photos[page].galleryUrl(),
                         contentDescription = species.commonNameRu,
                     )
                 }
