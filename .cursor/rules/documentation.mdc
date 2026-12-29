@@ -1,0 +1,31 @@
+---
+description: Правила обновления документации Wingmark (docs/, README)
+globs: docs/**/*.md,README.md,README.en.md,CHANGELOG.md,AGENTS.md,CONTRIBUTING.md,CONTRIBUTING.en.md
+alwaysApply: false
+---
+
+# Документация Wingmark
+
+Полные правила: [docs/DOCS_GUIDE.md](../../docs/DOCS_GUIDE.md).
+
+## Когда править
+
+- Пользователь явно просит обновить docs — или задача **целиком** про документацию либо подготовку репозитория к публикации.
+- Иначе **не** трогать `docs/`, корневой `README.md`, `README.en.md`, `CHANGELOG.md`, `AGENTS.md` после обычных фич.
+
+## Куда писать
+
+- Продукт / scope → `docs/PRD.md`
+- Экраны и routes → `docs/SCREENS_AND_FLOWS.md` (сверять с `Routes.kt`)
+- Архитектура и потоки → `docs/ARCHITECTURE.md`
+- Дерево репозитория → `docs/PROJECT_STRUCTURE.md` (только фактические Gradle-модули)
+- Room → `docs/DATABASE.md`
+- Внешние API → `docs/INTEGRATIONS.md`
+- Релиз → `CHANGELOG.md`
+- Сборка и участие → `README.md`, `CONTRIBUTING.md`
+
+## Антипаттерны
+
+- Не дублировать одну таблицу в PRD и ARCHITECTURE.
+- Не описывать `:feature:*` как существующие, пока их нет в `settings.gradle.kts`.
+- Не коммитить ключи и секреты в markdown.

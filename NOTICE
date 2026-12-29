@@ -1,0 +1,101 @@
+Wingmark
+Copyright © 2026 Artyom Kondratyev
+
+This file lists third-party software and data used by Wingmark.
+The Wingmark source code is licensed under the GNU General Public License v3.0.
+See LICENSE.
+
+Этот файл перечисляет сторонние программы и данные, которые использует Wingmark.
+Исходный код Wingmark распространяется на условиях GNU GPL v3. См. LICENSE.
+
+================================================================
+Third-party software in the application
+Сторонние библиотеки в приложении
+================================================================
+
+The following components are used under the Apache License 2.0.
+A copy of Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+- AndroidX Core, Activity, Compose, Navigation, Room, DataStore, Lifecycle, WorkManager
+- Material Icons
+- Dagger Hilt
+- Kotlin and kotlinx.coroutines
+- OkHttp
+- Coil
+- osmdroid
+
+org.json 20240303 is in the public domain.
+
+Location uses the Android platform LocationManager. Google Play services
+are not included.
+
+JUnit, Robolectric, Turbine, MockWebServer and AndroidX Test are used only
+for tests and are not packaged in the APK.
+
+================================================================
+Maps and place names
+Карты и названия мест
+================================================================
+
+Map tiles: © OpenStreetMap contributors.
+Data licence: Open Database License (ODbL)
+https://www.openstreetmap.org/copyright
+
+Place search and reverse geocoding use Nominatim, based on OpenStreetMap data.
+https://nominatim.org/
+
+The offline place list in app/src/main/assets/geo/ru_places.json is taken from
+Wikidata city coordinates and is available under CC0.
+https://www.wikidata.org/
+
+================================================================
+Weather
+Погода
+================================================================
+
+Weather data by Open-Meteo.com, licensed under CC BY 4.0.
+https://open-meteo.com/
+https://creativecommons.org/licenses/by/4.0/
+
+================================================================
+Species photos and Wikipedia notes
+Фото видов и справка Wikipedia
+================================================================
+
+Species photos are downloaded at runtime from iNaturalist and Wikimedia Commons.
+Wingmark shows a photo only when the file has an author and an open licence:
+CC0, public domain, CC BY or CC BY-SA. Files without a clear licence, and
+licences with NC or ND restrictions, are not shown.
+
+Short species notes are loaded from Wikipedia and may be shortened in the app.
+Wikipedia text is available under CC BY-SA:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+================================================================
+Song identification
+Определение по пению
+================================================================
+
+If no custom identification URL is set, Wingmark sends the recording to the
+public WildEcho service: https://wildecho.arunrajiah.com/
+
+================================================================
+Species catalog
+Каталог видов
+================================================================
+
+The bundled catalog is built from the Wikipedia checklist of birds of Russia
+(CC BY-SA) and Wikidata taxonomy (CC0). Stable species identifiers from the
+1.0 catalog are kept so existing journal entries stay attached to a species.
+Those short ids are internal journal keys, not an eBird taxonomy dump.
+
+Wikipedia checklist: https://en.wikipedia.org/wiki/List_of_birds_of_Russia
+Wikidata: https://www.wikidata.org/
+
+================================================================
+Artwork
+Знак приложения
+================================================================
+
+The swallow mark, launcher icon and README banner were made for Wingmark.
+Copyright © 2026 Artyom Kondratyev.

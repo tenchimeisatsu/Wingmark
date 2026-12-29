@@ -1,0 +1,12 @@
+# Copy to local.properties (gitignored). Do not commit local.properties.
+sdk.dir=/path/to/Android/sdk
+
+# Optional debug keystore. If unset, the default Android SDK debug key is used.
+# wingmark.debugStoreFile=/absolute/path/outside/repo/debug.keystore
+
+# Release signing. Keep the keystore outside the repository. Never commit these values.
+# The same names work as Gradle -P properties. CI uses WINGMARK_RELEASE_* secrets.
+# wingmark.releaseStoreFile=/absolute/path/outside/repo/wingmark-release.jks
+# wingmark.releaseStorePassword=
+# wingmark.releaseKeyAlias=
+# wingmark.releaseKeyPassword=
