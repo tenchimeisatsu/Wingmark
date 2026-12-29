@@ -136,6 +136,7 @@ fun SpeciesPhotoGallery(
                         shape = SpeciesThumbnailShape.RoundedRect,
                         contentScale = ContentScale.Crop,
                         onCreditChange = { fallbackCredit = it },
+                        placeholderSize = 88.dp,
                     )
                     SpeciesPhotoAttribution(
                         credit = fallbackCredit,
@@ -298,7 +299,7 @@ private fun GalleryImage(
         error = {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 WingmarkLogoSilhouette(
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(88.dp),
                     tint = WingmarkTheme.colors.onPrimaryContainer,
                 )
             }

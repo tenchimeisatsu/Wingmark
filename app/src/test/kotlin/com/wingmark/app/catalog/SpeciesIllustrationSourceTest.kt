@@ -1,58 +1,58 @@
 package com.wingmark.app.catalog
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeciesIllustrationSourceTest {
     @Test
-    fun parseSummaryThumbnail_returnsSource() {
+    fun commonsCategoryNames_addsKnownSynonyms() {
+        assertEquals(
+            listOf("Leucogeranus leucogeranus", "Grus leucogeranus"),
+            SpeciesIllustrationSource.commonsCategoryNames("Leucogeranus leucogeranus"),
+        )
+        assertEquals(
+            listOf("Ketupa blakistoni", "Bubo blakistoni"),
+            SpeciesIllustrationSource.commonsCategoryNames("Ketupa blakistoni"),
+        )
+        assertEquals(
+            listOf("Parus major"),
+            SpeciesIllustrationSource.commonsCategoryNames("Parus major"),
+        )
+    }
+
+    @Test
+    fun parseINaturalistObservationPhotos_usesOriginalAndRejectsSmall() {
         val json =
             """
             {
-              "title": "Great tit",
-              "thumbnail": {
-                "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/example.jpg/440px-example.jpg"
-              }
+              "results": [
+                {
+                  "photos": [{
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpeg",
+                    "original_dimensions": {"width": 2048, "height": 1536},
+                    "attribution": "(c) Иван, CC BY",
+                    "license_code": "cc-by"
+                  }]
+                },
+                {
+                  "photos": [{
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2/square.jpeg",
+                    "original_dimensions": {"width": 750, "height": 426},
+                    "attribution": "(c) Пётр, CC BY",
+                    "license_code": "cc-by"
+                  }]
+                }
+              ]
             }
             """.trimIndent()
+        val photos = SpeciesIllustrationSource.parseINaturalistObservationPhotos(json, 5)
+        assertEquals(1, photos.size)
         assertEquals(
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/example.jpg/440px-example.jpg",
-            SpeciesIllustrationSource.parseSummaryThumbnail(json),
+            "https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpeg",
+            photos[0].url,
         )
-    }
-
-    @Test
-    fun parseSummaryThumbnail_missing() {
-        assertNull(SpeciesIllustrationSource.parseSummaryThumbnail("{}"))
-    }
-
-    @Test
-    fun parseSummaryImage_prefersOriginal() {
-        val json =
-            """
-            {
-              "originalimage": {"source": "https://upload.wikimedia.org/original.jpg"},
-              "thumbnail": {"source": "https://upload.wikimedia.org/thumb.jpg"}
-            }
-            """.trimIndent()
-        assertEquals(
-            "https://upload.wikimedia.org/original.jpg",
-            SpeciesIllustrationSource.parseSummaryImage(json),
-        )
-    }
-
-    @Test
-    fun parseINaturalistPhoto_readsMediumUrl() {
-        val json =
-            """
-            {"results":[{"default_photo":{"medium_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg"}}]}
-            """.trimIndent()
-        assertEquals(
-            "https://inaturalist-open-data.s3.amazonaws.com/photos/1/medium.jpg",
-            SpeciesIllustrationSource.parseINaturalistPhoto(json),
-        )
+        assertTrue(photos[0].creditLine.contains("Иван"))
     }
 
     @Test
@@ -78,7 +78,9 @@ class SpeciesIllustrationSourceTest {
               "results": [{
                 "taxon_photos": [{
                   "photo": {
-                    "large_url": "https://example.com/large.jpg",
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg",
+                    "original_dimensions": {"width": 2048, "height": 1365},
                     "attribution": "(c) Иван, CC BY",
                     "license_code": "cc-by"
                   }
@@ -88,7 +90,7 @@ class SpeciesIllustrationSourceTest {
             """.trimIndent()
         val photos = SpeciesIllustrationSource.parseINaturalistTaxonPhotos(json, 5)
         assertEquals(1, photos.size)
-        assertEquals("https://example.com/large.jpg", photos[0].url)
+        assertEquals("https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg", photos[0].url)
         assertTrue(photos[0].creditLine.contains("Иван"))
     }
 
@@ -103,7 +105,12 @@ class SpeciesIllustrationSourceTest {
                     "title": "File:Parus major.jpg",
                     "imageinfo": [{
                       "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1067,
                       "url": "https://upload.wikimedia.org/full.jpg",
+                      "width": 3200,
+                      "height": 2133,
+                      "mime": "image/jpeg",
                       "user": "Author",
                       "extmetadata": {
                         "Artist": {"value": "<a>Автор</a>"},
@@ -133,7 +140,12 @@ class SpeciesIllustrationSourceTest {
                     "title": "File:Parus major eggs.jpg",
                     "imageinfo": [{
                       "thumburl": "https://upload.wikimedia.org/egg.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1200,
                       "url": "https://upload.wikimedia.org/egg-full.jpg",
+                      "width": 2400,
+                      "height": 1800,
+                      "mime": "image/jpeg",
                       "user": "Author",
                       "extmetadata": {
                         "Artist": {"value": "Автор"},
@@ -145,7 +157,12 @@ class SpeciesIllustrationSourceTest {
                     "title": "File:Parus major male.jpg",
                     "imageinfo": [{
                       "thumburl": "https://upload.wikimedia.org/bird.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1200,
                       "url": "https://upload.wikimedia.org/bird-full.jpg",
+                      "width": 2400,
+                      "height": 1800,
+                      "mime": "image/jpeg",
                       "user": "Author",
                       "extmetadata": {
                         "Artist": {"value": "Автор"},
@@ -174,7 +191,12 @@ class SpeciesIllustrationSourceTest {
                     "title": "File:Parus major.jpg",
                     "imageinfo": [{
                       "thumburl": "https://upload.wikimedia.org/thumb.jpg",
+                      "thumbwidth": 1600,
+                      "thumbheight": 1067,
                       "url": "https://upload.wikimedia.org/full.jpg",
+                      "width": 3200,
+                      "height": 2133,
+                      "mime": "image/jpeg",
                       "user": "Author",
                       "extmetadata": {
                         "Artist": {"value": "Автор"},
@@ -197,7 +219,9 @@ class SpeciesIllustrationSourceTest {
               "results": [{
                 "taxon_photos": [{
                   "photo": {
-                    "large_url": "https://example.com/large.jpg",
+                    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/square.jpg",
+                    "original_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg",
+                    "original_dimensions": {"width": 2048, "height": 1365},
                     "attribution": "",
                     "license_code": "cc-by"
                   }

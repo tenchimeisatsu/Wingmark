@@ -54,6 +54,7 @@ fun SpeciesThumbnail(
     contentScale: ContentScale = ContentScale.Crop,
     scientificName: String? = null,
     onCreditChange: ((SpeciesPhoto?) -> Unit)? = null,
+    placeholderSize: Dp = 28.dp,
 ) {
     val diskCache = rememberOptionalSpeciesIllustrationDiskCache()
     val scope = rememberCoroutineScope()
@@ -95,7 +96,7 @@ fun SpeciesThumbnail(
                 WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
             }
             model == null -> {
-                SpeciesThumbnailPlaceholder(modifier = Modifier.size(28.dp))
+                SpeciesThumbnailPlaceholder(modifier = Modifier.size(placeholderSize))
             }
             else -> {
                 SubcomposeAsyncImage(
@@ -150,7 +151,7 @@ fun SpeciesThumbnail(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            SpeciesThumbnailPlaceholder(modifier = Modifier.size(28.dp))
+                            SpeciesThumbnailPlaceholder(modifier = Modifier.size(placeholderSize))
                         }
                     },
                 )
@@ -167,6 +168,7 @@ fun SpeciesThumbnail(
     shape: SpeciesThumbnailShape = SpeciesThumbnailShape.Circle,
     contentScale: ContentScale = ContentScale.Crop,
     onCreditChange: ((SpeciesPhoto?) -> Unit)? = null,
+    placeholderSize: Dp = 28.dp,
 ) {
     SpeciesThumbnail(
         speciesId = species.id,
@@ -177,6 +179,7 @@ fun SpeciesThumbnail(
         shape = shape,
         contentScale = contentScale,
         onCreditChange = onCreditChange,
+        placeholderSize = placeholderSize,
     )
 }
 
