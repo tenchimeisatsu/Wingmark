@@ -105,20 +105,6 @@ fun SettingsContent(
                     )
                 }
             }
-            WingmarkListGroup(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    WingmarkText(
-                        text = "Данные",
-                        style = WingmarkTheme.typography.titleMedium,
-                    )
-                    WingmarkText(
-                        text = "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды и определения по пению.",
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 6.dp),
-                    )
-                }
-            }
         }
     }
 }
