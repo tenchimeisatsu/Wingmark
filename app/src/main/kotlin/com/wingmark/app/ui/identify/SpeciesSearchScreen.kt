@@ -68,7 +68,7 @@ fun SpeciesSearchContent(
             item {
                 WingmarkScreenHeader(
                     title = "Справочник",
-                    subtitle = "Найдите птицу по имени, латыни или семейству",
+                    subtitle = "Найдите птицу по названию, научному названию или семейству",
                 )
             }
             item {
