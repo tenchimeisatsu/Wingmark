@@ -1,0 +1,53 @@
+package com.wingmark.app.catalog
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EggPhotoHintTest {
+    @Test
+    fun matchesEggWordsInTitleAndUrl() {
+        assertTrue(EggPhotoHint.matches("Parus major eggs.jpg"))
+        assertTrue(EggPhotoHint.matches("https://example.com/wiki/File:Яйцо_синицы.jpg"))
+        assertTrue(EggPhotoHint.matches("кладка яиц"))
+        assertFalse(EggPhotoHint.matches("Parus major male.jpg"))
+        assertFalse(EggPhotoHint.matches("eggplant bird.jpg"))
+    }
+
+    @Test
+    fun galleryPutsBirdFirstAndHidesEggOnlyCover() {
+        val egg = photo("https://example.com/egg.jpg", "Great tit eggs")
+        val bird = photo("https://example.com/bird.jpg", "Great tit male")
+        assertEquals(listOf(bird, egg), listOf(egg, bird).withBirdPhotosFirst())
+        assertEquals(bird, listOf(egg, bird).coverPhoto())
+        assertEquals(listOf(bird, egg), listOf(egg, bird).galleryForDisplay())
+        assertTrue(listOf(egg).galleryForDisplay().isEmpty())
+        assertNull(listOf(egg).coverPhoto())
+    }
+
+    @Test
+    fun observationEggAnnotationMarksPhoto() {
+        val observation =
+            JSONObject(
+                """
+                {"annotations":[{"controlled_attribute_id":1,"controlled_value_id":7}]}
+                """.trimIndent(),
+            )
+        assertTrue(EggPhotoHint.observationLooksLikeEgg(observation))
+    }
+
+    private fun photo(
+        url: String,
+        label: String,
+    ): SpeciesPhoto =
+        SpeciesPhoto(
+            url = url,
+            author = "Автор",
+            license = "CC BY 4.0",
+            sourceName = "Wikimedia Commons",
+            label = label,
+        )
+}

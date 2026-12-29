@@ -20,7 +20,7 @@ class SpeciesIllustrationSource
         fun resolveRemoteImageUrl(scientificName: String): String? {
             val name = scientificName.trim()
             if (name.isEmpty()) return null
-            return fetchGallery(name, limit = 1).firstOrNull()?.url
+            return fetchGallery(name, limit = 1).coverPhoto()?.url
         }
 
         fun fetchGallery(
@@ -29,16 +29,17 @@ class SpeciesIllustrationSource
         ): List<SpeciesPhoto> {
             val name = scientificName.trim()
             if (name.isEmpty()) return emptyList()
+            val poolLimit = (limit * 2).coerceAtLeast(8)
             val photos = LinkedHashMap<String, SpeciesPhoto>()
-            fetchINaturalistGallery(name, limit).forEach { photo ->
+            fetchINaturalistGallery(name, poolLimit).forEach { photo ->
                 photos.putIfAbsent(photo.url, photo)
             }
-            if (photos.size < limit) {
-                fetchWikimediaGallery(name, limit).forEach { photo ->
+            if (photos.values.count { it.isBirdPhoto() } < limit) {
+                fetchWikimediaGallery(name, poolLimit).forEach { photo ->
                     photos.putIfAbsent(photo.url, photo)
                 }
             }
-            return photos.values.filter { it.hasOpenCredit() }.take(limit)
+            return photos.values.filter { it.hasOpenCredit() }.withBirdPhotosFirst().take(limit)
         }
 
         fun fetchWikiExtract(scientificName: String): SpeciesWikiExtract? {
@@ -101,7 +102,7 @@ class SpeciesIllustrationSource
             val url =
                 "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
                     "&generator=search&gsrsearch=$query&gsrnamespace=6&gsrlimit=$limit" +
-                    "&prop=imageinfo&iiprop=url|user|extmetadata&iiurlwidth=1280"
+                    "&prop=imageinfo|categories&cllimit=20&iiprop=url|user|extmetadata&iiurlwidth=1280"
             val json = getJson(url) ?: return emptyList()
             return parseWikimediaGallery(json, limit)
         }
@@ -342,7 +343,7 @@ class SpeciesIllustrationSource
                     val photo = photos.getJSONObject(index).optJSONObject("photo") ?: continue
                     speciesPhotoFromINaturalist(photo)?.let { out.add(it) }
                 }
-                return out
+                return out.withBirdPhotosFirst()
             }
 
             internal fun parseINaturalistObservationPhotos(
@@ -353,14 +354,19 @@ class SpeciesIllustrationSource
                 val out = ArrayList<SpeciesPhoto>()
                 val seen = HashSet<String>()
                 for (index in 0 until results.length()) {
-                    if (out.size >= limit) break
                     val photos = results.getJSONObject(index).optJSONArray("photos") ?: continue
                     if (photos.length() == 0) continue
                     val photo = photos.getJSONObject(0)
                     val parsed = speciesPhotoFromINaturalist(photo) ?: continue
-                    if (seen.add(parsed.url)) out.add(parsed)
+                    val labeled =
+                        if (EggPhotoHint.observationLooksLikeEgg(results.getJSONObject(index))) {
+                            parsed.copy(label = parsed.label.ifBlank { "egg" })
+                        } else {
+                            parsed
+                        }
+                    if (seen.add(labeled.url)) out.add(labeled)
                 }
-                return out
+                return out.withBirdPhotosFirst().take(limit)
             }
 
             internal fun parseWikimediaGallery(
@@ -370,7 +376,7 @@ class SpeciesIllustrationSource
                 val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages") ?: return emptyList()
                 val out = ArrayList<SpeciesPhoto>()
                 val keys = pages.keys()
-                while (keys.hasNext() && out.size < limit) {
+                while (keys.hasNext()) {
                     val page = pages.optJSONObject(keys.next()) ?: continue
                     val info = page.optJSONArray("imageinfo")?.optJSONObject(0) ?: continue
                     val thumb = info.optString("thumburl").trim()
@@ -384,6 +390,7 @@ class SpeciesIllustrationSource
                     val license =
                         meta?.optJSONObject("LicenseShortName")?.optString("value")?.trim().orEmpty()
                     val pageTitle = page.optString("title").removePrefix("File:")
+                    val categories = wikimediaCategoryText(page)
                     val photo =
                         SpeciesPhoto(
                             url = imageUrl,
@@ -396,10 +403,11 @@ class SpeciesIllustrationSource
                                 } else {
                                     null
                                 },
+                            label = listOf(pageTitle, categories).filter { it.isNotBlank() }.joinToString(" "),
                         )
                     if (photo.hasOpenCredit()) out.add(photo)
                 }
-                return out
+                return out.withBirdPhotosFirst().take(limit)
             }
 
             private fun speciesPhotoFromINaturalist(photo: JSONObject): SpeciesPhoto? {
@@ -419,7 +427,25 @@ class SpeciesIllustrationSource
                         sourceName = "iNaturalist",
                         sourceUrl = photo.optString("attribution_url").takeIf { it.startsWith("http") },
                     )
-                return parsed.takeIf { it.hasOpenCredit() }
+                return parsed.takeIf { it.hasOpenCredit() }?.copy(
+                    label =
+                        listOf(
+                            photo.optString("native_page_url"),
+                            photo.optString("original_url"),
+                        ).filter { it.isNotBlank() }.joinToString(" "),
+                )
+            }
+
+            private fun wikimediaCategoryText(page: JSONObject): String {
+                val categories = page.optJSONArray("categories") ?: return ""
+                return buildString {
+                    for (index in 0 until categories.length()) {
+                        val title = categories.optJSONObject(index)?.optString("title").orEmpty()
+                        if (title.isBlank()) continue
+                        if (isNotEmpty()) append(' ')
+                        append(title)
+                    }
+                }
             }
 
             private fun stripHtml(value: String): String =

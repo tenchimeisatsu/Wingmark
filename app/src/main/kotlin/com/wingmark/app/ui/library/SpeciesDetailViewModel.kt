@@ -8,6 +8,7 @@ import com.wingmark.app.catalog.SpeciesIllustrationDiskCache
 import com.wingmark.app.catalog.SpeciesPhoto
 import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.catalog.SpeciesReferenceLoader
+import com.wingmark.app.catalog.coverPhoto
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.ObserveSightingsForSpeciesUseCase
 import com.wingmark.core.map.MapPin
@@ -80,7 +81,7 @@ class SpeciesDetailViewModel
                 if (loaded != null) {
                     val gallery = referenceLoader.loadGallery(loaded.scientificName)
                     _photos.value = gallery
-                    gallery.firstOrNull()?.takeIf { it.hasOpenCredit() }?.let { photo ->
+                    gallery.coverPhoto()?.let { photo ->
                         illustrationDiskCache.rememberRemotePhoto(loaded.scientificName, photo)
                         val replaceThumbnail = !illustrationDiskCache.hasLocalImage(loaded.id)
                         illustrationDiskCache.persistFromUrl(

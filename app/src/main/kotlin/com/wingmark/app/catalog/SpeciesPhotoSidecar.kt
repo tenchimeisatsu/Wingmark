@@ -11,6 +11,7 @@ object SpeciesPhotoSidecar {
             .put("license", photo.license)
             .put("sourceName", photo.sourceName)
             .put("sourceUrl", photo.sourceUrl ?: "")
+            .put("label", photo.label)
             .toString()
 
     fun fromJson(text: String): SpeciesPhoto? {
@@ -23,6 +24,7 @@ object SpeciesPhotoSidecar {
                 license = root.optString("license"),
                 sourceName = root.optString("sourceName"),
                 sourceUrl = root.optString("sourceUrl").takeIf { it.isNotBlank() },
+                label = root.optString("label"),
             ).takeIf { it.hasOpenCredit() }
         }.getOrNull()
     }

@@ -123,6 +123,47 @@ class SpeciesIllustrationSourceTest {
     }
 
     @Test
+    fun parseWikimediaGallery_putsBirdBeforeEgg() {
+        val json =
+            """
+            {
+              "query": {
+                "pages": {
+                  "1": {
+                    "title": "File:Parus major eggs.jpg",
+                    "imageinfo": [{
+                      "thumburl": "https://upload.wikimedia.org/egg.jpg",
+                      "url": "https://upload.wikimedia.org/egg-full.jpg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY-SA 4.0"}
+                      }
+                    }]
+                  },
+                  "2": {
+                    "title": "File:Parus major male.jpg",
+                    "imageinfo": [{
+                      "thumburl": "https://upload.wikimedia.org/bird.jpg",
+                      "url": "https://upload.wikimedia.org/bird-full.jpg",
+                      "user": "Author",
+                      "extmetadata": {
+                        "Artist": {"value": "Автор"},
+                        "LicenseShortName": {"value": "CC BY-SA 4.0"}
+                      }
+                    }]
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        val photos = SpeciesIllustrationSource.parseWikimediaGallery(json, 5)
+        assertEquals("https://upload.wikimedia.org/bird.jpg", photos[0].url)
+        assertTrue(photos[1].isEggPhoto())
+        assertEquals("https://upload.wikimedia.org/bird.jpg", photos.coverPhoto()?.url)
+    }
+
+    @Test
     fun parseWikimediaGallery_skipsNonOpenLicense() {
         val json =
             """

@@ -95,7 +95,7 @@ fun SpeciesThumbnail(
                 WingmarkLoadingIndicator(modifier = Modifier.size(20.dp))
             }
             model == null -> {
-                SpeciesThumbnailPlaceholder(modifier = Modifier.size(24.dp))
+                SpeciesThumbnailPlaceholder(modifier = Modifier.size(28.dp))
             }
             else -> {
                 SubcomposeAsyncImage(
@@ -150,7 +150,7 @@ fun SpeciesThumbnail(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            SpeciesThumbnailPlaceholder(modifier = Modifier.size(24.dp))
+                            SpeciesThumbnailPlaceholder(modifier = Modifier.size(28.dp))
                         }
                     },
                 )
@@ -200,10 +200,10 @@ internal fun rememberResolvedSpeciesThumbnail(
     val localFile =
         remember(speciesId, localCredit) {
             diskCache?.localImageFile(speciesId)?.takeIf {
-                it.isFile && localCredit != null
+                it.isFile && localCredit?.isBirdPhoto() == true
             }
         }
-    val cachedRemote = scientificName?.let { diskCache?.peekRemotePhoto(it) }
+    val cachedRemote = scientificName?.let { diskCache?.peekRemotePhoto(it) }?.takeIf { it.isBirdPhoto() }
     var remotePhoto by remember(speciesId, scientificName) {
         mutableStateOf(cachedRemote)
     }
@@ -230,7 +230,7 @@ internal fun rememberResolvedSpeciesThumbnail(
         localFile = localFile,
         remotePhoto = remotePhoto,
         resolvingRemote = resolvingRemote,
-        credit = localCredit ?: remotePhoto,
+        credit = localCredit?.takeIf { it.isBirdPhoto() } ?: remotePhoto?.takeIf { it.isBirdPhoto() },
     )
 }
 
@@ -288,10 +288,8 @@ internal fun rememberOptionalSpeciesIllustrationDiskCache(): SpeciesIllustration
 
 @Composable
 private fun SpeciesThumbnailPlaceholder(modifier: Modifier = Modifier) {
-    WingmarkIcon(
-        imageVector = WingmarkIcons.Bird,
-        contentDescription = null,
-        tint = WingmarkTheme.colors.onPrimaryContainer,
+    WingmarkLogoSilhouette(
         modifier = modifier,
+        tint = WingmarkTheme.colors.onPrimaryContainer,
     )
 }

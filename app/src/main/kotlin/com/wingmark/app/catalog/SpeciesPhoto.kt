@@ -7,6 +7,7 @@ data class SpeciesPhoto(
     val license: String,
     val sourceName: String,
     val sourceUrl: String? = null,
+    val label: String = "",
 ) {
     val creditLine: String
         get() =
@@ -22,19 +23,25 @@ data class SpeciesPhoto(
                 }
             }
 
-    /** Автор и лицензия без источника: для строки рядом с маленьким кадром. */
-    val attributionLine: String
-        get() =
-            buildString {
-                if (author.isNotBlank()) append(author)
-                if (license.isNotBlank()) {
-                    if (isNotEmpty()) append(" · ")
-                    append(license)
-                }
-            }
-
     fun hasOpenCredit(): Boolean = OpenPhotoLicense.isAllowed(license = license, author = author)
+
+    fun isEggPhoto(): Boolean = EggPhotoHint.matches(url, sourceUrl, label)
+
+    fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto()
 }
+
+internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {
+    val birds = filter { it.isBirdPhoto() }
+    val eggs = filter { it.hasOpenCredit() && it.isEggPhoto() }
+    return birds + eggs
+}
+
+internal fun List<SpeciesPhoto>.galleryForDisplay(): List<SpeciesPhoto> {
+    val ordered = withBirdPhotosFirst()
+    return if (ordered.any { it.isBirdPhoto() }) ordered else emptyList()
+}
+
+internal fun List<SpeciesPhoto>.coverPhoto(): SpeciesPhoto? = firstOrNull { it.isBirdPhoto() }
 
 /** Короткий текст Wikipedia со ссылкой на статью. */
 data class SpeciesWikiExtract(

@@ -35,8 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wingmark.app.catalog.SpeciesPhoto
-import com.wingmark.app.ui.components.SpeciesPhotoAttribution
 import com.wingmark.app.ui.components.SpeciesThumbnail
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
@@ -73,7 +71,6 @@ fun LogSightingScreen(
     val uiState by saveViewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
-    var photoCredit by remember { mutableStateOf<SpeciesPhoto?>(null) }
     val context = LocalContext.current
     val fineLocationPermission = Manifest.permission.ACCESS_FINE_LOCATION
     var hasLocationPermission by remember {
@@ -184,7 +181,6 @@ fun LogSightingScreen(
                             SpeciesThumbnail(
                                 species = item,
                                 modifier = Modifier.size(64.dp),
-                                onCreditChange = { photoCredit = it },
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 WingmarkText(
@@ -198,9 +194,6 @@ fun LogSightingScreen(
                                             fontStyle = FontStyle.Italic,
                                         ),
                                     color = WingmarkTheme.colors.onSurfaceVariant,
-                                )
-                                SpeciesPhotoAttribution(
-                                    credit = photoCredit,
                                 )
                             }
                         }

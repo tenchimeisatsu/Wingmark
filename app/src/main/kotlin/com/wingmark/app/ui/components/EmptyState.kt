@@ -24,6 +24,7 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     useBrandMark: Boolean = false,
+    useBrandSilhouette: Boolean = false,
     primaryActionLabel: String? = null,
     onPrimaryAction: (() -> Unit)? = null,
     secondaryActionLabel: String? = null,
@@ -38,6 +39,23 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when {
+            useBrandSilhouette -> {
+                WingmarkSurface(
+                    modifier = Modifier.size(72.dp),
+                    shape = CircleShape,
+                    color = WingmarkTheme.colors.primaryContainer,
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        WingmarkLogoSilhouette(
+                            modifier = Modifier.size(40.dp),
+                            tint = WingmarkTheme.colors.onPrimaryContainer,
+                        )
+                    }
+                }
+            }
             useBrandMark -> WingmarkMark(size = 72.dp)
             icon != null -> {
                 WingmarkSurface(
@@ -64,7 +82,7 @@ fun EmptyState(
             style = WingmarkTheme.typography.headlineSmall,
             color = WingmarkTheme.colors.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = if (icon != null || useBrandMark) 20.dp else 0.dp),
+            modifier = Modifier.padding(top = if (icon != null || useBrandMark || useBrandSilhouette) 20.dp else 0.dp),
         )
         WingmarkText(
             text = message,

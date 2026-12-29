@@ -47,7 +47,7 @@ class SpeciesIllustrationDiskCache
         }
 
         fun hasLocalImage(speciesId: String): Boolean =
-            localImageFile(speciesId).isFile && readCredit(speciesId) != null
+            localImageFile(speciesId).isFile && readCredit(speciesId)?.isBirdPhoto() == true
 
         suspend fun persistFromUrl(
             speciesId: String,
@@ -55,7 +55,7 @@ class SpeciesIllustrationDiskCache
             overwrite: Boolean = false,
         ): File? =
             withContext(Dispatchers.IO) {
-                if (!photo.hasOpenCredit()) return@withContext null
+                if (!photo.isBirdPhoto()) return@withContext null
                 if (!overwrite && hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
@@ -66,14 +66,14 @@ class SpeciesIllustrationDiskCache
             }
 
         fun peekRemotePhoto(scientificName: String): SpeciesPhoto? =
-            remotePhotoCache[scientificName.trim()]
+            remotePhotoCache[scientificName.trim()]?.takeIf { it.isBirdPhoto() }
 
         fun rememberRemotePhoto(
             scientificName: String,
             photo: SpeciesPhoto,
         ) {
             val name = scientificName.trim()
-            if (name.isNotEmpty() && photo.hasOpenCredit()) {
+            if (name.isNotEmpty() && photo.isBirdPhoto()) {
                 remotePhotoCache[name] = photo
             }
         }
@@ -84,7 +84,7 @@ class SpeciesIllustrationDiskCache
             photo: SpeciesPhoto,
         ): File? =
             withContext(Dispatchers.IO) {
-                if (!photo.hasOpenCredit()) return@withContext null
+                if (!photo.isBirdPhoto()) return@withContext null
                 if (hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
@@ -100,8 +100,8 @@ class SpeciesIllustrationDiskCache
                 remotePhotoCache[name]?.let { return@withContext it }
                 resolveSemaphore.withPermit {
                     remotePhotoCache[name]?.let { return@withPermit it }
-                    val photo = illustrationSource.fetchGallery(name, limit = 1).firstOrNull()
-                    if (photo != null && photo.hasOpenCredit()) {
+                    val photo = illustrationSource.fetchGallery(name, limit = 5).coverPhoto()
+                    if (photo != null && photo.isBirdPhoto()) {
                         remotePhotoCache[name] = photo
                         photo
                     } else {

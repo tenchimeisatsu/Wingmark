@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -31,6 +32,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.galleryForDisplay
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.Species
 
@@ -41,6 +43,7 @@ fun SpeciesPhotoGallery(
     loading: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val photos = photos.galleryForDisplay()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val galleryHeight =
@@ -294,9 +297,8 @@ private fun GalleryImage(
         },
         error = {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                WingmarkIcon(
-                    imageVector = WingmarkIcons.Bird,
-                    contentDescription = null,
+                WingmarkLogoSilhouette(
+                    modifier = Modifier.size(48.dp),
                     tint = WingmarkTheme.colors.onPrimaryContainer,
                 )
             }

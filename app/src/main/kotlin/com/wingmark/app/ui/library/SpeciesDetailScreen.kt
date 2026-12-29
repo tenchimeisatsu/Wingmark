@@ -113,7 +113,11 @@ fun SpeciesDetailContent(
             if (species == null) {
                 WingmarkLoadingBlock(
                     message = "Открываем вид…",
-                    modifier = Modifier.fillMaxSize(),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .widthIn(max = WingmarkDimens.contentMaxWidth)
+                            .fillMaxWidth(),
                 )
             } else {
             LazyColumn(
@@ -240,6 +244,7 @@ fun SpeciesDetailContent(
                                 referenceLoading -> {
                                     WingmarkLoadingBlock(
                                         message = "Загружаем справку…",
+                                        modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
                                 else -> {

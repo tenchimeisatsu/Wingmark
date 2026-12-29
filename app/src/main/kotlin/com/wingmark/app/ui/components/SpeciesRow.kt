@@ -8,14 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.CircleShape
 import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import com.wingmark.app.catalog.SpeciesPhoto
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.core.model.Species
 
@@ -50,18 +45,10 @@ fun SpeciesRow(
     showChevron: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
-    var photoCredit by remember(speciesId, scientificName) {
-        mutableStateOf<SpeciesPhoto?>(null)
-    }
-    val creditLabel = photoCredit?.attributionLine?.takeIf { it.isNotBlank() }
     WingmarkListRow(
         modifier = modifier,
         headline = commonNameRu,
-        supporting =
-            listOfNotNull(
-                scientificName.takeIf { it.isNotBlank() },
-                creditLabel,
-            ).joinToString(". ").ifBlank { null },
+        supporting = scientificName.takeIf { it.isNotBlank() },
         supportingContent = {
             WingmarkText(
                 text = scientificName,
@@ -73,7 +60,6 @@ fun SpeciesRow(
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
-            SpeciesPhotoAttribution(credit = photoCredit)
         },
         meta = metaLine,
         onClick = onClick,
@@ -83,7 +69,6 @@ fun SpeciesRow(
                     speciesId = speciesId,
                     thumbnailAsset = thumbnailAsset,
                     scientificName = scientificName,
-                    onCreditChange = { photoCredit = it },
                 )
             } else {
                 WingmarkSurface(
@@ -95,11 +80,9 @@ fun SpeciesRow(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        WingmarkIcon(
-                            imageVector = WingmarkIcons.Bird,
-                            contentDescription = null,
+                        WingmarkLogoSilhouette(
+                            modifier = Modifier.size(28.dp),
                             tint = WingmarkTheme.colors.onPrimaryContainer,
-                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }

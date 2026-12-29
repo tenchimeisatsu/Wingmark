@@ -19,7 +19,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
-import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkSectionLabel
 import com.wingmark.app.ui.components.WingmarkSegmentedControl
@@ -138,7 +137,7 @@ private fun SightingFeed(
             EmptyState(
                 title = "Пока нет встреч",
                 message = "Откройте вид в справочнике и запишите первую встречу.",
-                useBrandMark = true,
+                useBrandSilhouette = true,
                 primaryActionLabel = "Открыть справочник",
                 onPrimaryAction = onNavigateToCatalog,
                 modifier = Modifier.fillMaxWidth(),
@@ -208,7 +207,7 @@ private fun LifeListPane(
             EmptyState(
                 title = "Пока нет видов",
                 message = "Здесь появятся виды из ваших встреч.",
-                icon = WingmarkIcons.Bird,
+                useBrandSilhouette = true,
                 primaryActionLabel = "Открыть справочник",
                 onPrimaryAction = onNavigateToCatalog,
                 modifier = Modifier.fillMaxWidth(),
