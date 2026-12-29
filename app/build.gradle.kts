@@ -44,8 +44,8 @@ android {
         applicationId = "com.wingmark.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.0.0"
+        versionCode = 9
+        versionName = "1.0.1"
 
         val catalogPackUrl =
             project.findProperty("wingmark.catalogPackUrl") as String? ?: ""
