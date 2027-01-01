@@ -32,6 +32,7 @@ class SpeciesFilterEngine {
     ): Boolean =
         activeSelections.all { (traitKey, chosenValues) ->
             val speciesValues = traitsIndex.traitValues(speciesId, traitKey)
-            speciesValues.intersect(chosenValues).isNotEmpty()
+            // Нет данных по признаку — вид не отсекаем: неизвестное не значит «не подходит».
+            speciesValues.isEmpty() || speciesValues.intersect(chosenValues).isNotEmpty()
         }
 }

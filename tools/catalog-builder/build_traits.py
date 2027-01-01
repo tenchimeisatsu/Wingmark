@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build traits_ru_v1.json from species_ru_v1.json (semi-automatic heuristics + overrides)."""
+"""Build traits_ru_v1.json from species_ru_v1.json (order/family/genus heuristics + overrides)."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ OVERRIDES_PATH = SCRIPT_DIR / "data" / "species_traits_overrides.json"
 
 REQUIRED_TRAIT_KEYS = ("size", "habitat", "primary_color")
 MVP_COVERAGE_RATIO = 0.70
+UNION_KEYS = ("habitat", "season_hint")
 
 # --- Heuristic maps (order / family_ru / genus) ---
 
@@ -33,282 +34,1123 @@ ORDER_DEFAULTS: dict[str, dict[str, list[str]]] = {
         "habitat": ["forest", "field"],
         "primary_color": ["brown"],
         "beak_shape": ["thin"],
+        "leg_color": ["dark"],
     },
     "Charadriiformes": {
-        "size": ["crow"],
+        "size": ["crow", "sparrow"],
         "habitat": ["wetland", "water", "field"],
-        "primary_color": ["gray"],
+        "primary_color": ["gray", "brown"],
         "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Anseriformes": {
         "size": ["goose"],
         "habitat": ["water", "wetland"],
         "primary_color": ["brown"],
         "beak_shape": ["flat"],
+        "leg_color": ["yellow"],
     },
     "Accipitriformes": {
-        "size": ["eagle"],
+        "size": ["eagle", "crow"],
         "habitat": ["forest", "field"],
         "primary_color": ["brown"],
         "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
     },
     "Falconiformes": {
         "size": ["crow"],
         "habitat": ["field", "forest"],
-        "primary_color": ["gray"],
+        "primary_color": ["gray", "brown"],
         "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
     },
     "Strigiformes": {
         "size": ["crow"],
         "habitat": ["forest"],
-        "primary_color": ["brown"],
+        "primary_color": ["brown", "gray"],
         "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
     },
     "Piciformes": {
-        "size": ["sparrow"],
+        "size": ["sparrow", "thrush"],
         "habitat": ["forest"],
-        "primary_color": ["black"],
+        "primary_color": ["black", "white"],
         "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Columbiformes": {
-        "size": ["sparrow"],
-        "habitat": ["forest", "urban"],
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest", "urban", "field"],
         "primary_color": ["gray"],
         "beak_shape": ["medium"],
+        "leg_color": ["pink"],
     },
     "Galliformes": {
         "size": ["crow"],
         "habitat": ["forest", "field"],
         "primary_color": ["brown"],
         "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Gruiformes": {
         "size": ["crow"],
-        "habitat": ["wetland", "field"],
-        "primary_color": ["brown"],
+        "habitat": ["wetland", "field", "water"],
+        "primary_color": ["brown", "gray"],
         "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Pelecaniformes": {
-        "size": ["goose"],
+        "size": ["goose", "eagle"],
         "habitat": ["water", "wetland"],
-        "primary_color": ["white"],
-        "beak_shape": ["flat"],
+        "primary_color": ["gray", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
     },
     "Suliformes": {
         "size": ["goose"],
-        "habitat": ["water"],
+        "habitat": ["water", "coast"],
         "primary_color": ["black"],
         "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
     },
     "Procellariiformes": {
-        "size": ["goose"],
-        "habitat": ["water"],
-        "primary_color": ["gray"],
+        "size": ["goose", "crow"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["gray", "white"],
         "beak_shape": ["hooked"],
+        "leg_color": ["pink"],
     },
     "Coraciiformes": {
-        "size": ["sparrow"],
-        "habitat": ["forest", "wetland"],
-        "primary_color": ["blue"],
-        "beak_shape": ["medium"],
+        "size": ["sparrow", "thrush"],
+        "habitat": ["forest", "water", "field"],
+        "primary_color": ["blue", "orange"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
     },
     "Cuculiformes": {
-        "size": ["crow"],
-        "habitat": ["forest"],
+        "size": ["crow", "thrush"],
+        "habitat": ["forest", "field"],
         "primary_color": ["gray"],
         "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
     },
     "Caprimulgiformes": {
-        "size": ["sparrow"],
-        "habitat": ["forest"],
-        "primary_color": ["gray"],
-        "beak_shape": ["medium"],
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["gray", "brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
     },
     "Apodiformes": {
         "size": ["sparrow"],
-        "habitat": ["forest", "urban"],
+        "habitat": ["urban", "forest", "field"],
         "primary_color": ["black"],
         "beak_shape": ["thin"],
+        "leg_color": ["dark"],
     },
     "Ciconiiformes": {
-        "size": ["goose"],
+        "size": ["eagle", "goose"],
         "habitat": ["wetland", "field"],
-        "primary_color": ["white"],
+        "primary_color": ["white", "black"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
+    },
+    "Gaviiformes": {
+        "size": ["goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black", "white", "gray"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Podicipediformes": {
+        "size": ["crow", "goose"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Otidiformes": {
+        "size": ["eagle", "goose"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Pterocliformes": {
+        "size": ["thrush", "crow"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Phoenicopteriformes": {
+        "size": ["eagle"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["pink", "white"],
         "beak_shape": ["flat"],
+        "leg_color": ["pink"],
+    },
+    "Bucerotiformes": {
+        "size": ["thrush"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["orange", "black", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
     },
 }
 
 FAMILY_PATCHES: dict[str, dict[str, list[str]]] = {
-    "Вороновые": {
+    "Авдотковые": {
+        "size": ["crow"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Авосетовые": {
+        "size": ["crow", "thrush"],
+        "habitat": ["wetland", "water"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Аистовые": {
+        "size": ["eagle", "goose"],
+        "habitat": ["wetland", "field"],
+        "primary_color": ["white", "black"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
+    },
+    "Альбатросовые": {
+        "size": ["eagle", "goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["white", "gray"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["pink"],
+    },
+    "Американские воробьи": {
+        "size": ["sparrow"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Баклановые": {
+        "size": ["goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Бегунковые": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Бекасовые": {
+        "size": ["sparrow", "thrush"],
+        "habitat": ["wetland", "water"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["long"],
+        "leg_color": ["yellow"],
+    },
+    "Белоглазковые": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["green", "yellow"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Буревестниковые": {
+        "size": ["crow", "goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["gray", "white", "brown"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["pink"],
+    },
+    "Бюльбюлевые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Веерохвостковые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["gray", "yellow"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Воробьиные": {
+        "size": ["sparrow"],
+        "habitat": ["urban", "field", "forest"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Врановые": {
         "size": ["crow"],
         "habitat": ["forest", "field", "urban"],
         "primary_color": ["black"],
-    },
-    "Синицевые": {
-        "size": ["tiny"],
-        "habitat": ["forest", "urban"],
-        "primary_color": ["yellow", "green"],
-        "beak_shape": ["thin"],
-    },
-    "Дятловые": {
-        "size": ["sparrow"],
-        "habitat": ["forest"],
-        "primary_color": ["black", "white"],
         "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Вьюрковые": {
         "size": ["sparrow"],
         "habitat": ["forest", "field"],
-        "primary_color": ["yellow", "green"],
-    },
-    "Овсянковые": {
-        "size": ["sparrow"],
-        "habitat": ["field", "wetland"],
         "primary_color": ["brown", "yellow"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Гагаровые": {
+        "size": ["goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black", "white", "gray"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Голубиные": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest", "urban", "field"],
+        "primary_color": ["gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["pink"],
+    },
+    "Древесницы": {
+        "size": ["sparrow", "tiny"],
+        "habitat": ["forest"],
+        "primary_color": ["yellow", "green"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
     },
     "Дроздовые": {
         "size": ["thrush"],
-        "habitat": ["forest"],
+        "habitat": ["forest", "urban", "field"],
         "primary_color": ["brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
-    "Мухоловковые": {
-        "size": ["sparrow"],
-        "habitat": ["forest", "wetland"],
-        "primary_color": ["gray", "brown"],
+    "Дронговые": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Дрофиные": {
+        "size": ["eagle", "goose"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Дятловые": {
+        "size": ["sparrow", "thrush"],
+        "habitat": ["forest", "urban"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
     "Жаворонковые": {
         "size": ["sparrow"],
         "habitat": ["field"],
+        "primary_color": ["brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Журавлиные": {
+        "size": ["eagle"],
+        "habitat": ["wetland", "field"],
+        "primary_color": ["gray"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Завирушковые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Зимородковые": {
+        "size": ["sparrow"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["blue", "orange"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
+    },
+    "Ибисовые": {
+        "size": ["goose", "crow"],
+        "habitat": ["wetland", "water"],
+        "primary_color": ["white", "brown"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Иволговые": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["yellow", "black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Кайровые": {
+        "size": ["crow", "sparrow"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Камышовковые": {
+        "size": ["sparrow"],
+        "habitat": ["wetland", "forest"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Кардиналовые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["blue"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Качурковые": {
+        "size": ["sparrow"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black", "gray"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Клиноклювые": {
+        "size": ["crow"],
+        "habitat": ["water", "mountain"],
+        "primary_color": ["gray", "brown"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
+    },
+    "Козодоевые": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["gray", "brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Колибри": {
+        "size": ["tiny"],
+        "habitat": ["forest", "urban"],
+        "primary_color": ["green", "orange"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Корольковые": {
+        "size": ["tiny"],
+        "habitat": ["forest"],
+        "primary_color": ["green", "yellow"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Крапивниковые": {
+        "size": ["tiny"],
+        "habitat": ["forest", "wetland"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Крачковые": {
+        "size": ["crow", "sparrow"],
+        "habitat": ["water", "coast", "wetland"],
+        "primary_color": ["white", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["pink"],
+    },
+    "Кукушковые": {
+        "size": ["crow", "thrush"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Кулики-сороки": {
+        "size": ["crow"],
+        "habitat": ["coast", "water", "wetland"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["pink"],
+    },
+    "Кустарниковые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "wetland"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Ласточковые": {
+        "size": ["sparrow"],
+        "habitat": ["field", "urban", "water"],
+        "primary_color": ["black", "white", "brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Личинкоедовые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["gray", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Монарховые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Мухоловковые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["gray", "brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Овсянковые": {
+        "size": ["sparrow"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["brown", "yellow"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Олушиные": {
+        "size": ["goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["white", "brown"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Оляпковые": {
+        "size": ["sparrow"],
+        "habitat": ["water", "mountain"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Ополовниковые": {
+        "size": ["tiny"],
+        "habitat": ["forest"],
+        "primary_color": ["white", "black", "pink"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Пастушковые": {
+        "size": ["crow", "sparrow"],
+        "habitat": ["wetland", "water"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["green"],
+    },
+    "Пеликановые": {
+        "size": ["eagle"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["white"],
+        "beak_shape": ["flat"],
+        "leg_color": ["pink"],
+    },
+    "Пеночковые": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["green", "brown", "yellow"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Питтовые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["green", "yellow", "blue"],
+        "beak_shape": ["medium"],
+        "leg_color": ["pink"],
+    },
+    "Пищуховые": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Поганковые": {
+        "size": ["crow", "goose"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["brown", "gray", "black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Поморниковые": {
+        "size": ["crow", "goose"],
+        "habitat": ["water", "coast", "tundra"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Поползневые": {
+        "size": ["sparrow"],
+        "habitat": ["forest"],
+        "primary_color": ["gray", "white", "brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Ремезовые": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["wetland", "forest"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Ржанковые": {
+        "size": ["thrush", "sparrow"],
+        "habitat": ["field", "wetland", "coast"],
+        "primary_color": ["brown", "gray", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Рябковые": {
+        "size": ["thrush", "crow"],
+        "habitat": ["field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Сверчковые": {
+        "size": ["sparrow"],
+        "habitat": ["wetland", "field"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Свиристелевые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "urban"],
+        "primary_color": ["gray", "brown", "yellow"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Сизоворонковые": {
+        "size": ["crow", "thrush"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["blue", "brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Синицевые": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["forest", "urban"],
+        "primary_color": ["yellow", "green", "blue"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Сипуховые": {
+        "size": ["crow"],
+        "habitat": ["urban", "field", "forest"],
+        "primary_color": ["white", "brown"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Скворцовые": {
+        "size": ["sparrow", "thrush"],
+        "habitat": ["urban", "field", "forest"],
+        "primary_color": ["black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Скопиные": {
+        "size": ["eagle"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Славковые": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Совиные": {
+        "size": ["crow"],
+        "habitat": ["forest"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
+    },
+    "Соколиные": {
+        "size": ["crow"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["gray", "brown"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
+    },
+    "Сорокопутовые": {
+        "size": ["sparrow", "thrush"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["gray", "brown", "black"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
+    },
+    "Стенолазовые": {
+        "size": ["sparrow"],
+        "habitat": ["mountain"],
+        "primary_color": ["gray", "red"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Стрижиные": {
+        "size": ["sparrow"],
+        "habitat": ["urban", "forest", "field"],
+        "primary_color": ["black"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Суторовые": {
+        "size": ["sparrow"],
+        "habitat": ["wetland"],
+        "primary_color": ["brown"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Тетеревиные": {
+        "size": ["crow"],
+        "habitat": ["forest"],
+        "primary_color": ["brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Трупиаловые": {
+        "size": ["sparrow"],
+        "habitat": ["field"],
+        "primary_color": ["black", "yellow"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
+    "Трясогузковые": {
+        "size": ["sparrow"],
+        "habitat": ["field", "water", "urban"],
+        "primary_color": ["gray", "yellow", "white"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Трёхпёрстковые": {
+        "size": ["sparrow"],
+        "habitat": ["field"],
+        "primary_color": ["brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Удодовые": {
+        "size": ["thrush"],
+        "habitat": ["field", "forest"],
+        "primary_color": ["orange", "black", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Усатые": {
+        "size": ["sparrow"],
+        "habitat": ["wetland"],
+        "primary_color": ["brown", "gray"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
     },
     "Утиные": {
         "size": ["goose"],
         "habitat": ["water", "wetland"],
         "primary_color": ["brown"],
         "beak_shape": ["flat"],
-    },
-    "Цаплевые": {
-        "size": ["crow"],
-        "habitat": ["wetland", "water"],
-        "primary_color": ["gray", "white"],
-        "beak_shape": ["flat"],
-    },
-    "Чайковые": {
-        "size": ["crow"],
-        "habitat": ["water", "wetland"],
-        "primary_color": ["white", "gray"],
-    },
-    "Ястребиные": {
-        "size": ["eagle"],
-        "habitat": ["forest", "field"],
-        "primary_color": ["brown"],
-        "beak_shape": ["hooked"],
-    },
-    "Совиные": {
-        "size": ["crow"],
-        "habitat": ["forest"],
-        "primary_color": ["brown"],
+        "leg_color": ["yellow"],
     },
     "Фазановые": {
         "size": ["crow"],
         "habitat": ["forest", "field"],
         "primary_color": ["brown"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
     },
-    "Аистовые": {
-        "size": ["goose"],
-        "habitat": ["wetland", "field"],
-        "primary_color": ["white", "black"],
+    "Фламинговые": {
+        "size": ["eagle"],
+        "habitat": ["water", "wetland"],
+        "primary_color": ["pink", "white"],
         "beak_shape": ["flat"],
+        "leg_color": ["pink"],
     },
-    "Лебедевые": {
-        "size": ["goose"],
-        "habitat": ["water"],
-        "primary_color": ["white"],
+    "Фрегатовые": {
+        "size": ["eagle", "goose"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["dark"],
     },
-    "Куличковые": {
-        "size": ["sparrow"],
+    "Цаплевые": {
+        "size": ["eagle", "goose", "crow"],
         "habitat": ["wetland", "water"],
-        "primary_color": ["brown", "gray"],
+        "primary_color": ["gray", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["yellow"],
     },
-    "Бекасовые": {
+    "Цветные бекасы": {
         "size": ["sparrow"],
-        "habitat": ["wetland", "water"],
+        "habitat": ["wetland"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["long"],
+        "leg_color": ["green"],
+    },
+    "Цистиколы": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["field", "wetland"],
         "primary_color": ["brown"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
     },
-    "Трясогузковые": {
-        "size": ["tiny"],
+    "Чайковые": {
+        "size": ["crow", "goose"],
+        "habitat": ["water", "coast", "urban"],
+        "primary_color": ["white", "gray"],
+        "beak_shape": ["medium"],
+        "leg_color": ["yellow"],
+    },
+    "Щурковые": {
+        "size": ["sparrow", "thrush"],
+        "habitat": ["field", "water"],
+        "primary_color": ["green", "yellow", "blue"],
+        "beak_shape": ["long"],
+        "leg_color": ["dark"],
+    },
+    "Яканы": {
+        "size": ["crow"],
         "habitat": ["wetland", "water"],
-        "primary_color": ["yellow"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["green"],
+    },
+    "Ястребиные": {
+        "size": ["eagle", "crow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["brown"],
+        "beak_shape": ["hooked"],
+        "leg_color": ["yellow"],
     },
 }
 
 GENUS_PATCHES: dict[str, dict[str, list[str]]] = {
-    "Parus": {"primary_color": ["yellow", "green"]},
-    "Cyanistes": {"primary_color": ["blue", "yellow"]},
-    "Poecile": {"primary_color": ["black", "white"]},
-    "Corvus": {"size": ["crow"], "primary_color": ["black"]},
-    "Pica": {"primary_color": ["black", "white"], "habitat": ["forest", "field", "urban"]},
-    "Turdus": {"size": ["thrush"]},
-    "Erithacus": {"size": ["tiny"], "primary_color": ["orange", "brown"]},
+    "Parus": {"primary_color": ["black", "white", "yellow", "green"], "size": ["tiny", "sparrow"]},
+    "Cyanistes": {"primary_color": ["blue", "yellow", "white"], "size": ["tiny"]},
+    "Poecile": {"primary_color": ["black", "white", "gray"], "size": ["tiny", "sparrow"]},
+    "Periparus": {"primary_color": ["black", "white"], "size": ["tiny"]},
+    "Corvus": {"size": ["crow"], "primary_color": ["black"], "habitat": ["forest", "field", "urban"]},
+    "Coloeus": {
+        "size": ["crow", "sparrow"],
+        "primary_color": ["black", "gray"],
+        "habitat": ["urban", "field", "forest"],
+        "beak_shape": ["medium"],
+    },
+    "Pica": {
+        "size": ["crow"],
+        "primary_color": ["black", "white"],
+        "habitat": ["forest", "field", "urban"],
+    },
+    "Garrulus": {
+        "size": ["crow", "thrush"],
+        "primary_color": ["brown", "blue", "white"],
+        "beak_shape": ["medium"],
+    },
+    "Nucifraga": {
+        "size": ["crow", "thrush"],
+        "primary_color": ["brown", "white"],
+        "beak_shape": ["medium"],
+    },
+    "Pyrrhocorax": {
+        "size": ["crow"],
+        "habitat": ["mountain", "field"],
+        "primary_color": ["black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["pink"],
+    },
+    "Turdus": {"size": ["thrush"], "habitat": ["forest", "urban", "field"]},
+    "Erithacus": {"size": ["tiny", "sparrow"], "primary_color": ["orange", "brown", "gray"]},
+    "Luscinia": {"primary_color": ["brown", "blue", "red"]},
+    "Phoenicurus": {"primary_color": ["gray", "orange", "black"]},
+    "Oenanthe": {"habitat": ["field", "mountain"], "primary_color": ["gray", "white", "black"]},
+    "Saxicola": {"habitat": ["field", "wetland"], "primary_color": ["black", "brown", "white"]},
     "Regulus": {"size": ["tiny"]},
     "Troglodytes": {"size": ["tiny"]},
     "Aegithalos": {"size": ["tiny"]},
+    "Certhia": {"size": ["tiny", "sparrow"]},
     "Picoides": {"primary_color": ["black", "white"]},
-    "Dendrocopos": {"primary_color": ["black", "white", "red"]},
-    "Cygnus": {"size": ["goose"], "primary_color": ["white"]},
-    "Anser": {"size": ["goose"]},
+    "Dendrocopos": {"primary_color": ["black", "white", "red"], "habitat": ["forest", "urban"]},
+    "Dryobates": {"size": ["sparrow"], "primary_color": ["black", "white", "red"]},
+    "Dryocopus": {"size": ["crow"], "primary_color": ["black", "red"], "habitat": ["forest"]},
+    "Picus": {"size": ["thrush", "crow"], "primary_color": ["green", "gray"], "habitat": ["forest", "urban"]},
+    "Jynx": {"primary_color": ["brown", "gray"], "beak_shape": ["medium"]},
+    "Cygnus": {"size": ["goose", "eagle"], "primary_color": ["white"], "habitat": ["water", "urban"]},
+    "Anser": {"size": ["goose"], "primary_color": ["gray", "brown"]},
     "Branta": {"size": ["goose"], "primary_color": ["black", "white"]},
-    "Buteo": {"size": ["eagle"]},
+    "Anas": {"primary_color": ["brown", "green", "gray"]},
+    "Mareca": {"primary_color": ["brown", "gray"]},
+    "Spatula": {"primary_color": ["brown", "green"]},
+    "Aythya": {"primary_color": ["black", "brown", "gray"]},
+    "Bucephala": {"primary_color": ["black", "white"]},
+    "Melanitta": {"primary_color": ["black"], "habitat": ["water", "coast"]},
+    "Somateria": {"primary_color": ["black", "white", "brown"], "habitat": ["water", "coast"]},
+    "Mergus": {"primary_color": ["black", "white", "gray"], "beak_shape": ["long"]},
+    "Mergellus": {"primary_color": ["white", "black"], "beak_shape": ["medium"]},
+    "Tadorna": {"primary_color": ["white", "black", "orange"], "leg_color": ["pink"]},
+    "Buteo": {"size": ["eagle", "crow"]},
     "Aquila": {"size": ["eagle"]},
-    "Accipiter": {"size": ["crow"]},
-    "Falco": {"size": ["crow"], "primary_color": ["gray"]},
-    "Strix": {"primary_color": ["brown"]},
-    "Asio": {"primary_color": ["brown"]},
-    "Otus": {"size": ["sparrow"]},
-    "Ciconia": {"primary_color": ["white", "black"]},
-    "Grus": {"size": ["goose"], "primary_color": ["gray"]},
-    "Ardea": {"primary_color": ["gray"]},
-    "Egretta": {"primary_color": ["white"]},
+    "Haliaeetus": {
+        "size": ["eagle"],
+        "habitat": ["water", "coast", "forest"],
+        "primary_color": ["brown", "white"],
+    },
+    "Accipiter": {"size": ["crow", "sparrow"]},
+    "Circus": {"habitat": ["field", "wetland"], "size": ["eagle", "crow"]},
+    "Gyps": {"size": ["eagle"], "habitat": ["mountain", "field"], "primary_color": ["brown", "white"]},
+    "Gypaetus": {"size": ["eagle"], "habitat": ["mountain"], "primary_color": ["brown", "orange"]},
+    "Pandion": {"habitat": ["water", "coast"], "primary_color": ["brown", "white"]},
+    "Falco": {"size": ["crow", "sparrow"], "primary_color": ["gray", "brown"]},
+    "Strix": {"primary_color": ["brown", "gray"], "size": ["crow"]},
+    "Asio": {"primary_color": ["brown"], "habitat": ["forest", "field"]},
+    "Bubo": {"size": ["eagle", "crow"]},
+    "Otus": {"size": ["sparrow", "thrush"]},
+    "Glaucidium": {"size": ["sparrow"], "primary_color": ["brown", "white"]},
+    "Athene": {"size": ["sparrow", "crow"], "habitat": ["field", "urban", "forest"]},
+    "Ciconia": {"primary_color": ["white", "black"], "leg_color": ["pink"]},
+    "Grus": {"size": ["eagle"], "primary_color": ["gray"]},
+    "Leucogeranus": {"size": ["eagle"], "primary_color": ["white"]},
+    "Anthropoides": {"primary_color": ["gray", "black"]},
+    "Ardea": {"size": ["eagle", "goose"], "primary_color": ["gray", "white"]},
+    "Egretta": {"size": ["goose", "crow"], "primary_color": ["white"]},
+    "Botaurus": {"size": ["crow", "goose"], "primary_color": ["brown", "yellow"]},
     "Phalacrocorax": {"primary_color": ["black"]},
-    "Larus": {"primary_color": ["white", "gray"]},
-    "Chroicocephalus": {"primary_color": ["white", "gray"]},
-    "Fringilla": {"primary_color": ["green", "gray"]},
-    "Carduelis": {"primary_color": ["yellow", "red"]},
-    "Acanthis": {"primary_color": ["red"]},
-    "Emberiza": {"habitat": ["field", "forest"]},
-    "Motacilla": {"habitat": ["wetland", "field"], "primary_color": ["yellow", "gray"]},
-    "Alauda": {"habitat": ["field"]},
-    "Garrulus": {"primary_color": ["blue", "brown"]},
-    "Nucifraga": {"primary_color": ["black", "white"]},
-    "Loxia": {"beak_shape": ["crossbill"]},
+    "Larus": {"primary_color": ["white", "gray"], "habitat": ["water", "coast", "urban"]},
+    "Chroicocephalus": {
+        "primary_color": ["white", "gray"],
+        "leg_color": ["pink"],
+        "habitat": ["water", "urban", "wetland"],
+    },
+    "Chlidonias": {"habitat": ["wetland", "water"], "primary_color": ["black", "gray", "white"]},
+    "Sterna": {"primary_color": ["white", "gray"], "leg_color": ["pink"]},
+    "Fringilla": {"primary_color": ["brown", "gray", "green"], "habitat": ["forest", "urban", "field"]},
+    "Carduelis": {"primary_color": ["yellow", "black", "red", "brown"]},
+    "Spinus": {"primary_color": ["yellow", "green", "black"]},
+    "Chloris": {"primary_color": ["green", "yellow"]},
+    "Pyrrhula": {"primary_color": ["gray", "red", "black"], "habitat": ["forest", "urban"]},
+    "Coccothraustes": {"primary_color": ["brown", "gray"], "beak_shape": ["thick"]},
+    "Carpodacus": {"primary_color": ["red", "brown"]},
+    "Acanthis": {"primary_color": ["brown", "red", "white"]},
+    "Loxia": {"beak_shape": ["crossbill"], "primary_color": ["red", "yellow", "green"]},
+    "Emberiza": {"habitat": ["field", "forest"], "beak_shape": ["thick"]},
+    "Plectrophenax": {
+        "habitat": ["tundra", "coast", "field"],
+        "primary_color": ["white", "black"],
+    },
+    "Calcarius": {"habitat": ["tundra", "field"], "primary_color": ["brown", "black", "white"]},
+    "Motacilla": {"habitat": ["wetland", "field", "urban", "water"]},
+    "Anthus": {"habitat": ["field", "tundra"], "primary_color": ["brown"]},
+    "Alauda": {"habitat": ["field"], "primary_color": ["brown"]},
+    "Lullula": {"habitat": ["forest", "field"], "primary_color": ["brown"]},
+    "Eremophila": {"habitat": ["field", "tundra", "mountain"], "primary_color": ["brown", "yellow", "black"]},
+    "Passer": {"habitat": ["urban", "field"], "beak_shape": ["thick"]},
+    "Sturnus": {"habitat": ["urban", "field"], "primary_color": ["black"], "beak_shape": ["medium"]},
+    "Hirundo": {"habitat": ["urban", "field", "water"], "primary_color": ["black", "white", "orange"]},
+    "Delichon": {"habitat": ["urban", "mountain"], "primary_color": ["black", "white"]},
+    "Riparia": {"habitat": ["water", "field"], "primary_color": ["brown", "white"]},
+    "Apus": {"habitat": ["urban", "field"], "primary_color": ["black"]},
+    "Columba": {"size": ["thrush", "crow"], "habitat": ["urban", "forest", "field"]},
+    "Streptopelia": {"size": ["thrush", "sparrow"], "habitat": ["urban", "forest", "field"]},
+    "Cuculus": {"habitat": ["forest", "field"]},
+    "Alcedo": {"primary_color": ["blue", "orange"], "habitat": ["water"]},
+    "Upupa": {"primary_color": ["orange", "black", "white"]},
+    "Merops": {"primary_color": ["green", "yellow", "blue"], "habitat": ["field", "water"]},
+    "Coracias": {"size": ["crow"], "primary_color": ["blue", "brown"], "habitat": ["field", "forest"]},
+    "Oriolus": {"primary_color": ["yellow", "black"], "size": ["thrush"]},
+    "Bombycilla": {"primary_color": ["gray", "brown", "yellow"], "habitat": ["forest", "urban"]},
+    "Sitta": {"primary_color": ["gray", "white", "brown"]},
+    "Lanius": {"beak_shape": ["hooked"]},
+    "Lagopus": {
+        "habitat": ["tundra", "mountain", "field"],
+        "primary_color": ["white", "brown"],
+        "size": ["crow"],
+    },
+    "Tetrao": {"size": ["goose", "crow"], "habitat": ["forest"], "primary_color": ["black", "brown"]},
+    "Lyrurus": {"size": ["crow"], "primary_color": ["black"], "habitat": ["forest", "field"]},
+    "Tetrastes": {"size": ["crow", "thrush"], "habitat": ["forest"]},
+    "Phasianus": {"size": ["crow"], "habitat": ["field", "forest"], "primary_color": ["brown", "green"]},
+    "Perdix": {"habitat": ["field"], "primary_color": ["gray", "brown"]},
+    "Alectoris": {"habitat": ["mountain", "field"], "primary_color": ["gray", "brown"]},
+    "Tetraogallus": {"size": ["goose", "crow"], "habitat": ["mountain"], "primary_color": ["gray", "brown"]},
+    "Fulica": {
+        "size": ["crow"],
+        "habitat": ["water", "wetland", "urban"],
+        "primary_color": ["black"],
+        "beak_shape": ["medium"],
+        "leg_color": ["green"],
+    },
+    "Gallinula": {
+        "habitat": ["water", "wetland", "urban"],
+        "primary_color": ["black", "brown"],
+        "leg_color": ["green"],
+    },
+    "Crex": {"habitat": ["field", "wetland"], "primary_color": ["brown"]},
+    "Vanellus": {"size": ["crow"], "habitat": ["field", "wetland"], "primary_color": ["black", "white", "green"]},
+    "Gallinago": {"beak_shape": ["long"], "habitat": ["wetland"]},
+    "Numenius": {"size": ["crow", "goose"], "beak_shape": ["long"], "habitat": ["wetland", "field", "coast"]},
+    "Limosa": {"size": ["crow"], "beak_shape": ["long"]},
+    "Tringa": {"beak_shape": ["long"], "leg_color": ["yellow", "green"]},
+    "Calidris": {"size": ["sparrow"], "beak_shape": ["medium"]},
+    "Haematopus": {"primary_color": ["black", "white"], "leg_color": ["pink"]},
+    "Recurvirostra": {"primary_color": ["black", "white"], "leg_color": ["dark"], "beak_shape": ["long"]},
+    "Himantopus": {"primary_color": ["black", "white"], "leg_color": ["pink"], "beak_shape": ["long"]},
+    "Gavia": {"size": ["goose"], "habitat": ["water", "coast"]},
+    "Podiceps": {"size": ["crow", "goose"], "habitat": ["water"]},
+    "Tachybaptus": {"size": ["sparrow", "crow"], "habitat": ["water", "wetland"]},
+    "Pelecanus": {"size": ["eagle"], "beak_shape": ["flat"], "primary_color": ["white"]},
+    "Platalea": {"primary_color": ["white"], "beak_shape": ["flat"]},
+    "Plegadis": {"primary_color": ["brown"], "beak_shape": ["long"]},
+    "Phoenicopterus": {"primary_color": ["pink", "white"], "leg_color": ["pink"]},
+    "Uria": {"primary_color": ["black", "white"], "habitat": ["water", "coast"]},
+    "Alca": {"primary_color": ["black", "white"]},
+    "Fratercula": {"primary_color": ["black", "white"], "beak_shape": ["thick"], "leg_color": ["pink"]},
+    "Cepphus": {"primary_color": ["black", "white"]},
+    "Stercorarius": {"habitat": ["coast", "water", "tundra"]},
+    "Prunella": {"primary_color": ["brown", "gray"]},
+    "Phylloscopus": {"size": ["tiny", "sparrow"]},
+    "Acrocephalus": {"habitat": ["wetland"]},
+    "Locustella": {"habitat": ["wetland", "field"]},
+    "Sylvia": {"habitat": ["forest", "field"]},
+    "Curruca": {"habitat": ["forest", "field"]},
+    "Ficedula": {"primary_color": ["black", "white", "gray"]},
+    "Muscicapa": {"primary_color": ["gray", "brown"]},
+    "Cinclus": {"habitat": ["water", "mountain"]},
+    "Tichodroma": {"habitat": ["mountain"], "primary_color": ["gray", "red"]},
+    "Montifringilla": {"habitat": ["mountain"], "primary_color": ["brown", "white", "gray"]},
+    "Leucosticte": {"habitat": ["mountain"], "primary_color": ["brown", "gray"]},
 }
 
+# Only real colour words. Bird names must not be treated as colours.
 RU_COLOR_PATTERNS: list[tuple[re.Pattern[str], list[str]]] = [
-    (re.compile(r"черн", re.I), ["black"]),
-    (re.compile(r"ворон|вороб", re.I), ["black"]),
-    (re.compile(r"бел", re.I), ["white"]),
-    (re.compile(r"лебед", re.I), ["white"]),
+    (re.compile(r"чёрн|черн", re.I), ["black"]),
+    (re.compile(r"\bбел", re.I), ["white"]),
     (re.compile(r"сер|сиз", re.I), ["gray"]),
-    (re.compile(r"красн|алый|чир", re.I), ["red"]),
-    (re.compile(r"син|лазур", re.I), ["blue"]),
-    (re.compile(r"жёлт|жelt|желт", re.I), ["yellow"]),
-    (re.compile(r"зелен", re.I), ["green"]),
+    (re.compile(r"красн|алый", re.I), ["red"]),
+    (re.compile(r"син|лазур|голуб", re.I), ["blue"]),
+    (re.compile(r"жёлт|желт", re.I), ["yellow"]),
+    (re.compile(r"зелён|зелен", re.I), ["green"]),
     (re.compile(r"оранж|рыж", re.I), ["orange"]),
-    (re.compile(r"сорок|сквор", re.I), ["black", "white"]),
-    (re.compile(r"сойк", re.I), ["blue", "white"]),
+    (re.compile(r"розов", re.I), ["pink"]),
+    (re.compile(r"бур", re.I), ["brown"]),
 ]
+
+HABITAT_NAME_PATTERNS: list[tuple[re.Pattern[str], list[str]]] = [
+    (re.compile(r"горн|альпийск|скальн|улар|стенолаз", re.I), ["mountain"]),
+    (re.compile(r"тундр|полярн|лапланд", re.I), ["tundra"]),
+    (re.compile(r"морск|океан|полярн.?чайк", re.I), ["coast", "water"]),
+    (re.compile(r"болот|камыш", re.I), ["wetland"]),
+    (re.compile(r"речн|озёр|озер", re.I), ["water"]),
+    (re.compile(r"полев|лугов|степн", re.I), ["field"]),
+    (re.compile(r"лесн", re.I), ["forest"]),
+    (re.compile(r"город|домов", re.I), ["urban"]),
+]
+
+URBAN_SCI_NAMES = {
+    "Parus major",
+    "Cyanistes caeruleus",
+    "Passer domesticus",
+    "Passer montanus",
+    "Corvus cornix",
+    "Corvus corax",
+    "Corvus frugilegus",
+    "Coloeus monedula",
+    "Pica pica",
+    "Sturnus vulgaris",
+    "Columba livia",
+    "Streptopelia decaocto",
+    "Turdus merula",
+    "Turdus pilaris",
+    "Fringilla coelebs",
+    "Chloris chloris",
+    "Carduelis carduelis",
+    "Pyrrhula pyrrhula",
+    "Bombycilla garrulus",
+    "Motacilla alba",
+    "Phoenicurus ochruros",
+    "Erithacus rubecula",
+    "Apus apus",
+    "Hirundo rustica",
+    "Delichon urbicum",
+    "Dendrocopos major",
+    "Picus viridis",
+    "Sitta europaea",
+    "Garrulus glandarius",
+    "Larus ridibundus",
+    "Chroicocephalus ridibundus",
+    "Anas platyrhynchos",
+    "Cygnus olor",
+    "Fulica atra",
+    "Gallinula chloropus",
+    "Falco tinnunculus",
+    "Accipiter nisus",
+    "Asio otus",
+    "Athene noctua",
+    "Tyto alba",
+}
 
 FALLBACK = {
     "size": ["sparrow"],
     "habitat": ["field"],
     "primary_color": ["brown"],
     "beak_shape": ["medium"],
+    "leg_color": ["dark"],
+}
+
+SCI_FALLBACKS: dict[str, dict[str, list[str]]] = {
+    "Onychoprion aleutica": {
+        "size": ["crow", "sparrow"],
+        "habitat": ["water", "coast"],
+        "primary_color": ["black", "white"],
+        "beak_shape": ["medium"],
+        "leg_color": ["dark"],
+    },
+    "Poecile montana": {
+        "size": ["tiny", "sparrow"],
+        "habitat": ["forest", "urban"],
+        "primary_color": ["black", "white", "gray"],
+        "beak_shape": ["thin"],
+        "leg_color": ["dark"],
+    },
+    "Acanthis cabaret": {
+        "size": ["sparrow"],
+        "habitat": ["forest", "field"],
+        "primary_color": ["brown", "red"],
+        "beak_shape": ["thick"],
+        "leg_color": ["dark"],
+    },
 }
 
 
-def merge_traits(base: dict[str, list[str]], patch: dict[str, list[str]]) -> dict[str, list[str]]:
+def unique(values: list[str]) -> list[str]:
+    return list(dict.fromkeys(values))
+
+
+def merge_traits(
+    base: dict[str, list[str]],
+    patch: dict[str, list[str]],
+    *,
+    union: bool = False,
+) -> dict[str, list[str]]:
     merged = {key: list(values) for key, values in base.items()}
     for key, values in patch.items():
-        merged[key] = list(dict.fromkeys(values))
+        if union and key in UNION_KEYS and key in merged:
+            merged[key] = unique(merged[key] + list(values))
+        else:
+            merged[key] = unique(list(values))
     return merged
 
 
@@ -317,10 +1159,34 @@ def genus_of(scientific_name: str) -> str:
 
 
 def colors_from_ru_name(common_name_ru: str) -> list[str]:
+    found: list[str] = []
     for pattern, colors in RU_COLOR_PATTERNS:
         if pattern.search(common_name_ru):
-            return colors
-    return []
+            found.extend(colors)
+    return unique(found)
+
+
+def habitats_from_ru_name(common_name_ru: str) -> list[str]:
+    found: list[str] = []
+    for pattern, habitats in HABITAT_NAME_PATTERNS:
+        if pattern.search(common_name_ru):
+            found.extend(habitats)
+    return unique(found)
+
+
+def season_from_status(status: str) -> list[str]:
+    if status == "vagrant":
+        return ["migration"]
+    if status == "extinct_local":
+        return ["migration"]
+    return ["breeding", "winter"]
+
+
+def maybe_multicolor(colors: list[str]) -> list[str]:
+    distinct = [color for color in colors if color != "multicolor"]
+    if len(distinct) >= 3 and "multicolor" not in colors:
+        return distinct + ["multicolor"]
+    return colors
 
 
 def infer_traits(species: dict, overrides: dict[str, dict[str, list[str]]]) -> dict[str, list[str]]:
@@ -329,18 +1195,33 @@ def infer_traits(species: dict, overrides: dict[str, dict[str, list[str]]]) -> d
     scientific = species.get("scientific_name") or ""
     species_id = species["id"]
     genus = genus_of(scientific)
+    name = species.get("common_name_ru") or ""
 
     traits = dict(FALLBACK)
+    if scientific in SCI_FALLBACKS:
+        traits = merge_traits(traits, SCI_FALLBACKS[scientific])
     if order in ORDER_DEFAULTS:
         traits = merge_traits(traits, ORDER_DEFAULTS[order])
     if family in FAMILY_PATCHES:
         traits = merge_traits(traits, FAMILY_PATCHES[family])
     if genus in GENUS_PATCHES:
-        traits = merge_traits(traits, GENUS_PATCHES[genus])
+        genus_patch = GENUS_PATCHES[genus]
+        habitat_patch = {"habitat": genus_patch["habitat"]} if "habitat" in genus_patch else {}
+        rest = {key: values for key, values in genus_patch.items() if key != "habitat"}
+        if rest:
+            traits = merge_traits(traits, rest)
+        if habitat_patch:
+            traits = merge_traits(traits, habitat_patch, union=True)
 
-    name_colors = colors_from_ru_name(species.get("common_name_ru", ""))
+    name_habitats = habitats_from_ru_name(name)
+    if name_habitats:
+        traits = merge_traits(traits, {"habitat": name_habitats}, union=True)
+    if scientific in URBAN_SCI_NAMES:
+        traits = merge_traits(traits, {"habitat": ["urban"]}, union=True)
+
+    name_colors = colors_from_ru_name(name)
     if name_colors:
-        traits = merge_traits(traits, {"primary_color": name_colors})
+        traits = merge_traits(traits, {"primary_color": name_colors}, union=True)
 
     override = overrides.get(species_id) or overrides.get(scientific)
     if override:
@@ -349,8 +1230,14 @@ def infer_traits(species: dict, overrides: dict[str, dict[str, list[str]]]) -> d
     for key in REQUIRED_TRAIT_KEYS:
         if key not in traits or not traits[key]:
             traits[key] = list(FALLBACK[key])
+    if not traits.get("beak_shape"):
+        traits["beak_shape"] = list(FALLBACK["beak_shape"])
+    if not traits.get("leg_color"):
+        traits["leg_color"] = list(FALLBACK["leg_color"])
 
-    return traits
+    traits["primary_color"] = maybe_multicolor(traits.get("primary_color", []))
+    traits["season_hint"] = season_from_status(species.get("breeding_status") or "nesting")
+    return {key: unique(values) for key, values in traits.items() if values}
 
 
 def has_mvp_traits(traits: dict[str, list[str]]) -> bool:
@@ -395,18 +1282,8 @@ def load_overrides(path: Path) -> dict[str, dict[str, list[str]]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--species",
-        type=Path,
-        default=DEFAULT_SPECIES,
-        help="Input species_ru_v1.json",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT,
-        help="Output traits_ru_v1.json",
-    )
+    parser.add_argument("--species", type=Path, default=DEFAULT_SPECIES, help="Input species_ru_v1.json")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output traits_ru_v1.json")
     parser.add_argument(
         "--overrides",
         type=Path,

@@ -128,7 +128,25 @@ class SpeciesFilterEngineTest {
     }
 
     @Test
-    fun speciesWithoutTraitForKeyIsExcluded() {
+    fun speciesWithoutTraitForKeyIsKept() {
+        val incompleteIndex =
+            SpeciesTraitsIndex.fromRows(
+                sampleTraitRows().filterNot { row ->
+                    row.speciesId == GREAT_TIT && row.traitKey == SpeciesTraitKeys.BEAK_SHAPE
+                },
+            )
+        val state =
+            FilterState(
+                mapOf(
+                    SpeciesTraitKeys.BEAK_SHAPE to setOf("hooked"),
+                ),
+            )
+        val result = engine.filter(allCandidates, state, incompleteIndex)
+        assertEquals(listOf(GREAT_TIT), result)
+    }
+
+    @Test
+    fun knownBeakMismatchStillExcludes() {
         val state =
             FilterState(
                 mapOf(
@@ -137,6 +155,25 @@ class SpeciesFilterEngineTest {
             )
         val result = engine.filter(allCandidates, state, traitsIndex)
         assertTrue(result.isEmpty())
+    }
+
+    @Test
+    fun sizeRangeMatchesEitherChosenClass() {
+        val rangedIndex =
+            SpeciesTraitsIndex.fromRows(
+                sampleTraitRows() +
+                    listOf(
+                        row(GREAT_TIT, SpeciesTraitKeys.SIZE, "sparrow"),
+                    ),
+            )
+        val sparrow =
+            engine.filter(
+                allCandidates,
+                FilterState(mapOf(SpeciesTraitKeys.SIZE to setOf("sparrow"))),
+                rangedIndex,
+            )
+        assertTrue(GREAT_TIT in sparrow)
+        assertTrue(BLACKBIRD in sparrow)
     }
 
     @Test

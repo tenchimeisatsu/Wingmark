@@ -27,7 +27,13 @@ class CatalogImporter
             val packInstalled = appPreferences.isCatalogDownloadCompleted()
             if (appPreferences.isCatalogImported() && (packInstalled || storedVersion == assetVersion)) {
                 importProgress.start("Проверяем справочник", "Сверяем признаки птиц")
-                importTraitsFromAssetsIfEmpty()
+                if (packInstalled && storedVersion != assetVersion) {
+                    // Пакет мог принести старые признаки: для определителя берём актуальные из приложения.
+                    importTraitsFromAssets()
+                    appPreferences.setCatalogVersion(assetVersion)
+                } else {
+                    importTraitsFromAssetsIfEmpty()
+                }
                 importProgress.finish()
                 return
             }
@@ -63,7 +69,7 @@ class CatalogImporter
                 speciesDao.importCatalog(parsed.species)
                 importProgress.update(
                     stage = "Записываем признаки",
-                    detail = "Размер, места, окраска и клюв",
+                    detail = "Размер, места, окраска, клюв и ноги",
                     progress = 0.8f,
                 )
                 importTraitsFromAssets()
