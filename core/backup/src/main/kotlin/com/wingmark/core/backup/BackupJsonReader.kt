@@ -66,12 +66,39 @@ internal object BackupJsonReader {
             } else {
                 null
             }
+        val photos =
+            if (obj.has("photos") && !obj.isNull("photos")) {
+                parsePhotos(obj.getJSONArray("photos"), sightingId = id)
+            } else {
+                emptyList()
+            }
         return BackupSightingImport(
             sighting = sighting,
             weather = weather,
             audioZipPath = audioZipPath,
+            photos = photos,
         )
     }
+
+    private fun parsePhotos(
+        array: JSONArray,
+        sightingId: String,
+    ): List<BackupPhotoImport> =
+        buildList {
+            for (index in 0 until array.length()) {
+                val photo = array.getJSONObject(index)
+                val zipPath = photo.optString("file_path", "")
+                if (!BackupPaths.isSafePhotoZipPath(zipPath, sightingId)) continue
+                add(
+                    BackupPhotoImport(
+                        id = photo.getString("id"),
+                        zipPath = zipPath,
+                        createdAtEpoch = photo.optLong("created_at_epoch", 0L),
+                        sortOrder = photo.optInt("sort_order", index),
+                    ),
+                )
+            }
+        }
 
     private fun parseWeather(
         obj: JSONObject,

@@ -1,11 +1,13 @@
 package com.wingmark.core.database.mapper
 
 import com.wingmark.core.database.entity.SightingEntity
+import com.wingmark.core.database.entity.SightingPhotoEntity
 import com.wingmark.core.database.entity.SpeciesEntity
 import com.wingmark.core.database.entity.WeatherSnapshotEntity
 import com.wingmark.core.database.model.LifeListRow
 import com.wingmark.core.model.LifeListEntry
 import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SightingPhoto
 import com.wingmark.core.model.Species
 import com.wingmark.core.model.WeatherSnapshot
 
@@ -88,4 +90,22 @@ fun WeatherSnapshot.toEntity(): WeatherSnapshotEntity =
         cloudCoverPct = cloudCoverPct,
         windMs = windMs,
         rawJson = rawJson,
+    )
+
+fun SightingPhotoEntity.toModel(): SightingPhoto =
+    SightingPhoto(
+        id = id,
+        sightingId = sightingId,
+        filePath = filePath,
+        createdAtEpoch = createdAtEpoch,
+        sortOrder = sortOrder,
+    )
+
+fun SightingPhoto.toEntity(): SightingPhotoEntity =
+    SightingPhotoEntity(
+        id = id,
+        sightingId = sightingId,
+        filePath = filePath,
+        createdAtEpoch = createdAtEpoch,
+        sortOrder = sortOrder,
     )

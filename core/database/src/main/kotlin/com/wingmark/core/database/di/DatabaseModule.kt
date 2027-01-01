@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.wingmark.core.database.WingmarkDatabase
 import com.wingmark.core.database.dao.SightingDao
+import com.wingmark.core.database.dao.SightingPhotoDao
 import com.wingmark.core.database.dao.SpeciesDao
 import com.wingmark.core.database.dao.SpeciesTraitDao
 import com.wingmark.core.database.dao.WeatherSnapshotDao
@@ -36,6 +37,10 @@ object DatabaseModule {
 
     @Provides
     fun provideSightingDao(database: WingmarkDatabase): SightingDao = database.sightingDao()
+
+    @Provides
+    fun provideSightingPhotoDao(database: WingmarkDatabase): SightingPhotoDao =
+        database.sightingPhotoDao()
 
     @Provides
     fun provideWeatherSnapshotDao(database: WingmarkDatabase): WeatherSnapshotDao =

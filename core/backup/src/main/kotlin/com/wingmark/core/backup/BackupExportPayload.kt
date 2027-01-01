@@ -2,6 +2,7 @@ package com.wingmark.core.backup
 
 import com.wingmark.core.model.LifeListEntry
 import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SightingPhoto
 import com.wingmark.core.model.WeatherSnapshot
 
 /** Снимок журнала для сериализации в `.wingmark.zip`. */
@@ -16,5 +17,6 @@ data class BackupExportPayload(
     data class SightingWithWeather(
         val sighting: Sighting,
         val weather: WeatherSnapshot?,
+        val photos: List<SightingPhoto> = emptyList(),
     )
 }

@@ -29,10 +29,17 @@ internal object BackupJsonWriter {
     fun sightingsJson(
         payload: BackupExportPayload,
         audioZipPathBySightingId: Map<String, String>,
+        photoZipPathsBySightingId: Map<String, List<Pair<String, String>>> = emptyMap(),
     ): String {
         val array = JSONArray()
         payload.sightings.forEach { row ->
-            array.put(sightingObject(row, audioZipPathBySightingId[row.sighting.id]))
+            array.put(
+                sightingObject(
+                    row,
+                    audioZipPathBySightingId[row.sighting.id],
+                    photoZipPathsBySightingId[row.sighting.id].orEmpty(),
+                ),
+            )
         }
         return array.toString()
     }
@@ -53,6 +60,7 @@ internal object BackupJsonWriter {
     private fun sightingObject(
         row: BackupExportPayload.SightingWithWeather,
         audioZipPath: String?,
+        photoZipPaths: List<Pair<String, String>>,
     ): JSONObject {
         val sighting = row.sighting
         val obj =
@@ -68,6 +76,20 @@ internal object BackupJsonWriter {
                 .put("sync_status", sighting.syncStatus.name.lowercase())
         sighting.idConfidence?.let { obj.put("id_confidence", it.toDouble()) }
         audioZipPath?.let { obj.put("audio_file_path", it) }
+        if (photoZipPaths.isNotEmpty()) {
+            val photos = JSONArray()
+            photoZipPaths.forEach { (photoId, zipPath) ->
+                val photo = row.photos.first { it.id == photoId }
+                photos.put(
+                    JSONObject()
+                        .put("id", photo.id)
+                        .put("file_path", zipPath)
+                        .put("created_at_epoch", photo.createdAtEpoch)
+                        .put("sort_order", photo.sortOrder),
+                )
+            }
+            obj.put("photos", photos)
+        }
         row.weather?.let { weather ->
             obj.put(
                 "weather",
@@ -90,6 +112,7 @@ internal object BackupFormat {
     const val SIGHTINGS_FILE = "sightings.json"
     const val LIFE_LIST_FILE = "life_list.json"
     const val AUDIO_DIR = "audio/"
+    const val PHOTOS_DIR = "photos/"
     const val ZIP_MIME_TYPE = "application/zip"
     const val ZIP_EXTENSION = ".wingmark.zip"
 }

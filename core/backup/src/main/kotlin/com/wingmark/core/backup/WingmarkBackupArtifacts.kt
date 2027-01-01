@@ -9,6 +9,7 @@ object WingmarkBackupArtifacts {
     const val MIME_TYPE: String = BackupFormat.ZIP_MIME_TYPE
     const val FILE_EXTENSION: String = BackupFormat.ZIP_EXTENSION
     const val AUDIO_DIR: String = BackupFormat.AUDIO_DIR
+    const val PHOTOS_DIR: String = BackupFormat.PHOTOS_DIR
 
     fun suggestedFileName(exportedAtEpochMillis: Long = System.currentTimeMillis()): String {
         val date =
