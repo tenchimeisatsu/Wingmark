@@ -41,6 +41,18 @@ class EggPhotoHintTest {
             )
         assertTrue(liveInat.isCoverPhoto())
         assertEquals(liveInat, listOf(painting, liveInat).coverPhoto())
+        val unverified =
+            photo(
+                "https://inaturalist-open-data.s3.amazonaws.com/photos/602117219/original.jpg",
+                "Numenius borealis taxon-photo http://commons.wikimedia.org/wiki/File:Eskimo_Curlew_Philadelphia.jpg commons-unverified",
+            )
+        assertFalse(unverified.isCoverPhoto())
+        assertNull(listOf(unverified).coverPhoto())
+        val smaller =
+            photo("https://example.com/small.jpg", "Helopsaltes fasciolatus").copy(width = 1606, height = 1632)
+        val larger =
+            photo("https://example.com/large.jpg", "Helopsaltes fasciolatus").copy(width = 1902, height = 1814)
+        assertEquals(larger, listOf(smaller, larger).coverPhoto())
     }
 
     @Test

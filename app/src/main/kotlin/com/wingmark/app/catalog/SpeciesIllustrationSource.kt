@@ -105,8 +105,16 @@ class SpeciesIllustrationSource
                 getWikimediaJsonWithAllCategories(
                     "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
                         "&prop=categories|imageinfo&cllimit=30&iiprop=extmetadata&titles=$encoded",
-                ) ?: return
-            val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages") ?: return
+                )
+            if (json == null) {
+                markCommonsLinkedUnverified(photos)
+                return
+            }
+            val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages")
+            if (pages == null) {
+                markCommonsLinkedUnverified(photos)
+                return
+            }
             val extraByTitle = HashMap<String, String>()
             val keys = pages.keys()
             while (keys.hasNext()) {
@@ -121,9 +129,35 @@ class SpeciesIllustrationSource
             photos.replaceAll { _, photo ->
                 val title = commonsFileTitle(photo.label) ?: commonsFileTitle(photo.sourceUrl) ?: return@replaceAll photo
                 val extra = extraByTitle[title.replace('_', ' ').lowercase()].orEmpty()
-                if (extra.isBlank()) photo else photo.copy(label = listOf(photo.label, extra).joinToString(" "))
+                if (extra.isBlank()) {
+                    markUnverified(photo)
+                } else {
+                    photo.copy(
+                        label =
+                            listOf(photo.label.replace("commons-unverified", ""), extra)
+                                .filter { it.isNotBlank() }
+                                .joinToString(" "),
+                    )
+                }
             }
         }
+
+        private fun markCommonsLinkedUnverified(photos: LinkedHashMap<String, SpeciesPhoto>) {
+            photos.replaceAll { _, photo ->
+                if (commonsFileTitle(photo.label) != null || commonsFileTitle(photo.sourceUrl) != null) {
+                    markUnverified(photo)
+                } else {
+                    photo
+                }
+            }
+        }
+
+        private fun markUnverified(photo: SpeciesPhoto): SpeciesPhoto =
+            if (photo.label.contains("commons-unverified")) {
+                photo
+            } else {
+                photo.copy(label = listOf(photo.label, "commons-unverified").filter { it.isNotBlank() }.joinToString(" "))
+            }
 
         private fun commonsFileTitle(text: String?): String? {
             val value = text?.trim().orEmpty()
@@ -675,20 +709,22 @@ class SpeciesIllustrationSource
                     val photos = observation.optJSONArray("photos") ?: continue
                     val taxonLabel = taxon?.optString("name").orEmpty().ifBlank { scientificName }
                     val hints = EggPhotoHint.observationCoverHints(observation)
-                    var parsed: SpeciesPhoto? = null
                     for (photoIndex in 0 until photos.length()) {
-                        parsed = speciesPhotoFromINaturalist(photos.getJSONObject(photoIndex), taxonLabel, minLongSide)
-                        if (parsed != null) break
+                        val parsed =
+                            speciesPhotoFromINaturalist(
+                                photos.getJSONObject(photoIndex),
+                                taxonLabel,
+                                minLongSide,
+                            ) ?: continue
+                        val labeled =
+                            parsed.copy(
+                                label =
+                                    (listOf(parsed.label) + hints)
+                                        .filter { it.isNotBlank() }
+                                        .joinToString(" "),
+                            )
+                        if (seen.add(labeled.url)) out.add(labeled)
                     }
-                    val photo = parsed ?: continue
-                    val labeled =
-                        photo.copy(
-                            label =
-                                (listOf(photo.label) + hints)
-                                    .filter { it.isNotBlank() }
-                                    .joinToString(" "),
-                        )
-                    if (seen.add(labeled.url)) out.add(labeled)
                 }
                 return out.withBirdPhotosFirst().take(limit)
             }
@@ -817,6 +853,14 @@ class SpeciesIllustrationSource
                                     photo.optString("native_page_url").isBlank()
                             ) {
                                 "unlinked-taxon-photo"
+                            } else {
+                                ""
+                            },
+                            if (
+                                photo.optString("native_page_url")
+                                    .contains("commons.wikimedia.org/wiki/File:", ignoreCase = true)
+                            ) {
+                                "commons-unverified"
                             } else {
                                 ""
                             },

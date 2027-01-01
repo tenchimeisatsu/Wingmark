@@ -98,6 +98,7 @@ object BirdPhotoSubject {
             "unlinked-taxon-photo",
             "oldphoto",
             "pre-war",
+            "commons-unverified",
         )
 
     fun mentionsOtherSpecies(
@@ -251,8 +252,8 @@ object BirdPhotoSubject {
 
     fun coverScore(photo: SpeciesPhoto): Int {
         var score = 0
-        if (photo.sourceName.contains("Wikimedia", ignoreCase = true)) score += 40
-        if (photo.label.contains("taxon-photo", ignoreCase = true)) score += 35
+        if (photo.sourceName.contains("Wikimedia", ignoreCase = true)) score += 8
+        if (photo.label.contains("taxon-photo", ignoreCase = true)) score += 6
         if (photo.label.contains("quality image", ignoreCase = true) ||
             photo.label.contains("featured picture", ignoreCase = true) ||
             photo.label.contains("valued image", ignoreCase = true)
@@ -264,8 +265,7 @@ object BirdPhotoSubject {
         if (strongCover.any { key.contains(it) }) score += 10
         if (isWeakCover(photo.label)) score -= 80
         val longSide = maxOf(photo.width, photo.height)
-        if (longSide >= 2000) score += 8
-        else if (longSide >= 1600) score += 4
+        score += longSide / 40
         return score
     }
 

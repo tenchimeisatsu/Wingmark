@@ -97,6 +97,31 @@ class SpeciesIllustrationSourceTest {
         assertEquals(1, relaxed.size)
         assertTrue(relaxed[0].isCoverPhoto())
         assertEquals(relaxed[0], relaxed.coverPhoto())
+        val several =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                """
+                {"results":[{"taxon":{"id":1289504,"name":"Helopsaltes fasciolatus","rank":"species","iconic_taxon_name":"Aves","ancestor_ids":[1289504]},
+                  "photos":[
+                    {"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015186/square.jpeg",
+                     "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015186/original.jpeg",
+                     "original_dimensions":{"width":1606,"height":1632},
+                     "attribution":"(c) Юлия, CC BY","license_code":"cc-by"},
+                    {"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/square.jpeg",
+                     "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/original.jpeg",
+                     "original_dimensions":{"width":1902,"height":1814},
+                     "attribution":"(c) Юлия, CC BY","license_code":"cc-by"}
+                  ]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Helopsaltes fasciolatus",
+                acceptedName = "Helopsaltes fasciolatus",
+                expectedTaxonId = 1289504,
+            )
+        assertEquals(2, several.size)
+        assertEquals(
+            "https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/original.jpeg",
+            several.coverPhoto()?.url,
+        )
     }
 
     @Test

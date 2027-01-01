@@ -46,6 +46,7 @@ class BirdPhotoSubjectTest {
             ),
         )
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Great Auk", "John Gerrard Keulemans"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Eskimo Curlew Philadelphia.jpg commons-unverified"))
         assertFalse(BirdPhotoSubject.isNonLiveDepiction("Parus major adult male"))
         assertFalse(BirdPhotoSubject.isUnsuitable("Coturnicops exquisitus Keulemans illustration"))
     }
