@@ -2,6 +2,7 @@ package com.wingmark.app.ui.components
 import com.wingmark.app.ui.theme.WingmarkTheme
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
@@ -48,20 +49,36 @@ fun SpeciesRow(
     WingmarkListRow(
         modifier = modifier,
         headline = commonNameRu,
-        supporting = scientificName.takeIf { it.isNotBlank() },
+        supporting =
+            listOfNotNull(
+                scientificName.takeIf { it.isNotBlank() },
+                metaLine,
+            ).joinToString(". ").ifBlank { null },
         supportingContent = {
-            WingmarkText(
-                text = scientificName,
-                style =
-                    WingmarkTheme.typography.bodyMedium.copy(
-                        fontStyle = FontStyle.Italic,
-                    ),
-                color = WingmarkTheme.colors.onSurfaceVariant,
-                maxLines = 2,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
+            Column {
+                if (scientificName.isNotBlank()) {
+                    WingmarkText(
+                        text = scientificName,
+                        style =
+                            WingmarkTheme.typography.bodyMedium.copy(
+                                fontStyle = FontStyle.Italic,
+                            ),
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+                if (metaLine != null) {
+                    WingmarkText(
+                        text = metaLine,
+                        style = WingmarkTheme.typography.labelLarge,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+            }
         },
-        meta = metaLine,
         onClick = onClick,
         leading = {
             if (speciesId != null) {

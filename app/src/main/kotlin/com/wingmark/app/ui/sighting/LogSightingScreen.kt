@@ -201,11 +201,13 @@ fun LogSightingScreen(
                 }
 
                 FieldLabel("Когда")
-                WingmarkText(
-                    text =
+                WingmarkTextField(
+                    value =
                         "${dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis))}, " +
                             timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
-                    style = WingmarkTheme.typography.titleMedium,
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),

@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.wingmark.app.ui.components.WingmarkText
@@ -18,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wingmark.app.BuildConfig
+import com.wingmark.app.ui.components.WingmarkIcon
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkMark
 
 @Composable
@@ -141,5 +144,13 @@ private fun AboutLinkRow(
         supporting = subtitle,
         supportingStyle = WingmarkTheme.typography.bodySmall,
         onClick = onClick,
+        trailing = {
+            WingmarkIcon(
+                imageVector = WingmarkIcons.Chevron,
+                contentDescription = null,
+                tint = WingmarkTheme.colors.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        },
     )
 }

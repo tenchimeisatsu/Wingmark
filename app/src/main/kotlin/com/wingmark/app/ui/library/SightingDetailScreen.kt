@@ -434,7 +434,7 @@ private fun SightingFactCard(
             WingmarkText(
                 text = label.uppercase(Locale("ru")),
                 style = WingmarkTheme.typography.labelSmall,
-                color = WingmarkTheme.colors.onSurfaceVariant,
+                color = WingmarkTheme.colors.primary,
             )
             WingmarkText(
                 text = value,
