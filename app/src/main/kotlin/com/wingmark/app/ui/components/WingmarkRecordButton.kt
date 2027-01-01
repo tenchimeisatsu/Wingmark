@@ -31,7 +31,7 @@ fun WingmarkRecordButton(
         if (recording) {
             WingmarkTheme.colors.error
         } else {
-            WingmarkTheme.colors.primary
+            WingmarkTheme.colors.tertiary
         }
     WingmarkSurface(
         modifier =

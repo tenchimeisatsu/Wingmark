@@ -528,7 +528,7 @@ fun PlaceMapPickerScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .background(WingmarkTheme.colors.surface)
+                .background(WingmarkTheme.colors.surfaceContainerLow)
                 .safeDrawingPadding()
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 20.dp),
     ) {
@@ -611,6 +611,6 @@ private fun FieldLabel(text: String) {
     WingmarkText(
         text = text,
         style = WingmarkTheme.typography.labelLarge,
-        color = WingmarkTheme.colors.onSurfaceVariant,
+        color = WingmarkTheme.colors.primary,
     )
 }

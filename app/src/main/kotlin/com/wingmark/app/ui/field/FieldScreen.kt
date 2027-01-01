@@ -1,48 +1,37 @@
 package com.wingmark.app.ui.field
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.network.rememberNetworkOnline
-import com.wingmark.app.ui.components.EmptyState
-import com.wingmark.app.ui.components.SpeciesRow
-import com.wingmark.app.ui.components.WingmarkIdentifyHero
+import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
+import com.wingmark.app.ui.components.WingmarkIdentifyHero
 import com.wingmark.app.ui.components.WingmarkScreenHeader
-import com.wingmark.app.ui.components.WingmarkSectionLabel
+import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkTabScreen
-import com.wingmark.app.ui.components.WingmarkTextButton
+import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.theme.WingmarkDimens
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val fieldDateFormatter =
-    DateTimeFormatter
-        .ofPattern("d MMM, HH:mm", Locale("ru"))
-        .withZone(ZoneId.systemDefault())
+import com.wingmark.app.ui.theme.WingmarkTheme
 
 @Composable
 fun FieldScreen(
     onNavigateToSoundRecord: () -> Unit,
     onNavigateToManualWizard: () -> Unit,
     onNavigateToCatalog: () -> Unit,
-    onSightingClick: (sightingId: String) -> Unit,
-    onSpeciesClick: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FieldViewModel = hiltViewModel(),
 ) {
-    val recent by viewModel.recentSightings.collectAsStateWithLifecycle()
     val soundIdOnline = rememberNetworkOnline()
     WingmarkTabScreen(modifier = modifier) {
         LazyColumn(
@@ -69,44 +58,49 @@ fun FieldScreen(
                 )
             }
             item {
-                WingmarkTextButton(
-                    text = "Открыть справочник",
+                WingmarkSurface(
                     onClick = onNavigateToCatalog,
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp),
-                )
-            }
-            item {
-                WingmarkSectionLabel(
-                    text = "Последние встречи",
-                    modifier = Modifier.padding(top = WingmarkDimens.sectionSpacing),
-                )
-            }
-            if (recent.isEmpty()) {
-                item {
-                    EmptyState(
-                        title = "Пока нет встреч",
-                        message = "Откройте вид в справочнике и нажмите «Записать встречу».",
-                        icon = WingmarkIcons.Journal,
-                        primaryActionLabel = "Открыть справочник",
-                        onPrimaryAction = onNavigateToCatalog,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            } else {
-                items(recent, key = { it.sighting.id }) { item ->
-                    val species = item.species
-                    SpeciesRow(
-                        speciesId = item.sighting.speciesId,
-                        thumbnailAsset = species?.thumbnailAsset,
-                        commonNameRu = species?.commonNameRu ?: "Вид",
-                        scientificName = species?.scientificName.orEmpty(),
-                        metaLine = fieldDateFormatter.format(Instant.ofEpochMilli(item.sighting.observedAtEpoch)),
-                        onClick = { onSightingClick(item.sighting.id) },
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    )
+                            .padding(
+                                start = WingmarkTheme.screenHorizontal,
+                                end = WingmarkTheme.screenHorizontal,
+                                top = 10.dp,
+                            ),
+                    shape = WingmarkTheme.shapes.extraLarge,
+                    color = WingmarkTheme.colors.surface,
+                ) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        WingmarkSurface(
+                            modifier = Modifier.size(WingmarkDimens.iconAvatarSize),
+                            shape = CircleShape,
+                            color = WingmarkTheme.colors.primaryContainer,
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                WingmarkIcon(
+                                    imageVector = WingmarkIcons.Catalog,
+                                    contentDescription = null,
+                                    tint = WingmarkTheme.colors.onPrimaryContainer,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
+                        WingmarkText(
+                            text = "Открыть справочник",
+                            style = WingmarkTheme.typography.titleMedium,
+                        )
+                    }
                 }
             }
         }

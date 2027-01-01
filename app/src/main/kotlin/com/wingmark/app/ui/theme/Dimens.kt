@@ -19,8 +19,9 @@ object WingmarkDimens {
     val bottomBarHorizontal = 12.dp
     val bottomBarOuter = 16.dp
     /** Минимальная высота нижней панели; каркас учитывает её при отступе содержимого. */
-    val bottomBarHeight = 88.dp
-    val bottomBarIconSlot = 36.dp
+    val bottomBarHeight = 92.dp
+    val bottomBarIconSlot = 40.dp
+    val bottomBarIconSize = 30.dp
     val contentMaxWidth = 640.dp
     val galleryMaxWidth = 720.dp
 }

@@ -61,6 +61,5 @@ fun WingmarkTopAppBar(
             )
             Row(content = actions)
         }
-        WingmarkDivider()
     }
 }

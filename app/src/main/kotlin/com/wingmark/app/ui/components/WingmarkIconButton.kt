@@ -28,7 +28,7 @@ fun WingmarkIconButton(
         onClick = onClick,
         enabled = enabled,
         shape = CircleShape,
-        color = WingmarkTheme.colors.surfaceContainerHigh.copy(alpha = 0.65f),
+        color = WingmarkTheme.colors.surface,
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),

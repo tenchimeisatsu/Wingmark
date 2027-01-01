@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.wingmark.app.data.ThemePalette
 
-val LocalWingmarkWaveform = staticCompositionLocalOf { Color(0xFFE4F3EA) }
+val LocalWingmarkWaveform = staticCompositionLocalOf { Color(0xFFE4EFE8) }
 
 @Composable
 fun WingmarkAppTheme(

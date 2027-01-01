@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.theme.WingmarkDimens
@@ -82,5 +85,36 @@ fun WingmarkListGroup(
         color = WingmarkTheme.colors.surface,
     ) {
         Column(content = content)
+    }
+}
+
+@Composable
+fun WingmarkGroupedListItem(
+    index: Int,
+    lastIndex: Int,
+    modifier: Modifier = Modifier,
+    showDivider: Boolean = index < lastIndex,
+    content: @Composable () -> Unit,
+) {
+    val radius = 24.dp
+    val shape =
+        when {
+            lastIndex <= 0 -> WingmarkTheme.shapes.large
+            index == 0 -> RoundedCornerShape(topStart = radius, topEnd = radius)
+            index == lastIndex -> RoundedCornerShape(bottomStart = radius, bottomEnd = radius)
+            else -> RectangleShape
+        }
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = WingmarkTheme.screenHorizontal)
+                .clip(shape)
+                .background(WingmarkTheme.colors.surface),
+    ) {
+        content()
+        if (showDivider) {
+            WingmarkInsetDivider()
+        }
     }
 }

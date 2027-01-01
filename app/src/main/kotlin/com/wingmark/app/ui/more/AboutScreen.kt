@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.wingmark.app.ui.components.WingmarkText
-import com.wingmark.app.ui.components.WingmarkDivider
+import com.wingmark.app.ui.components.WingmarkInsetDivider
+import com.wingmark.app.ui.components.WingmarkListGroup
 import com.wingmark.app.ui.components.WingmarkListRow
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import androidx.compose.runtime.Composable
@@ -64,50 +65,56 @@ fun AboutScreen(
                     modifier = Modifier.padding(top = 12.dp),
                 )
             }
-            WingmarkDivider()
-            AboutLinkRow(
-                title = "Конфиденциальность",
-                subtitle = "Что хранится на телефоне и что уходит в сеть.",
-                onClick = onOpenPrivacy,
-            )
-            WingmarkDivider()
+            WingmarkListGroup {
+                AboutLinkRow(
+                    title = "Конфиденциальность",
+                    subtitle = "Что хранится на телефоне и что уходит в сеть.",
+                    onClick = onOpenPrivacy,
+                )
+            }
             WingmarkText(
                 text = "Сервисы и лицензии",
                 style = WingmarkTheme.typography.titleSmall,
                 color = WingmarkTheme.colors.primary,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             )
-            AboutLinkRow(
-                title = "WildEcho",
-                subtitle = "Подсказка по записи пения. Нужна сеть.",
-                onClick = { openUrl("https://wildecho.arunrajiah.com/") },
-            )
-            AboutLinkRow(
-                title = "OpenStreetMap",
-                subtitle = "Карта встреч. © OpenStreetMap contributors, ODbL",
-                onClick = { openUrl("https://www.openstreetmap.org/copyright") },
-            )
-            AboutLinkRow(
-                title = "Nominatim",
-                subtitle = "Название места по координатам. Данные © OpenStreetMap contributors, ODbL.",
-                onClick = { openUrl("https://nominatim.org/") },
-            )
-            AboutLinkRow(
-                title = "Open-Meteo",
-                subtitle = "Погода для ваших встреч. Данные Open-Meteo, CC BY 4.0.",
-                onClick = { openUrl("https://open-meteo.com/") },
-            )
-            AboutLinkRow(
-                title = "Wikipedia / Wikimedia",
-                subtitle = "Фотографии видов, краткая справка и авторы снимков.",
-                onClick = { openUrl("https://www.wikipedia.org/") },
-            )
-            AboutLinkRow(
-                title = "iNaturalist",
-                subtitle = "Открытые фотографии видов с указанием автора и лицензии.",
-                onClick = { openUrl("https://www.inaturalist.org/") },
-            )
-            WingmarkDivider(modifier = Modifier.padding(top = 8.dp))
+            WingmarkListGroup {
+                AboutLinkRow(
+                    title = "WildEcho",
+                    subtitle = "Подсказка по записи пения. Нужна сеть.",
+                    onClick = { openUrl("https://wildecho.arunrajiah.com/") },
+                )
+                WingmarkInsetDivider(startIndent = 16.dp)
+                AboutLinkRow(
+                    title = "OpenStreetMap",
+                    subtitle = "Карта встреч. © OpenStreetMap contributors, ODbL",
+                    onClick = { openUrl("https://www.openstreetmap.org/copyright") },
+                )
+                WingmarkInsetDivider(startIndent = 16.dp)
+                AboutLinkRow(
+                    title = "Nominatim",
+                    subtitle = "Название места по координатам. Данные © OpenStreetMap contributors, ODbL.",
+                    onClick = { openUrl("https://nominatim.org/") },
+                )
+                WingmarkInsetDivider(startIndent = 16.dp)
+                AboutLinkRow(
+                    title = "Open-Meteo",
+                    subtitle = "Погода для ваших встреч. Данные Open-Meteo, CC BY 4.0.",
+                    onClick = { openUrl("https://open-meteo.com/") },
+                )
+                WingmarkInsetDivider(startIndent = 16.dp)
+                AboutLinkRow(
+                    title = "Wikipedia / Wikimedia",
+                    subtitle = "Фотографии видов, краткая справка и авторы снимков.",
+                    onClick = { openUrl("https://www.wikipedia.org/") },
+                )
+                WingmarkInsetDivider(startIndent = 16.dp)
+                AboutLinkRow(
+                    title = "iNaturalist",
+                    subtitle = "Открытые фотографии видов с указанием автора и лицензии.",
+                    onClick = { openUrl("https://www.inaturalist.org/") },
+                )
+            }
             WingmarkText(
                 text =
                     "Запись пения отправляется на сервер WildEcho только для распознавания. " +

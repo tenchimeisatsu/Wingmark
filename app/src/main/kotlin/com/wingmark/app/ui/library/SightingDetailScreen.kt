@@ -18,16 +18,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import com.wingmark.app.ui.components.WingmarkIcons
-import com.wingmark.app.ui.components.SpeciesThumbnail
-import com.wingmark.app.ui.components.SpeciesThumbnailShape
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.layout.ContentScale
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkDialog
-import com.wingmark.app.ui.components.WingmarkDivider
 import com.wingmark.app.ui.components.WingmarkInfoDialog
 import com.wingmark.app.ui.components.WingmarkListGroup
+import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
@@ -53,11 +49,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-private val detailDateTimeFormatter =
-    DateTimeFormatter
-        .ofPattern("d MMMM yyyy, HH:mm", Locale("ru"))
-        .withZone(ZoneId.systemDefault())
 
 @Composable
 fun SightingDetailScreen(
@@ -194,11 +185,34 @@ private fun SightingDetailContent(
     onOpenSpecies: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dateLine =
+        DateTimeFormatter
+            .ofPattern("d MMM yyyy", Locale("ru"))
+            .withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochMilli(sighting.observedAtEpoch))
+    val timeLine =
+        DateTimeFormatter
+            .ofPattern("HH:mm", Locale("ru"))
+            .withZone(ZoneId.systemDefault())
+            .format(Instant.ofEpochMilli(sighting.observedAtEpoch))
+    val placeLine =
+        sighting.placeLabel.takeIf { it.isNotBlank() }
+            ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
+                formatCoordinates(sighting.latitude, sighting.longitude)
+            } else {
+                "Место не указано"
+            }
+    val howLine =
+        buildString {
+            append(idSourceLabel(sighting.idSource))
+            sighting.idConfidence?.let { confidence ->
+                append(" ${(confidence * 100).toInt()}%")
+            }
+        }
     Column(
         modifier =
             modifier
-                .verticalScroll(rememberScrollState())
-                .padding(WingmarkTheme.screenHorizontal),
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         species?.let { item ->
@@ -212,42 +226,32 @@ private fun SightingDetailContent(
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
             )
-            WingmarkText(
-                text = "Открыть вид",
-                style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.primary,
-                modifier =
-                    Modifier
-                        .padding(bottom = 12.dp)
-                        .clickable { onOpenSpecies(item.id) },
-            )
         }
-        WingmarkListGroup {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
-        DetailSection(title = "Дата и время") {
-            WingmarkText(
-                text = detailDateTimeFormatter.format(Instant.ofEpochMilli(sighting.observedAtEpoch)),
-                style = WingmarkTheme.typography.bodyLarge,
-            )
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SightingFactCard(label = "Когда", value = "$dateLine\n$timeLine", modifier = Modifier.weight(1f))
+            SightingFactCard(label = "Где", value = placeLine, modifier = Modifier.weight(1f))
+            SightingFactCard(label = "Как", value = howLine, modifier = Modifier.weight(1f))
         }
-        DetailSection(title = "Место") {
-            val placeLine =
-                sighting.placeLabel.takeIf { it.isNotBlank() }
-                    ?: if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
-                        formatCoordinates(sighting.latitude, sighting.longitude)
-                    } else {
-                        "Место не указано"
-                    }
+        SightingInfoCard(title = "Место") {
             WingmarkText(
                 text = placeLine,
                 style = WingmarkTheme.typography.bodyLarge,
             )
             if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
                 val context = LocalContext.current
-                Row(
+                WingmarkText(
+                    text = "Открыть точку на карте",
+                    style = WingmarkTheme.typography.bodyMedium,
+                    color = WingmarkTheme.colors.primary,
                     modifier =
                         Modifier
-                            .padding(top = 12.dp)
+                            .padding(top = 8.dp)
                             .clickable {
                                 val uri =
                                     Uri.parse(
@@ -258,24 +262,10 @@ private fun SightingDetailContent(
                                     )
                                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                             },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    WingmarkIcon(
-                        imageVector = WingmarkIcons.Map,
-                        contentDescription = null,
-                        tint = WingmarkTheme.colors.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    WingmarkText(
-                        text = "Открыть точку на карте",
-                        style = WingmarkTheme.typography.bodyMedium,
-                        color = WingmarkTheme.colors.primary,
-                    )
-                }
+                )
             }
         }
-        DetailSection(title = "Погода") {
+        SightingInfoCard(title = "Погода") {
             val weatherLine =
                 weather?.let { snapshot ->
                     "%.0f °C, ветер %.0f м/с".format(
@@ -301,39 +291,34 @@ private fun SightingDetailContent(
             )
         }
         if (sighting.note.isNotBlank()) {
-            DetailSection(title = "Заметка") {
+            SightingInfoCard(title = "Заметка") {
                 WingmarkText(
                     text = sighting.note,
                     style = WingmarkTheme.typography.bodyLarge,
                 )
             }
         }
-        DetailSection(title = "Как определили") {
-            WingmarkText(
-                text = idSourceLabel(sighting.idSource),
-                style = WingmarkTheme.typography.bodyLarge,
-            )
-            sighting.idConfidence?.let { confidence ->
-                WingmarkText(
-                    text = "Совпадение по пению: ${(confidence * 100).toInt()}%",
-                    style = WingmarkTheme.typography.bodyMedium,
-                    color = WingmarkTheme.colors.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
         if (!sighting.audioFilePath.isNullOrBlank()) {
-            DetailSection(title = "Запись") {
+            SightingInfoCard(title = "Запись") {
                 SightingAudioPlayer(path = sighting.audioFilePath!!)
             }
         }
-            }
+        species?.let { item ->
+            WingmarkText(
+                text = "Открыть вид",
+                style = WingmarkTheme.typography.bodyMedium,
+                color = WingmarkTheme.colors.primary,
+                modifier =
+                    Modifier
+                        .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp)
+                        .clickable { onOpenSpecies(item.id) },
+            )
         }
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp),
+                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             WingmarkSecondaryButton(
@@ -346,6 +331,49 @@ private fun SightingDetailContent(
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+@Composable
+private fun SightingFactCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    WingmarkSurface(
+        modifier = modifier,
+        shape = WingmarkTheme.shapes.large,
+        color = WingmarkTheme.colors.surface,
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+            WingmarkText(
+                text = label.uppercase(Locale("ru")),
+                style = WingmarkTheme.typography.labelSmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+            WingmarkText(
+                text = value,
+                style = WingmarkTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SightingInfoCard(
+    title: String,
+    content: @Composable () -> Unit,
+) {
+    WingmarkListGroup(modifier = Modifier.padding(bottom = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            WingmarkText(
+                text = title,
+                style = WingmarkTheme.typography.labelLarge,
+                color = WingmarkTheme.colors.primary,
+            )
+            Column(modifier = Modifier.padding(top = 6.dp), content = { content() })
         }
     }
 }
@@ -426,23 +454,6 @@ private fun SightingAudioPlayer(path: String) {
             style = WingmarkTheme.typography.bodyLarge,
             color = WingmarkTheme.colors.primary,
         )
-    }
-}
-
-@Composable
-private fun DetailSection(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Column(modifier = modifier.padding(bottom = 20.dp)) {
-        WingmarkText(
-            text = title,
-            style = WingmarkTheme.typography.titleSmall,
-            color = WingmarkTheme.colors.primary,
-        )
-        WingmarkDivider(modifier = Modifier.padding(vertical = 8.dp))
-        content()
     }
 }
 

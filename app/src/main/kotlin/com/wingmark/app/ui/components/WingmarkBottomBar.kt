@@ -105,7 +105,7 @@ private fun WingmarkBottomBarItem(
             if (selected) {
                 WingmarkTheme.colors.primary
             } else {
-                WingmarkTheme.colors.onSurfaceVariant
+                WingmarkTheme.colors.onSurface
             },
         label = "bottomBarIcon",
     )
@@ -114,7 +114,7 @@ private fun WingmarkBottomBarItem(
             if (selected) {
                 WingmarkTheme.colors.primary
             } else {
-                WingmarkTheme.colors.onSurfaceVariant
+                WingmarkTheme.colors.onSurface
             },
         label = "bottomBarLabel",
     )
@@ -145,7 +145,7 @@ private fun WingmarkBottomBarItem(
                 imageVector = if (selected) destination.selectedIcon else destination.icon,
                 contentDescription = destination.title,
                 tint = iconTint,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(WingmarkDimens.bottomBarIconSize),
             )
         }
         WingmarkText(
