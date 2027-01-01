@@ -1,6 +1,11 @@
 package com.wingmark.app.ui.components
 
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
+import android.util.DisplayMetrics
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +34,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -435,7 +441,8 @@ private fun SpeciesPhotoFullscreen(
         onDismissRequest = onDismiss,
         properties =
             DialogProperties(
-                usePlatformDefaultWidth = false,
+                // Иначе DialogLayout 1.7.5 после layout снова ставит окно по screenHeightDp.
+                usePlatformDefaultWidth = true,
                 decorFitsSystemWindows = false,
             ),
     ) {
@@ -522,19 +529,84 @@ private fun SpeciesPhotoFullscreen(
 private fun ConfigureFullscreenPhotoWindow() {
     val view = LocalView.current
     SideEffect {
-        val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
-        window.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-        )
-        window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
-        WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+        stretchFullscreenPhotoWindow(view)
+    }
+    DisposableEffect(view) {
+        val root = view.parent as? View
+        val listener =
+            View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                stretchFullscreenPhotoWindow(view)
+            }
+        root?.addOnLayoutChangeListener(listener)
+        onDispose {
+            root?.removeOnLayoutChangeListener(listener)
         }
+    }
+}
+
+private fun stretchFullscreenPhotoWindow(composeView: View) {
+    val dialogRoot = composeView.parent as? View ?: return
+    val window = (dialogRoot as? DialogWindowProvider)?.window ?: return
+    val (widthPx, heightPx) = physicalDisplaySize(composeView)
+    val alreadyFullscreen =
+        window.attributes.width == widthPx &&
+            window.attributes.height == heightPx &&
+            dialogRoot.width == widthPx &&
+            dialogRoot.height == heightPx &&
+            composeView.width == widthPx &&
+            composeView.height == heightPx
+    if (alreadyFullscreen) return
+    window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+    window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+    window.statusBarColor = android.graphics.Color.TRANSPARENT
+    window.navigationBarColor = android.graphics.Color.TRANSPARENT
+    window.attributes =
+        window.attributes.apply {
+            this.width = widthPx
+            this.height = heightPx
+            gravity = Gravity.TOP or Gravity.START
+            x = 0
+            y = 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                fitInsetsTypes = 0
+                fitInsetsSides = 0
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+    window.setLayout(widthPx, heightPx)
+    dialogRoot.layoutParams =
+        (dialogRoot.layoutParams ?: ViewGroup.LayoutParams(widthPx, heightPx)).apply {
+            width = widthPx
+            height = heightPx
+        }
+    composeView.layoutParams =
+        (composeView.layoutParams ?: ViewGroup.LayoutParams(widthPx, heightPx)).apply {
+            width = widthPx
+            height = heightPx
+        }
+    WindowCompat.getInsetsController(window, composeView).apply {
+        isAppearanceLightStatusBars = false
+        isAppearanceLightNavigationBars = false
+    }
+}
+
+private fun physicalDisplaySize(view: View): Pair<Int, Int> {
+    val windowManager =
+        view.context.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val bounds = windowManager.currentWindowMetrics.bounds
+        bounds.width() to bounds.height()
+    } else {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        metrics.widthPixels to metrics.heightPixels
     }
 }
 
