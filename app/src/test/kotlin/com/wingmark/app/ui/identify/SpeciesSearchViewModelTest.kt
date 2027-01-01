@@ -75,10 +75,41 @@ class SpeciesSearchViewModelTest {
             }
         }
 
-    private fun createViewModel(): SpeciesSearchViewModel =
+    @Test
+    fun traitFilterOptionsAppearAfterTraitsAreWritten() =
+        runTest {
+            val traitDao = FakeSpeciesTraitDao(initialTraits = emptyList())
+            val viewModel = createViewModel(traitDao = traitDao)
+            advanceTimeBy(200)
+            advanceUntilIdle()
+            viewModel.uiState.test {
+                val loaded = awaitLoaded()
+                assertEquals(3, loaded.species.size)
+                assertTrue(loaded.filterOptions.sizes.isEmpty())
+                assertTrue(loaded.filterOptions.habitats.isEmpty())
+                assertTrue(loaded.filterOptions.colors.isEmpty())
+                assertTrue(loaded.filterOptions.beaks.isEmpty())
+
+                traitDao.replaceTraits(sampleTraits())
+                var updated = awaitItem()
+                while (updated.filterOptions.sizes.isEmpty()) {
+                    updated = awaitItem()
+                }
+                assertTrue(updated.filterOptions.sizes.contains("sparrow"))
+                assertTrue(updated.filterOptions.habitats.contains("forest"))
+                assertTrue(updated.filterOptions.colors.contains("yellow"))
+                assertTrue(updated.filterOptions.beaks.contains("thin"))
+                assertEquals(3, updated.species.size)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    private fun createViewModel(
+        traitDao: FakeSpeciesTraitDao = FakeSpeciesTraitDao(),
+    ): SpeciesSearchViewModel =
         SpeciesSearchViewModel(
             speciesDao = FakeSpeciesDao(),
-            speciesTraitDao = FakeSpeciesTraitDao(),
+            speciesTraitDao = traitDao,
             catalogImportProgress = CatalogImportProgress(),
         )
 
@@ -138,34 +169,44 @@ private class FakeSpeciesDao : SpeciesDao {
         species.value.filter { it.id in ids }
 }
 
-private class FakeSpeciesTraitDao : SpeciesTraitDao {
-    private val traits =
-        listOf(
-            SpeciesTraitEntity("gretit1", SpeciesTraitKeys.SIZE, "sparrow"),
-            SpeciesTraitEntity("gretit1", SpeciesTraitKeys.HABITAT, "forest"),
-            SpeciesTraitEntity("gretit1", SpeciesTraitKeys.PRIMARY_COLOR, "yellow"),
-            SpeciesTraitEntity("gretit1", SpeciesTraitKeys.BEAK_SHAPE, "thin"),
-            SpeciesTraitEntity("mallar3", SpeciesTraitKeys.SIZE, "goose"),
-            SpeciesTraitEntity("mallar3", SpeciesTraitKeys.HABITAT, "water"),
-            SpeciesTraitEntity("mallar3", SpeciesTraitKeys.PRIMARY_COLOR, "brown"),
-            SpeciesTraitEntity("mallar3", SpeciesTraitKeys.BEAK_SHAPE, "flat"),
-            SpeciesTraitEntity("whisto1", SpeciesTraitKeys.SIZE, "goose"),
-            SpeciesTraitEntity("whisto1", SpeciesTraitKeys.HABITAT, "wetland"),
-            SpeciesTraitEntity("whisto1", SpeciesTraitKeys.PRIMARY_COLOR, "white"),
-            SpeciesTraitEntity("whisto1", SpeciesTraitKeys.BEAK_SHAPE, "flat"),
-        )
+private class FakeSpeciesTraitDao(
+    initialTraits: List<SpeciesTraitEntity> = sampleTraits(),
+) : SpeciesTraitDao {
+    private val traits = MutableStateFlow(initialTraits)
+
+    fun replaceTraits(next: List<SpeciesTraitEntity>) {
+        traits.value = next
+    }
 
     override suspend fun insertAll(traits: List<SpeciesTraitEntity>) = unused()
 
     override suspend fun getBySpeciesId(speciesId: String): List<SpeciesTraitEntity> =
-        traits.filter { it.speciesId == speciesId }
+        traits.value.filter { it.speciesId == speciesId }
 
-    override suspend fun getAll(): List<SpeciesTraitEntity> = traits
+    override suspend fun getAll(): List<SpeciesTraitEntity> = traits.value
 
-    override suspend fun count(): Int = traits.size
+    override fun observeAll(): Flow<List<SpeciesTraitEntity>> = traits
+
+    override suspend fun count(): Int = traits.value.size
 
     override suspend fun deleteAll() = unused()
 }
+
+private fun sampleTraits(): List<SpeciesTraitEntity> =
+    listOf(
+        SpeciesTraitEntity("gretit1", SpeciesTraitKeys.SIZE, "sparrow"),
+        SpeciesTraitEntity("gretit1", SpeciesTraitKeys.HABITAT, "forest"),
+        SpeciesTraitEntity("gretit1", SpeciesTraitKeys.PRIMARY_COLOR, "yellow"),
+        SpeciesTraitEntity("gretit1", SpeciesTraitKeys.BEAK_SHAPE, "thin"),
+        SpeciesTraitEntity("mallar3", SpeciesTraitKeys.SIZE, "goose"),
+        SpeciesTraitEntity("mallar3", SpeciesTraitKeys.HABITAT, "water"),
+        SpeciesTraitEntity("mallar3", SpeciesTraitKeys.PRIMARY_COLOR, "brown"),
+        SpeciesTraitEntity("mallar3", SpeciesTraitKeys.BEAK_SHAPE, "flat"),
+        SpeciesTraitEntity("whisto1", SpeciesTraitKeys.SIZE, "goose"),
+        SpeciesTraitEntity("whisto1", SpeciesTraitKeys.HABITAT, "wetland"),
+        SpeciesTraitEntity("whisto1", SpeciesTraitKeys.PRIMARY_COLOR, "white"),
+        SpeciesTraitEntity("whisto1", SpeciesTraitKeys.BEAK_SHAPE, "flat"),
+    )
 
 private fun entity(
     id: String,

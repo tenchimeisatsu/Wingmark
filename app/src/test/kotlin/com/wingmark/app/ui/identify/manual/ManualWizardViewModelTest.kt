@@ -10,6 +10,7 @@ import com.wingmark.core.database.entity.SpeciesTraitEntity
 import com.wingmark.core.model.BreedingStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -158,6 +159,8 @@ private class FakeSpeciesTraitDao : SpeciesTraitDao {
         traits.filter { it.speciesId == speciesId }
 
     override suspend fun getAll(): List<SpeciesTraitEntity> = traits
+
+    override fun observeAll(): Flow<List<SpeciesTraitEntity>> = flowOf(traits)
 
     override suspend fun count(): Int = traits.size
 

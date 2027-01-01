@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
@@ -58,10 +57,13 @@ class SpeciesSearchViewModel
             )
 
         private val catalogSnapshot =
-            speciesDao.observeAllOrdered().mapLatest { species ->
+            combine(
+                speciesDao.observeAllOrdered(),
+                speciesTraitDao.observeAll(),
+            ) { species, traitRows ->
                 val traitsIndex =
                     SpeciesTraitsIndex.fromRows(
-                        speciesTraitDao.getAll().map { entity ->
+                        traitRows.map { entity ->
                             SpeciesTraitsIndex.TraitRow(
                                 speciesId = entity.speciesId,
                                 traitKey = entity.traitKey,
