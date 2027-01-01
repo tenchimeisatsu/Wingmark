@@ -22,14 +22,22 @@ object Routes {
     const val MORE_IMPORT = "more/import"
     const val MORE_UPDATE = "more/update"
 
-    const val SPECIES_DETAIL = "species/{speciesId}"
+    const val SPECIES_DETAIL = "species/{speciesId}?photosOnly={photosOnly}"
     const val LOG_SIGHTING =
         "sighting/new/{speciesId}?audio={audio}&confidence={confidence}&source={source}"
     const val EDIT_SIGHTING = "sighting/edit/{sightingId}"
     const val MAP_PICK = "sighting/map-pick"
     const val SIGHTING_DETAIL = "sighting/{sightingId}"
 
-    fun speciesDetail(speciesId: String): String = "species/$speciesId"
+    fun speciesDetail(
+        speciesId: String,
+        photosOnly: Boolean = false,
+    ): String =
+        if (photosOnly) {
+            "species/$speciesId?photosOnly=true"
+        } else {
+            "species/$speciesId"
+        }
 
     fun logSighting(
         speciesId: String,

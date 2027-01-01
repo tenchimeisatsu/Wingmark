@@ -1,9 +1,12 @@
 package com.wingmark.app.ui.library
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -13,7 +16,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,6 +31,7 @@ import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkSectionLabel
 import com.wingmark.app.ui.components.WingmarkSegmentedControl
 import com.wingmark.app.ui.components.WingmarkTabScreen
+import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.LifeListEntry
@@ -50,20 +58,24 @@ fun JournalScreen(
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: JournalViewModel = hiltViewModel(),
 ) {
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val lifeList by viewModel.lifeList.collectAsStateWithLifecycle()
+    val photoSightingIdsBySpecies by viewModel.photoSightingIdsBySpecies.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableIntStateOf(0) }
     JournalContent(
         sightings = sightings,
         lifeList = lifeList,
+        photoSightingIdsBySpecies = photoSightingIdsBySpecies,
         mode = mode,
         onModeChange = { mode = it },
         onNavigateToCatalog = onNavigateToCatalog,
         onSpeciesClick = onSpeciesClick,
         onSightingClick = onSightingClick,
+        onPhotoSightingsClick = onPhotoSightingsClick,
         modifier = modifier,
     )
 }
@@ -72,11 +84,13 @@ fun JournalScreen(
 fun JournalContent(
     sightings: List<JournalSightingItem>,
     lifeList: List<LifeListEntry>,
+    photoSightingIdsBySpecies: Map<String, List<String>> = emptyMap(),
     mode: Int,
     onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
@@ -92,11 +106,13 @@ fun JournalContent(
         } else {
             LifeListPane(
                 entries = lifeList,
+                photoSightingIdsBySpecies = photoSightingIdsBySpecies,
                 subtitle = journalLifeListSubtitle(lifeList),
                 mode = mode,
                 onModeChange = onModeChange,
                 onNavigateToCatalog = onNavigateToCatalog,
                 onSpeciesClick = onSpeciesClick,
+                onPhotoSightingsClick = onPhotoSightingsClick,
             )
         }
     }
@@ -200,11 +216,13 @@ private fun SightingFeed(
 @Composable
 private fun LifeListPane(
     entries: List<LifeListEntry>,
+    photoSightingIdsBySpecies: Map<String, List<String>>,
     subtitle: String,
     mode: Int,
     onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit,
 ) {
     if (entries.isEmpty()) {
         Column {
@@ -232,11 +250,34 @@ private fun LifeListPane(
                 index = index,
                 lastIndex = entries.lastIndex,
             ) {
-                SpeciesRow(
-                    species = entry.species,
-                    metaLine = formatLifeListMeta(entry),
-                    onClick = { onSpeciesClick(entry.species.id) },
-                )
+                Column {
+                    SpeciesRow(
+                        species = entry.species,
+                        metaLine = formatLifeListMeta(entry),
+                        onClick = { onSpeciesClick(entry.species.id) },
+                    )
+                    val photoSightingIds = photoSightingIdsBySpecies[entry.species.id].orEmpty()
+                    if (photoSightingIds.isNotEmpty()) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .padding(start = 16.dp + WingmarkDimens.iconAvatarSize + 14.dp, end = 16.dp)
+                                    .semantics { role = Role.Button }
+                                    .clickable {
+                                        onPhotoSightingsClick(entry.species.id, photoSightingIds)
+                                    },
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            WingmarkText(
+                                text = "Фото встреч",
+                                style = WingmarkTheme.typography.labelLarge,
+                                color = WingmarkTheme.colors.accent,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

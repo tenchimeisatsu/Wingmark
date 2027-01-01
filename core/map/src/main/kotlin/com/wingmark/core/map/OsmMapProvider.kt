@@ -22,6 +22,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import org.osmdroid.events.MapListener
+import org.osmdroid.events.ScrollEvent
+import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -40,11 +43,14 @@ class OsmMapProvider : MapProvider {
         onPinClick: (MapPin) -> Unit,
         onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
         showExternalMapsLink: Boolean,
+        onCameraIdle: ((latitude: Double, longitude: Double) -> Unit)?,
     ) {
         val lifecycleOwner = LocalLifecycleOwner.current
         var mapView by remember { mutableStateOf<MapView?>(null) }
         var appliedCameraKey by remember { mutableStateOf<String?>(null) }
         var mapFailed by remember { mutableStateOf(false) }
+        val cameraIdle = remember { CameraIdleHolder() }
+        cameraIdle.callback = onCameraIdle
 
         DisposableEffect(lifecycleOwner, mapView) {
             val view = mapView
@@ -84,6 +90,20 @@ class OsmMapProvider : MapProvider {
                                 maxZoomLevel = 19.0
                                 setDestroyMode(false)
                                 controller.setZoom(MapCamera.DEFAULT_ZOOM.toDouble())
+                                tag = cameraIdle
+                                addMapListener(
+                                    object : MapListener {
+                                        override fun onScroll(event: ScrollEvent?): Boolean {
+                                            reportMapCenter(this@apply)
+                                            return false
+                                        }
+
+                                        override fun onZoom(event: ZoomEvent?): Boolean {
+                                            reportMapCenter(this@apply)
+                                            return false
+                                        }
+                                    },
+                                )
                                 onResume()
                                 mapView = this
                             }
@@ -96,6 +116,7 @@ class OsmMapProvider : MapProvider {
                         val map = view as? MapView ?: return@AndroidView
                         map.post {
                             if (!map.isAttachedToWindow) return@post
+                            map.tag = cameraIdle
                             runCatching {
                                 appliedCameraKey =
                                     applyMapState(
@@ -105,6 +126,7 @@ class OsmMapProvider : MapProvider {
                                         onMapClick,
                                         appliedCameraKey,
                                     )
+                                reportMapCenter(map)
                             }
                         }
                     },
@@ -142,7 +164,7 @@ private fun applyMapState(
     onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
     appliedCameraKey: String?,
 ): String? {
-    val cameraKey = state.camera?.let { "${it.latitude},${it.longitude},${it.zoom}" }
+    val cameraKey = state.camera?.let { "${it.latitude},${it.longitude},${it.zoom},${state.cameraEpoch}" }
     if (cameraKey != null && appliedCameraKey != cameraKey) {
         val camera = state.camera
         mapView.controller.setZoom(camera.zoom.toDouble())
@@ -181,4 +203,15 @@ private fun applyMapState(
     }
     mapView.invalidate()
     return cameraKey ?: appliedCameraKey
+}
+
+private class CameraIdleHolder {
+    var callback: ((latitude: Double, longitude: Double) -> Unit)? = null
+}
+
+private fun reportMapCenter(mapView: MapView) {
+    val holder = mapView.tag as? CameraIdleHolder ?: return
+    val callback = holder.callback ?: return
+    val center = mapView.mapCenter ?: return
+    callback(center.latitude, center.longitude)
 }

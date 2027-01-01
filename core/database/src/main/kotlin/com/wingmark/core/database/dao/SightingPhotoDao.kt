@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.wingmark.core.database.entity.SightingPhotoEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SightingPhotoDao {
@@ -22,6 +23,9 @@ interface SightingPhotoDao {
 
     @Query("SELECT * FROM sighting_photos")
     suspend fun getAll(): List<SightingPhotoEntity>
+
+    @Query("SELECT DISTINCT sighting_id FROM sighting_photos")
+    fun observeSightingIdsWithPhotos(): Flow<List<String>>
 
     @Query("SELECT * FROM sighting_photos WHERE id = :id")
     suspend fun getById(id: String): SightingPhotoEntity?

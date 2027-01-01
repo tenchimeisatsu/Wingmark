@@ -10,6 +10,7 @@ import com.wingmark.core.database.entity.SpeciesEntity
 import com.wingmark.core.model.BreedingStatus
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.SyncStatus
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import java.io.File
@@ -92,6 +93,31 @@ class SightingPhotoDaoTest {
             sightingDao.delete(sighting)
 
             assertTrue(photoDao.getBySightingId("sg1").isEmpty())
+        }
+
+    @Test
+    fun deletePhotoKeepsSighting() =
+        runTest {
+            speciesDao.insert(testSpecies())
+            sightingDao.insert(testSighting(id = "sg1"))
+            photoDao.insert(testPhoto(id = "p1", sightingId = "sg1", sortOrder = 0))
+            photoDao.insert(testPhoto(id = "p2", sightingId = "sg1", sortOrder = 1))
+
+            photoDao.deleteById("p1")
+
+            assertEquals(listOf("p2"), photoDao.getBySightingId("sg1").map { it.id })
+            assertEquals("sg1", sightingDao.getById("sg1")?.id)
+        }
+
+    @Test
+    fun observeSightingIdsWithPhotosReturnsOnlySightingsThatHavePhotos() =
+        runTest {
+            speciesDao.insert(testSpecies())
+            sightingDao.insert(testSighting(id = "plain"))
+            sightingDao.insert(testSighting(id = "with-photos"))
+            photoDao.insert(testPhoto(id = "p1", sightingId = "with-photos", sortOrder = 0))
+
+            assertEquals(listOf("with-photos"), photoDao.observeSightingIdsWithPhotos().first())
         }
 
     private fun testSpecies(): SpeciesEntity =

@@ -1,7 +1,10 @@
 package com.wingmark.app.ui.sighting
 
+import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wingmark.app.domain.repository.SightingPhotoRepository
 import com.wingmark.app.domain.usecase.GetSightingUseCase
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
@@ -10,8 +13,10 @@ import com.wingmark.app.location.PlaceNameResolver
 import com.wingmark.app.location.PlaceSearchHit
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SightingPhoto
 import com.wingmark.core.model.SyncStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
@@ -59,12 +64,17 @@ data class SaveSightingUiState(
     val preservedIdConfidence: Float? = null,
     val preservedIdSource: IdSource = IdSource.MANUAL,
     val preservedSyncStatus: SyncStatus = SyncStatus.LOCAL,
+    val draftSightingId: String = "",
+    val ownPhotos: List<SightingPhoto> = emptyList(),
+    val isAddingPhotos: Boolean = false,
+    val photoError: String? = null,
+    val isDeletingPhoto: Boolean = false,
 ) {
     val isEditing: Boolean
         get() = editingSightingId != null
 
     val canSave: Boolean
-        get() = speciesId.isNotBlank() && !isSaving
+        get() = speciesId.isNotBlank() && !isSaving && !isAddingPhotos
 }
 
 @HiltViewModel
@@ -76,9 +86,15 @@ class SaveSightingViewModel
         private val getSpeciesUseCase: GetSpeciesUseCase,
         private val deviceLocationReader: DeviceLocationReader,
         private val placeNameResolver: PlaceNameResolver,
+        private val photoRepository: SightingPhotoRepository,
+        private val savedStateHandle: SavedStateHandle,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SaveSightingUiState())
         val uiState: StateFlow<SaveSightingUiState> = _uiState.asStateFlow()
+
+        private var pendingCameraFile: File? = null
+        private var draftDiscarded = false
+        private var discardingDraft = false
 
         fun prepare(
             speciesId: String,
@@ -88,6 +104,12 @@ class SaveSightingViewModel
             idConfidence: Float? = null,
             idSource: IdSource = IdSource.MANUAL,
         ) {
+            val draftId =
+                _uiState.value.draftSightingId.ifBlank {
+                    savedStateHandle.get<String>(DRAFT_SIGHTING_ID_KEY).orEmpty()
+                }.ifBlank { UUID.randomUUID().toString() }
+            savedStateHandle[DRAFT_SIGHTING_ID_KEY] = draftId
+            val existingPhotos = _uiState.value.ownPhotos
             _uiState.value =
                 SaveSightingUiState(
                     speciesId = speciesId,
@@ -97,7 +119,22 @@ class SaveSightingViewModel
                     preservedAudioFilePath = audioFilePath,
                     preservedIdConfidence = idConfidence,
                     preservedIdSource = idSource,
+                    draftSightingId = draftId,
+                    ownPhotos = existingPhotos,
                 )
+            if (existingPhotos.isEmpty()) {
+                viewModelScope.launch {
+                    val restored = photoRepository.restoreDraftPhotos(draftId)
+                    if (
+                        restored.isNotEmpty() &&
+                        !_uiState.value.isEditing &&
+                        _uiState.value.draftSightingId == draftId &&
+                        _uiState.value.ownPhotos.isEmpty()
+                    ) {
+                        _uiState.update { it.copy(ownPhotos = restored) }
+                    }
+                }
+            }
         }
 
         fun loadForEdit(sightingId: String) {
@@ -220,6 +257,20 @@ class SaveSightingViewModel
             }
         }
 
+        fun readLocationForMapPicker(
+            onLocated: (latitude: Double, longitude: Double) -> Unit,
+            onUnavailable: () -> Unit,
+        ) {
+            viewModelScope.launch {
+                val coords = runCatching { deviceLocationReader.readCurrentLocation() }.getOrNull()
+                if (coords == null) {
+                    onUnavailable()
+                } else {
+                    onLocated(coords.latitude, coords.longitude)
+                }
+            }
+        }
+
         fun applyMapPoint(
             latitude: Double,
             longitude: Double,
@@ -335,9 +386,12 @@ class SaveSightingViewModel
             viewModelScope.launch {
                 _uiState.update { it.copy(isSaving = true, errorMessage = null) }
                 try {
+                    val sightingId =
+                        state.editingSightingId
+                            ?: state.draftSightingId.ifBlank { UUID.randomUUID().toString() }
                     saveSightingUseCase(
                         Sighting(
-                            id = state.editingSightingId ?: UUID.randomUUID().toString(),
+                            id = sightingId,
                             speciesId = state.speciesId,
                             observedAtEpoch = state.observedAtEpochMillis,
                             latitude = state.latitude,
@@ -350,6 +404,10 @@ class SaveSightingViewModel
                             syncStatus = state.preservedSyncStatus,
                         ),
                     )
+                    if (!state.isEditing && state.ownPhotos.isNotEmpty()) {
+                        photoRepository.persistDraftPhotos(state.ownPhotos)
+                    }
+                    savedStateHandle.remove<String>(DRAFT_SIGHTING_ID_KEY)
                     _uiState.update { it.copy(isSaving = false, savedConfirmation = true) }
                     onSuccess()
                 } catch (e: Exception) {
@@ -361,5 +419,153 @@ class SaveSightingViewModel
                     }
                 }
             }
+        }
+
+        fun createCameraCaptureFile(): File {
+            val file = photoRepository.createCameraCaptureFile()
+            pendingCameraFile = file
+            return file
+        }
+
+        fun onCameraCaptureResult(success: Boolean) {
+            val file = pendingCameraFile
+            pendingCameraFile = null
+            if (!success || file == null || !file.isFile || file.length() == 0L) {
+                file?.delete()
+                return
+            }
+            addCapturedPhoto(file)
+        }
+
+        fun addGalleryPhotos(uris: List<Uri>) {
+            if (uris.isEmpty() || _uiState.value.isEditing) return
+            val sightingId = draftIdOrNull() ?: return
+            viewModelScope.launch {
+                _uiState.update { it.copy(isAddingPhotos = true, photoError = null) }
+                var failed = 0
+                uris.forEach { uri ->
+                    runCatching {
+                        val sortOrder = _uiState.value.ownPhotos.size
+                        photoRepository.saveDraftFromUri(sightingId, uri, sortOrder)
+                    }.onSuccess { photo ->
+                        rememberDraftPhoto(photo)
+                    }.onFailure { failed++ }
+                }
+                _uiState.update {
+                    it.copy(
+                        isAddingPhotos = false,
+                        photoError =
+                            if (failed > 0) {
+                                "Не все фото удалось сохранить. Попробуйте ещё раз."
+                            } else {
+                                null
+                            },
+                    )
+                }
+            }
+        }
+
+        fun deletePhoto(photoId: String, onDeleted: () -> Unit = {}) {
+            val photo = _uiState.value.ownPhotos.firstOrNull { it.id == photoId } ?: return
+            viewModelScope.launch {
+                _uiState.update { it.copy(isDeletingPhoto = true, photoError = null) }
+                runCatching {
+                    photoRepository.deleteDraftPhotoFile(photo.filePath)
+                }.onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            ownPhotos = it.ownPhotos.filterNot { item -> item.id == photoId },
+                            isDeletingPhoto = false,
+                        )
+                    }
+                    onDeleted()
+                }.onFailure {
+                    _uiState.update {
+                        it.copy(
+                            isDeletingPhoto = false,
+                            photoError = "Фото не удалось удалить. Попробуйте ещё раз.",
+                        )
+                    }
+                }
+            }
+        }
+
+        fun onCameraPermissionDenied() {
+            _uiState.update {
+                it.copy(photoError = "Чтобы сделать снимок, нужен доступ к камере.")
+            }
+        }
+
+        fun clearPhotoError() {
+            _uiState.update { it.copy(photoError = null) }
+        }
+
+        fun discardUnsavedDraft(onDone: () -> Unit) {
+            val state = _uiState.value
+            if (state.savedConfirmation || state.isEditing) {
+                onDone()
+                return
+            }
+            if (discardingDraft) return
+            discardingDraft = true
+            draftDiscarded = true
+            viewModelScope.launch {
+                val draftId = state.draftSightingId
+                if (draftId.isNotBlank()) {
+                    val existing = getSightingUseCase(draftId)
+                    if (existing != null) {
+                        if (state.ownPhotos.isNotEmpty()) {
+                            runCatching { photoRepository.persistDraftPhotos(state.ownPhotos) }
+                        }
+                    } else {
+                        photoRepository.discardDraftFiles(draftId)
+                    }
+                }
+                savedStateHandle.remove<String>(DRAFT_SIGHTING_ID_KEY)
+                discardingDraft = false
+                onDone()
+            }
+        }
+
+        private fun addCapturedPhoto(file: File) {
+            val sightingId = draftIdOrNull()
+            if (sightingId == null || _uiState.value.isEditing) {
+                file.delete()
+                return
+            }
+            viewModelScope.launch {
+                _uiState.update { it.copy(isAddingPhotos = true, photoError = null) }
+                runCatching {
+                    val sortOrder = _uiState.value.ownPhotos.size
+                    photoRepository.saveDraftFromFile(sightingId, file, sortOrder)
+                }.onSuccess { photo ->
+                    rememberDraftPhoto(photo)
+                    _uiState.update { it.copy(isAddingPhotos = false) }
+                }.onFailure {
+                    _uiState.update {
+                        it.copy(
+                            isAddingPhotos = false,
+                            photoError = "Снимок не удалось сохранить. Попробуйте ещё раз.",
+                        )
+                    }
+                }
+                file.delete()
+            }
+        }
+
+        private fun rememberDraftPhoto(photo: SightingPhoto) {
+            if (draftDiscarded) {
+                photoRepository.deleteDraftPhotoFile(photo.filePath)
+                photoRepository.discardDraftFiles(photo.sightingId)
+                return
+            }
+            _uiState.update { it.copy(ownPhotos = it.ownPhotos + photo) }
+        }
+
+        private fun draftIdOrNull(): String? =
+            _uiState.value.draftSightingId.takeIf { it.isNotBlank() }
+
+        companion object {
+            const val DRAFT_SIGHTING_ID_KEY = "draftSightingId"
         }
     }

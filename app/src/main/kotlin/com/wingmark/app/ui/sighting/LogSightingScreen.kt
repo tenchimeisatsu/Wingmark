@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,14 +34,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.SpeciesThumbnail
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
+import com.wingmark.app.ui.components.WingmarkDialog
+import com.wingmark.app.ui.components.WingmarkIcons
+import com.wingmark.app.ui.components.WingmarkInfoDialog
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -45,6 +55,9 @@ import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkTextField
 import com.wingmark.app.ui.components.WingmarkTimePickerDialog
 import com.wingmark.app.ui.components.WingmarkTonalButton
+import com.wingmark.app.ui.library.SightingAddPhotosSheet
+import com.wingmark.app.ui.library.SightingOwnPhotoFullscreen
+import com.wingmark.app.ui.library.SightingOwnPhotosCard
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import java.time.Instant
@@ -71,7 +84,69 @@ fun LogSightingScreen(
     val uiState by saveViewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showAddPhotosSheet by remember { mutableStateOf(false) }
+    var fullscreenPhotoIndex by remember { mutableStateOf<Int?>(null) }
+    var photoIdPendingDelete by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val galleryLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.PickMultipleVisualMedia(),
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                saveViewModel.addGalleryPhotos(uris)
+            }
+        }
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.TakePicture(),
+        ) { success ->
+            saveViewModel.onCameraCaptureResult(success)
+        }
+    val cameraPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted) {
+                val file = saveViewModel.createCameraCaptureFile()
+                val uri =
+                    FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        file,
+                    )
+                cameraLauncher.launch(uri)
+            } else {
+                saveViewModel.onCameraPermissionDenied()
+            }
+        }
+
+    fun launchCamera() {
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            val file = saveViewModel.createCameraCaptureFile()
+            val uri =
+                FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    file,
+                )
+            cameraLauncher.launch(uri)
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    fun leaveScreen() {
+        if (uiState.savedConfirmation || uiState.isEditing) {
+            onNavigateBack()
+        } else {
+            saveViewModel.discardUnsavedDraft(onNavigateBack)
+        }
+    }
+
+    BackHandler(onBack = ::leaveScreen)
     val fineLocationPermission = Manifest.permission.ACCESS_FINE_LOCATION
     var hasLocationPermission by remember {
         mutableStateOf(
@@ -144,7 +219,7 @@ fun LogSightingScreen(
                 uiState.isEditing -> "Изменить встречу"
                 else -> species?.commonNameRu ?: "Новая встреча"
             },
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = ::leaveScreen,
     ) { innerPadding ->
         Column(
             modifier =
@@ -169,7 +244,7 @@ fun LogSightingScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(onClick = onNavigateBack),
+                                .clickable(onClick = ::leaveScreen),
                         shape = WingmarkTheme.shapes.large,
                         color = WingmarkTheme.colors.surface,
                     ) {
@@ -346,6 +421,16 @@ fun LogSightingScreen(
                     singleLine = false,
                     minLines = 3,
                 )
+                if (!uiState.isEditing) {
+                    SightingOwnPhotosCard(
+                        photos = uiState.ownPhotos,
+                        adding = uiState.isAddingPhotos,
+                        onAdd = { showAddPhotosSheet = true },
+                        onOpenPhoto = { index -> fullscreenPhotoIndex = index },
+                        onDeletePhoto = { photoId -> photoIdPendingDelete = photoId },
+                        framed = false,
+                    )
+                }
                 uiState.errorMessage?.let { message ->
                     WingmarkText(
                         text = message,
@@ -369,6 +454,74 @@ fun LogSightingScreen(
                 )
             }
         }
+    }
+
+    if (showAddPhotosSheet) {
+        SightingAddPhotosSheet(
+            onDismiss = { showAddPhotosSheet = false },
+            onTakePhoto = {
+                showAddPhotosSheet = false
+                launchCamera()
+            },
+            onPickGallery = {
+                showAddPhotosSheet = false
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+        )
+    }
+
+    val openPhotoIndex = fullscreenPhotoIndex
+    if (openPhotoIndex != null && uiState.ownPhotos.isNotEmpty()) {
+        SightingOwnPhotoFullscreen(
+            photos = uiState.ownPhotos,
+            initialPage = openPhotoIndex.coerceIn(0, uiState.ownPhotos.lastIndex),
+            speciesName = species?.commonNameRu ?: uiState.commonNameRu.ifBlank { "Встреча" },
+            observedAtLabel =
+                dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)) +
+                    ", " + timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+            deleting = uiState.isDeletingPhoto,
+            onDelete = { photoId -> photoIdPendingDelete = photoId },
+            onDismiss = { fullscreenPhotoIndex = null },
+        )
+    }
+
+    photoIdPendingDelete?.let { photoId ->
+        WingmarkDialog(
+            onDismissRequest = {
+                if (!uiState.isDeletingPhoto) {
+                    photoIdPendingDelete = null
+                }
+            },
+            title = "Удалить фото?",
+            text = "Сжатая копия исчезнет с этого телефона. Исходник в галерее останется.",
+            confirmLabel = if (uiState.isDeletingPhoto) "Удаляем…" else "Удалить",
+            onConfirm = {
+                saveViewModel.deletePhoto(photoId) {
+                    photoIdPendingDelete = null
+                    val remaining = uiState.ownPhotos.filter { it.id != photoId }
+                    fullscreenPhotoIndex =
+                        if (remaining.isEmpty()) {
+                            null
+                        } else {
+                            fullscreenPhotoIndex?.coerceAtMost(remaining.lastIndex)
+                        }
+                }
+            },
+            confirmEnabled = !uiState.isDeletingPhoto,
+            confirmDestructive = true,
+            stackedActions = true,
+            onDismiss = { photoIdPendingDelete = null },
+        )
+    }
+
+    uiState.photoError?.let { message ->
+        WingmarkInfoDialog(
+            onDismissRequest = { saveViewModel.clearPhotoError() },
+            title = "Фото",
+            text = message,
+        )
     }
 
     if (showDatePicker) {
@@ -512,20 +665,90 @@ fun PlaceMapPickerScreen(
     latitude: Double,
     longitude: Double,
     onDismiss: () -> Unit,
+    onReadMyLocation: (
+        onLocated: (latitude: Double, longitude: Double) -> Unit,
+        onUnavailable: () -> Unit,
+    ) -> Unit,
     onPick: (Double, Double) -> Unit,
 ) {
     val startLat = latitude.takeIf { it != 0.0 } ?: 55.7558
     val startLon = longitude.takeIf { it != 0.0 } ?: 37.6173
-    var pickedLat by remember { mutableStateOf(latitude.takeIf { it != 0.0 }) }
-    var pickedLon by remember { mutableStateOf(longitude.takeIf { it != 0.0 }) }
-    val cameraLat = remember { pickedLat ?: startLat }
-    val cameraLon = remember { pickedLon ?: startLon }
-    BackHandler(onBack = onDismiss)
-    var mapReadyForTaps by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(350)
-        mapReadyForTaps = true
+    var centerLat by remember { mutableStateOf(startLat) }
+    var centerLon by remember { mutableStateOf(startLon) }
+    var cameraLat by remember { mutableStateOf(startLat) }
+    var cameraLon by remember { mutableStateOf(startLon) }
+    var cameraEpoch by remember { mutableStateOf(0) }
+    var locating by remember { mutableStateOf(false) }
+    var locationMessage by remember { mutableStateOf<String?>(null) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val fineLocationPermission = Manifest.permission.ACCESS_FINE_LOCATION
+    val coarseLocationPermission = Manifest.permission.ACCESS_COARSE_LOCATION
+
+    fun hasLocationPermission(): Boolean {
+        val fine =
+            ContextCompat.checkSelfPermission(context, fineLocationPermission) ==
+                PackageManager.PERMISSION_GRANTED
+        val coarse =
+            ContextCompat.checkSelfPermission(context, coarseLocationPermission) ==
+                PackageManager.PERMISSION_GRANTED
+        return fine || coarse
     }
+
+    fun moveMapTo(
+        lat: Double,
+        lon: Double,
+    ) {
+        cameraLat = lat
+        cameraLon = lon
+        centerLat = lat
+        centerLon = lon
+        cameraEpoch += 1
+        locationMessage = null
+        permissionDenied = false
+    }
+
+    fun readMyLocation() {
+        locating = true
+        locationMessage = null
+        onReadMyLocation(
+            { lat, lon ->
+                locating = false
+                moveMapTo(lat, lon)
+            },
+            {
+                locating = false
+                locationMessage =
+                    "Не удалось определить местоположение. Проверьте, что геолокация включена."
+            },
+        )
+    }
+
+    val locationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted || hasLocationPermission()) {
+                permissionDenied = false
+                readMyLocation()
+            } else {
+                permissionDenied = true
+                locationMessage =
+                    "Чтобы карта перешла к вашему месту, разрешите геолокацию."
+            }
+        }
+
+    fun requestMyLocation() {
+        if (hasLocationPermission()) {
+            permissionDenied = false
+            readMyLocation()
+        } else {
+            locationMessage = "Чтобы карта перешла к вашему месту, разрешите геолокацию."
+            locationPermissionLauncher.launch(fineLocationPermission)
+        }
+    }
+
+    BackHandler(onBack = onDismiss)
     Column(
         modifier =
             Modifier
@@ -535,7 +758,7 @@ fun PlaceMapPickerScreen(
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 20.dp),
     ) {
         WingmarkText(
-            text = "Нажмите на карту, чтобы отметить место встречи",
+            text = "Сдвиньте карту, чтобы метка была на месте встречи",
             style = WingmarkTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp),
         )
@@ -548,34 +771,67 @@ fun PlaceMapPickerScreen(
             mapProvider.MapView(
                 state =
                     com.wingmark.core.map.MapViewState(
-                        pins =
-                            if (pickedLat != null && pickedLon != null) {
-                                listOf(
-                                    com.wingmark.core.map.MapPin(
-                                        id = "pick",
-                                        latitude = pickedLat!!,
-                                        longitude = pickedLon!!,
-                                        title = "Место встречи",
-                                    ),
-                                )
-                            } else {
-                                emptyList()
-                            },
                         camera =
                             com.wingmark.core.map.MapCamera(
                                 latitude = cameraLat,
                                 longitude = cameraLon,
                                 zoom = 15f,
                             ),
+                        cameraEpoch = cameraEpoch,
                     ),
                 modifier = Modifier.fillMaxSize(),
-                onMapClick = { lat, lon ->
-                    if (mapReadyForTaps) {
-                        pickedLat = lat
-                        pickedLon = lon
-                    }
-                },
                 showExternalMapsLink = false,
+                onCameraIdle = { lat, lon ->
+                    centerLat = lat
+                    centerLon = lon
+                },
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .offset(y = (-18).dp)
+                        .size(40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp),
+                )
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = "Место встречи",
+                    tint = Color(0xFF1B4332),
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+        }
+        WingmarkTonalButton(
+            text = if (locating) "Определяем…" else "Моё местоположение",
+            onClick = { if (!locating) requestMyLocation() },
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        WingmarkText(
+            text = com.wingmark.core.map.MapCoordinateFormat.format(centerLat, centerLon),
+            style = WingmarkTheme.typography.bodySmall,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        locationMessage?.let { message ->
+            WingmarkText(
+                text = message,
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.error,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        if (permissionDenied) {
+            WingmarkTonalButton(
+                text = "Разрешить геолокацию",
+                onClick = { locationPermissionLauncher.launch(fineLocationPermission) },
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         Row(
@@ -592,15 +848,8 @@ fun PlaceMapPickerScreen(
                 fillMaxWidth = false,
             )
             WingmarkPrimaryButton(
-                text = "Выбрать точку",
-                onClick = {
-                    val lat = pickedLat
-                    val lon = pickedLon
-                    if (lat != null && lon != null) {
-                        onPick(lat, lon)
-                    }
-                },
-                enabled = pickedLat != null && pickedLon != null,
+                text = "Выбрать",
+                onClick = { onPick(centerLat, centerLon) },
                 modifier = Modifier.weight(1f),
                 fillMaxWidth = false,
             )

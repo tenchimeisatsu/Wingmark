@@ -16,4 +16,6 @@ data class MapViewState(
     val pins: List<MapPin> = emptyList(),
     val camera: MapCamera? = null,
     val selectedPinId: String? = null,
+    /** Меняется, когда камеру нужно снова поставить в [camera], даже если координаты те же. */
+    val cameraEpoch: Int = 0,
 )

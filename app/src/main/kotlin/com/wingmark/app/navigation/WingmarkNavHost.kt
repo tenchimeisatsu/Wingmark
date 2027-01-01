@@ -214,6 +214,15 @@ fun WingmarkNavHost(
                         onSightingClick = { sightingId ->
                             navController.navigate(Routes.sightingDetail(sightingId))
                         },
+                        onPhotoSightingsClick = { speciesId, sightingIds ->
+                            if (sightingIds.size == 1) {
+                                navController.navigate(Routes.sightingDetail(sightingIds.first()))
+                            } else {
+                                navController.navigate(
+                                    Routes.speciesDetail(speciesId, photosOnly = true),
+                                )
+                            }
+                        },
                     )
                 }
             }
@@ -222,6 +231,10 @@ fun WingmarkNavHost(
                 arguments =
                     listOf(
                         navArgument("speciesId") { type = NavType.StringType },
+                        navArgument("photosOnly") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
                     ),
             ) {
                 SpeciesDetailScreen(
@@ -303,6 +316,7 @@ fun WingmarkNavHost(
                         latitude = uiState.latitude,
                         longitude = uiState.longitude,
                         onDismiss = { navController.popBackStack() },
+                        onReadMyLocation = saveViewModel::readLocationForMapPicker,
                         onPick = { lat, lon ->
                             saveViewModel.applyMapPoint(lat, lon)
                             navController.popBackStack()

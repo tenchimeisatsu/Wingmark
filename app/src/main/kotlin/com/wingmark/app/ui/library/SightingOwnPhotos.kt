@@ -30,6 +30,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
+import com.wingmark.app.ui.components.ConfigureFullscreenPhotoWindow
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkListGroup
@@ -49,8 +50,10 @@ fun SightingOwnPhotosCard(
     adding: Boolean,
     onAdd: () -> Unit,
     onOpenPhoto: (index: Int) -> Unit,
+    onDeletePhoto: ((photoId: String) -> Unit)? = null,
+    framed: Boolean = true,
 ) {
-    WingmarkListGroup(modifier = Modifier.padding(bottom = 10.dp)) {
+    val body: @Composable () -> Unit = {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
             WingmarkText(
                 text = "Мои фото",
@@ -66,6 +69,7 @@ fun SightingOwnPhotosCard(
                     OwnPhotoThumb(
                         path = photo.filePath,
                         onClick = { onOpenPhoto(index) },
+                        onDelete = onDeletePhoto?.let { delete -> { delete(photo.id) } },
                     )
                 }
                 AddPhotoTile(
@@ -95,12 +99,24 @@ fun SightingOwnPhotosCard(
             )
         }
     }
+    if (framed) {
+        WingmarkListGroup(modifier = Modifier.padding(bottom = 10.dp), content = { body() })
+    } else {
+        WingmarkSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = WingmarkTheme.shapes.large,
+            color = WingmarkTheme.colors.surface,
+        ) {
+            body()
+        }
+    }
 }
 
 @Composable
 private fun OwnPhotoThumb(
     path: String,
     onClick: () -> Unit,
+    onDelete: (() -> Unit)? = null,
 ) {
     val exists = File(path).isFile
     Box(
@@ -135,6 +151,26 @@ private fun OwnPhotoThumb(
                 style = WingmarkTheme.typography.labelSmall,
                 color = WingmarkTheme.colors.onSurfaceVariant,
             )
+        }
+        if (onDelete != null) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF292929))
+                        .clickable(onClick = onDelete),
+                contentAlignment = Alignment.Center,
+            ) {
+                WingmarkIcon(
+                    imageVector = WingmarkIcons.Close,
+                    contentDescription = "Удалить фото",
+                    tint = Color.White,
+                    modifier = Modifier.size(14.dp),
+                )
+            }
         }
     }
 }
@@ -190,7 +226,7 @@ fun SightingAddPhotosSheet(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 20.dp),
+                    .padding(bottom = 8.dp),
         ) {
             WingmarkText(
                 text = "Добавить фото",
@@ -301,10 +337,11 @@ fun SightingOwnPhotoFullscreen(
         onDismissRequest = onDismiss,
         properties =
             DialogProperties(
-                usePlatformDefaultWidth = false,
+                usePlatformDefaultWidth = true,
                 decorFitsSystemWindows = false,
             ),
     ) {
+        ConfigureFullscreenPhotoWindow()
         val startPage = initialPage.coerceIn(0, photos.lastIndex)
         val pagerState = rememberPagerState(initialPage = startPage, pageCount = { photos.size })
         Box(
@@ -317,6 +354,7 @@ fun SightingOwnPhotoFullscreen(
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = photos.size > 1,
             ) { page ->
                 val path = photos[page].filePath
                 val context = LocalContext.current

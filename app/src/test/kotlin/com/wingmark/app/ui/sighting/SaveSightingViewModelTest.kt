@@ -1,17 +1,20 @@
 package com.wingmark.app.ui.sighting
 
+import androidx.lifecycle.SavedStateHandle
 import com.wingmark.app.domain.usecase.GetSightingUseCase
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
 import com.wingmark.app.location.DeviceLocationReader
 import com.wingmark.app.location.GeoCoordinates
 import com.wingmark.app.location.PlaceNameResolver
+import com.wingmark.app.testing.FakeSightingPhotoRepository
 import com.wingmark.app.testing.FakeSightingRepository
 import com.wingmark.app.testing.FakeSpeciesRepository
 import com.wingmark.app.testing.MainDispatcherRule
 import com.wingmark.app.testing.sampleSpecies
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SightingPhoto
 import com.wingmark.core.model.SyncStatus
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -175,6 +178,45 @@ class SaveSightingViewModelTest {
         }
 
     @Test
+    fun mapPickerLocationDoesNotChangeSightingUntilPointApplied() =
+        runTest {
+            val viewModel =
+                createViewModel(
+                    locationReader =
+                        DeviceLocationReader {
+                            GeoCoordinates(latitude = 59.93, longitude = 30.31)
+                        },
+                )
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.applyMapPoint(55.75, 37.62)
+            advanceUntilIdle()
+
+            var locatedLat = 0.0
+            var locatedLon = 0.0
+            viewModel.readLocationForMapPicker(
+                onLocated = { lat, lon ->
+                    locatedLat = lat
+                    locatedLon = lon
+                },
+                onUnavailable = { error("место должно определиться") },
+            )
+            advanceUntilIdle()
+
+            assertEquals(59.93, locatedLat, 0.0001)
+            assertEquals(30.31, locatedLon, 0.0001)
+            assertEquals(55.75, viewModel.uiState.value.latitude, 0.0001)
+            assertEquals(37.62, viewModel.uiState.value.longitude, 0.0001)
+            assertEquals("Москва", viewModel.uiState.value.placeLabel)
+
+            viewModel.applyMapPoint(locatedLat, locatedLon)
+            advanceUntilIdle()
+
+            assertEquals(59.93, viewModel.uiState.value.latitude, 0.0001)
+            assertEquals(30.31, viewModel.uiState.value.longitude, 0.0001)
+            assertEquals("Санкт-Петербург", viewModel.uiState.value.placeLabel)
+        }
+
+    @Test
     fun applyMapPointStoresCoordinatesAndClosesPicker() =
         runTest {
             val viewModel = createViewModel()
@@ -224,9 +266,120 @@ class SaveSightingViewModelTest {
             assertEquals(1234L, state.observedAtEpochMillis)
         }
 
+    @Test
+    fun savePersistsDraftPhotosWithStableSightingId() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            val capture = viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+
+            viewModel.save { }
+            advanceUntilIdle()
+
+            assertEquals(draftId, repository.saved.single().id)
+            assertEquals(1, photos.persisted.size)
+            assertEquals(draftId, photos.persisted.single().sightingId)
+            assertTrue(!capture.exists() || capture.length() == 0L)
+        }
+
+    @Test
+    fun discardUnsavedDraftDeletesPhotosAndDoesNotSaveSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            assertEquals(1, viewModel.uiState.value.ownPhotos.size)
+
+            var left = false
+            viewModel.discardUnsavedDraft { left = true }
+            advanceUntilIdle()
+
+            assertTrue(left)
+            assertTrue(repository.saved.isEmpty())
+            assertEquals(listOf(draftId), photos.discardedSightingIds)
+            assertTrue(photos.persisted.isEmpty())
+        }
+
+    @Test
+    fun discardUnsavedDraftLeavesSavedSightingPhotos() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val savedPhoto =
+                SightingPhoto(
+                    id = "photo-saved",
+                    sightingId = "sg-saved",
+                    filePath = "sighting-photos/sg-saved/photo-saved.jpg",
+                    sortOrder = 0,
+                    createdAtEpoch = 1L,
+                )
+            photos.persistDraftPhotos(listOf(savedPhoto))
+            repository.save(
+                Sighting(
+                    id = "sg-saved",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1L,
+                    latitude = 0.0,
+                    longitude = 0.0,
+                    placeLabel = "",
+                    note = "",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                ),
+            )
+
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            assertEquals(1, viewModel.uiState.value.ownPhotos.size)
+
+            var left = false
+            viewModel.discardUnsavedDraft { left = true }
+            advanceUntilIdle()
+
+            assertTrue(left)
+            assertEquals(listOf(draftId), photos.discardedSightingIds)
+            assertEquals(listOf(savedPhoto), photos.persisted)
+            assertEquals("sg-saved", repository.saved.single().id)
+        }
+
+    @Test
+    fun deleteDraftPhotoRemovesItWithoutSavingSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            val photoId = viewModel.uiState.value.ownPhotos.single().id
+
+            viewModel.deletePhoto(photoId)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.ownPhotos.isEmpty())
+            assertTrue(repository.saved.isEmpty())
+            assertTrue(photos.persisted.isEmpty())
+        }
+
     private fun createViewModel(
         repository: FakeSightingRepository = FakeSightingRepository(),
         speciesRepository: FakeSpeciesRepository = FakeSpeciesRepository(),
+        photoRepository: FakeSightingPhotoRepository = FakeSightingPhotoRepository(),
         locationReader: DeviceLocationReader = DeviceLocationReader { null },
         placeNameResolver: PlaceNameResolver =
             object : PlaceNameResolver {
@@ -235,6 +388,7 @@ class SaveSightingViewModelTest {
                     longitude: Double,
                 ): String = if (latitude > 59.0) "Санкт-Петербург" else "Москва"
             },
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): SaveSightingViewModel =
         SaveSightingViewModel(
             saveSightingUseCase = SaveSightingUseCase(repository),
@@ -242,5 +396,7 @@ class SaveSightingViewModelTest {
             getSpeciesUseCase = GetSpeciesUseCase(speciesRepository),
             deviceLocationReader = locationReader,
             placeNameResolver = placeNameResolver,
+            photoRepository = photoRepository,
+            savedStateHandle = savedStateHandle,
         )
 }

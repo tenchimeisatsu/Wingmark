@@ -26,6 +26,7 @@ class NoOpMapProvider : MapProvider {
         onPinClick: (MapPin) -> Unit,
         onMapClick: ((latitude: Double, longitude: Double) -> Unit)?,
         showExternalMapsLink: Boolean,
+        onCameraIdle: ((latitude: Double, longitude: Double) -> Unit)?,
     ) {
         if (state.pins.isEmpty()) {
             Box(
