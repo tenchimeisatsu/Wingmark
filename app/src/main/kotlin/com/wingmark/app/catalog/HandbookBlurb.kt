@@ -7,19 +7,26 @@ package com.wingmark.app.catalog
 fun handbookBlurb(descriptionShort: String): String? {
     val text = descriptionShort.trim()
     if (text.isEmpty()) return null
-    return if (isCatalogTemplateBlurb(text)) null else text
+    return if (isCatalogTemplateDescription(text)) null else text
 }
 
 /**
  * В каталоге все description_short собраны одним шаблоном.
  * Размер пишут по-разному: «размером с …», «очень мелкая», «крупная, с орла».
  */
-internal fun isCatalogTemplateBlurb(text: String): Boolean {
-    val hasHabitat = text.contains("Держится:")
-    val hasCatalogSize =
+internal fun isCatalogTemplateBlurb(text: String): Boolean = isCatalogTemplateDescription(text)
+
+/** Все 820 коротких описаний каталога собраны по одному шаблону размера. */
+fun isCatalogTemplateDescription(descriptionShort: String): Boolean {
+    val text = descriptionShort.trim()
+    if (text.isEmpty()) return false
+    val sizeTemplate =
         text.contains("Птица размером") ||
             text.contains("Птица очень мелкая") ||
             text.contains("Птица крупная")
-    val hasCatalogTrait = text.contains("Основная окраска") || text.contains("Клюв:")
-    return hasHabitat && hasCatalogSize && hasCatalogTrait
+    val traitTemplate =
+        text.contains("Держится:") ||
+            text.contains("Клюв:") ||
+            text.contains("Основная окраска")
+    return sizeTemplate && traitTemplate
 }

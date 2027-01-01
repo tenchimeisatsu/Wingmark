@@ -285,6 +285,122 @@ class SpeciesIllustrationSourceTest {
     }
 
     @Test
+    fun genusArticle_isRejectedForSpeciesLookup() {
+        val genus =
+            SpeciesReferenceArticle(
+                lead = "Лазоревки (лат. Cyanistes) — род птиц из семейства синицевых.",
+                sections = listOf(SpeciesWikiSection("Виды", "Cyanistes caeruleus — обыкновенная лазоревка")),
+                sourceTitle = "Лазоревки",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Лазоревки",
+                language = "ru",
+            )
+        val species =
+            SpeciesReferenceArticle(
+                lead = "Обыкновенная лазоревка (лат. Cyanistes caeruleus) — небольшая синица.",
+                sections = emptyList(),
+                sourceTitle = "Обыкновенная лазоревка",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Обыкновенная_лазоревка",
+                language = "ru",
+            )
+        assertTrue(SpeciesIllustrationSource.isSpeciesArticle(species, "Cyanistes caeruleus"))
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(genus, "Cyanistes caeruleus"))
+        val pheasantGenus =
+            SpeciesReferenceArticle(
+                lead = "Фазаны (Phasianus) — номинативный род трибы Phasianini.",
+                sections = emptyList(),
+                sourceTitle = "Фазаны",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Фазаны",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(pheasantGenus, "Phasianus colchicus"))
+        val family =
+            SpeciesReferenceArticle(
+                lead = "Скворцовые (лат. Sturnidae) — семейство некрупных певчих воробьиных.",
+                sections = listOf(SpeciesWikiSection("Описание", "Небольшие птицы длиной 16,5—42 см.")),
+                sourceTitle = "Скворцовые",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Скворцовые",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(family, "Agropsar sturninus"))
+        val genusNames =
+            listOf(
+                "Иглоногие совы (лат. Ninox) — род птиц семейства совиных." to "Ninox japonica",
+                "Коньки (лат. Anthus) — род птиц семейства трясогузковых." to "Anthus japonicus",
+                "Малые жаворонки (лат. Calandrella) — род воробьиных птиц из семейства жаворонковых." to "Calandrella dukhunensis",
+                "Настоящие воробьи (лат. Passer) — род птиц семейства воробьиные." to "Passer cinnamomeus",
+                "Пеночки (лат. Phylloscopus) — род мелких насекомоядных птиц." to "Phylloscopus examinandus",
+                "Поползни (лат. Sitta) — род воробьинообразных птиц." to "Sitta arctica",
+            )
+        genusNames.forEach { (lead, scientific) ->
+            val article =
+                SpeciesReferenceArticle(
+                    lead = lead,
+                    sections = emptyList(),
+                    sourceTitle = lead.substringBefore(" ("),
+                    sourceUrl = "https://ru.wikipedia.org/wiki/${lead.substringBefore(" (")}",
+                    language = "ru",
+                )
+            assertTrue(lead, !SpeciesIllustrationSource.isSpeciesArticle(article, scientific))
+        }
+        val nightjarGenus =
+            SpeciesReferenceArticle(
+                lead = "Козодои (лат. Caprimulgus) — наиболее многочисленный род птиц семейства настоящих козодоев.",
+                sections = listOf(SpeciesWikiSection("Виды", "Caprimulgus jotaka")),
+                sourceTitle = "Козодои",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Козодои",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(nightjarGenus, "Caprimulgus jotaka"))
+        val disambiguation =
+            SpeciesReferenceArticle(
+                lead = "Волчок может означать: игрушка; птица.",
+                sections = emptyList(),
+                sourceTitle = "Волчок",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Волчок",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(disambiguation, "Botaurus minutus"))
+        val subspecies =
+            SpeciesReferenceArticle(
+                lead = "Рыжий воробей (лат. Passer cinnamomeus rutilans) — птица семейства воробьиных.",
+                sections = emptyList(),
+                sourceTitle = "Рыжий воробей",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Рыжий_воробей",
+                language = "ru",
+            )
+        val speciesHit =
+            SpeciesReferenceArticle(
+                lead = "The russet sparrow (Passer cinnamomeus) is a passerine bird of the sparrow family Passeridae.",
+                sections = emptyList(),
+                sourceTitle = "Russet sparrow",
+                sourceUrl = "https://en.wikipedia.org/wiki/Russet_sparrow",
+                language = "en",
+            )
+        assertTrue(SpeciesIllustrationSource.leadNamesThisSpecies(subspecies, "Passer cinnamomeus"))
+        assertTrue(SpeciesIllustrationSource.isSpeciesArticle(subspecies, "Passer cinnamomeus"))
+        assertTrue(SpeciesIllustrationSource.leadNamesThisSpecies(speciesHit, "Passer cinnamomeus"))
+        val relatedWarbler =
+            SpeciesReferenceArticle(
+                lead =
+                    "Пеночка-таловка (лат. Phylloscopus borealis) — птица из рода пеночки. " +
+                        "Традиционно в состав вида включается камчатская пеночка (Phylloscopus examinandus).",
+                sections = emptyList(),
+                sourceTitle = "Пеночка-таловка",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Пеночка-таловка",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.leadNamesThisSpecies(relatedWarbler, "Phylloscopus examinandus"))
+        val searchJson =
+            """
+            {"query":{"search":[{"title":"Настоящие воробьи"},{"title":"Russet sparrow"}]}}
+            """.trimIndent()
+        assertEquals(
+            listOf("Настоящие воробьи", "Russet sparrow"),
+            SpeciesIllustrationSource.parseWikipediaSearchTitles(searchJson),
+        )
+    }
+
+    @Test
     fun parseBirdTaxon_requiresAvesSpeciesAndExactName() {
         val json =
             """

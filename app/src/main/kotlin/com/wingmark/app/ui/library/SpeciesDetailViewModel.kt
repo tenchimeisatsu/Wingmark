@@ -3,7 +3,6 @@ package com.wingmark.app.ui.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wingmark.app.catalog.SpeciesFieldGuide
 import com.wingmark.app.catalog.SpeciesIllustrationDiskCache
 import com.wingmark.app.catalog.SpeciesPhoto
 import com.wingmark.app.catalog.SpeciesReferenceArticle
@@ -11,6 +10,7 @@ import com.wingmark.app.catalog.SpeciesReferenceLoader
 import com.wingmark.app.catalog.coverPhoto
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.ObserveSightingsForSpeciesUseCase
+import com.wingmark.core.database.dao.SpeciesTraitDao
 import com.wingmark.core.map.MapPin
 import com.wingmark.core.map.MapProvider
 import com.wingmark.core.map.MapViewState
@@ -39,6 +39,7 @@ class SpeciesDetailViewModel
         observeSightingsForSpeciesUseCase: ObserveSightingsForSpeciesUseCase,
         private val referenceLoader: SpeciesReferenceLoader,
         private val illustrationDiskCache: SpeciesIllustrationDiskCache,
+        private val speciesTraitDao: SpeciesTraitDao,
         val mapProvider: MapProvider,
     ) : ViewModel() {
         val speciesId: String = checkNotNull(savedStateHandle["speciesId"])
@@ -80,6 +81,9 @@ class SpeciesDetailViewModel
         private val _referenceLoading = MutableStateFlow(true)
         val referenceLoading: StateFlow<Boolean> = _referenceLoading.asStateFlow()
 
+        private val _traits = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
+        val traits: StateFlow<Map<String, Set<String>>> = _traits.asStateFlow()
+
         init {
             viewModelScope.launch {
                 val loaded = getSpeciesUseCase(speciesId)
@@ -88,6 +92,11 @@ class SpeciesDetailViewModel
                     _referenceLoading.value = false
                     return@launch
                 }
+                _traits.value =
+                    withContext(Dispatchers.IO) {
+                        speciesTraitDao.getBySpeciesId(loaded.id)
+                    }.groupBy { it.traitKey }
+                        .mapValues { (_, rows) -> rows.map { it.traitValue }.toSet() }
                 withContext(Dispatchers.IO) {
                     referenceLoader.peekGallery(loaded.scientificName)
                 }?.let { cached ->
@@ -97,7 +106,7 @@ class SpeciesDetailViewModel
                 withContext(Dispatchers.IO) {
                     referenceLoader.peekArticle(loaded.scientificName)
                 }?.let { cached ->
-                    _article.value = SpeciesFieldGuide.shorten(cached)
+                    _article.value = cached
                     _referenceLoading.value = false
                 }
                 launch {
@@ -120,7 +129,7 @@ class SpeciesDetailViewModel
                         referenceLoader.loadReferenceArticle(
                             loaded.scientificName,
                             loaded.commonNameRu,
-                        )?.let(SpeciesFieldGuide::shorten)
+                        )
                     _referenceLoading.value = false
                 }
             }

@@ -22,7 +22,7 @@ class SpeciesReferenceLoader
             remoteCache.readGallery(scientificName)
 
         fun peekArticle(scientificName: String): SpeciesReferenceArticle? =
-            remoteCache.readArticle(scientificName)
+            remoteCache.readArticle(scientificName)?.takeIf { usableCachedArticle(it, scientificName) }
 
         suspend fun loadGallery(
             scientificName: String,
@@ -58,9 +58,13 @@ class SpeciesReferenceLoader
             withContext(Dispatchers.IO) {
                 val name = scientificName.trim()
                 if (name.isEmpty()) return@withContext null
-                remoteCache.readArticle(name)?.let { return@withContext it }
+                remoteCache.readArticle(name)
+                    ?.takeIf { usableCachedArticle(it, name) }
+                    ?.let { return@withContext it }
                 lockFor(articleLocks, name).withLock {
-                    remoteCache.readArticle(name)?.let { return@withLock it }
+                    remoteCache.readArticle(name)
+                        ?.takeIf { usableCachedArticle(it, name) }
+                        ?.let { return@withLock it }
                     val article = illustrationSource.fetchReferenceArticle(name, commonNameRu)
                     if (article != null) {
                         remoteCache.writeArticle(name, article)
@@ -68,6 +72,13 @@ class SpeciesReferenceLoader
                     article
                 }
             }
+
+        private fun usableCachedArticle(
+            article: SpeciesReferenceArticle,
+            scientificName: String,
+        ): Boolean =
+            article.language.equals("ru", ignoreCase = true) &&
+                SpeciesIllustrationSource.isSpeciesArticle(article, scientificName)
 
         private fun lockFor(
             locks: ConcurrentHashMap<String, Mutex>,

@@ -32,14 +32,16 @@ fun WingmarkPrimaryButton(
     enabled: Boolean = true,
     fillMaxWidth: Boolean = true,
     loading: Boolean = false,
+    containerColor: Color = WingmarkTheme.colors.primary,
+    contentColor: Color = WingmarkTheme.colors.onPrimary,
 ) {
     WingmarkActionButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled && !loading,
         fillMaxWidth = fillMaxWidth,
-        containerColor = WingmarkTheme.colors.primary,
-        contentColor = WingmarkTheme.colors.onPrimary,
+        containerColor = containerColor,
+        contentColor = contentColor,
         borderColor = null,
     ) {
         Row(
@@ -58,7 +60,7 @@ fun WingmarkPrimaryButton(
             WingmarkText(
                 text = text,
                 style = WingmarkTheme.typography.titleMedium,
-                color = WingmarkTheme.colors.onPrimary,
+                color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 softWrap = false,
