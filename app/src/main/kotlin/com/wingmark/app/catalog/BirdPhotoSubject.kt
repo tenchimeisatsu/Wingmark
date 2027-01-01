@@ -85,7 +85,7 @@ object BirdPhotoSubject {
             "тушка",
             "чучел",
             "экспонат",
-            "naturalis",
+            " naturalis",
             "rmnh",
             "academy of natural sciences",
             "ulaval",

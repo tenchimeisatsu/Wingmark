@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /** Автор и лицензия локального WebP. Без открытого кредита кадр не считается сохранённым. */
 object SpeciesPhotoSidecar {
-    const val SELECTION_VERSION = 4
+    const val SELECTION_VERSION = 5
 
     fun toJson(photo: SpeciesPhoto): String =
         JSONObject()

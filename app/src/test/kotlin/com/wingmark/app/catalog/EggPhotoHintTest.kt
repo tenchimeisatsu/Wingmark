@@ -34,6 +34,13 @@ class EggPhotoHintTest {
         assertNull(listOf(painting).coverPhoto())
         assertEquals(listOf(painting), listOf(painting).galleryForDisplay())
         assertEquals(bird, listOf(painting, bird).coverPhoto())
+        val liveInat =
+            photo(
+                "https://inaturalist-open-data.s3.amazonaws.com/photos/159787473/original.jpg",
+                "Falcipennis falcipennis https://inaturalist-open-data.s3.amazonaws.com/photos/159787473/original.jpg",
+            )
+        assertTrue(liveInat.isCoverPhoto())
+        assertEquals(liveInat, listOf(painting, liveInat).coverPhoto())
     }
 
     @Test

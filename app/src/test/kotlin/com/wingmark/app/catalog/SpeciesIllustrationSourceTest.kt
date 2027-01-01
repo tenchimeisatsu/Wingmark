@@ -78,6 +78,8 @@ class SpeciesIllustrationSourceTest {
             photos[0].url,
         )
         assertTrue(photos[0].creditLine.contains("Иван"))
+        assertTrue(photos[0].isCoverPhoto())
+        assertEquals(photos[0], photos.coverPhoto())
         val relaxed =
             SpeciesIllustrationSource.parseINaturalistObservationPhotos(
                 """
@@ -93,6 +95,8 @@ class SpeciesIllustrationSourceTest {
                 minLongSide = SpeciesIllustrationSource.RELAXED_MIN_LONG_SIDE,
             )
         assertEquals(1, relaxed.size)
+        assertTrue(relaxed[0].isCoverPhoto())
+        assertEquals(relaxed[0], relaxed.coverPhoto())
     }
 
     @Test

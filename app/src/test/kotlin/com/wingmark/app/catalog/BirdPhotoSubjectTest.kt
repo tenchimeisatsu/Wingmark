@@ -26,6 +26,16 @@ class BirdPhotoSubjectTest {
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Coturnicops exquisitus Keulemans.jpg"))
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Numenius borealis (museum specimens)"))
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("bird skin specimen Naturalis"))
+        assertTrue(
+            BirdPhotoSubject.isNonLiveDepiction(
+                "Naturalis Biodiversity Center - RMNH.AVES.107865 - Phalacrocorax perspicillatus",
+            ),
+        )
+        assertFalse(
+            BirdPhotoSubject.isNonLiveDepiction(
+                "Falcipennis falcipennis https://inaturalist-open-data.s3.amazonaws.com/photos/159787473/original.jpg",
+            ),
+        )
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Pinguinus impennis du musée de nantes.jpg"))
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Pinguinus impennis (illustrations)"))
         assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:PD-Japan-oldphoto Kuroda 1917"))
