@@ -40,7 +40,7 @@ class SpeciesIdentifierGuideTest {
             content.fieldMarks[1].detail,
         )
         assertEquals("Лес и опушка, город и парк", content.fieldMarks[2].title)
-        assertTrue(content.fieldMarks[2].detail.orEmpty().startsWith("В гнездовой период"))
+        assertTrue(content.fieldMarks[2].detail.orEmpty().startsWith("Встречается на открытых участках"))
         assertFalse(content.fieldMarks[2].detail.orEmpty().startsWith("открытых"))
         content.fieldMarks.forEach { mark ->
             assertTrue(mark.title.length <= 42)
@@ -216,6 +216,9 @@ class SpeciesIdentifierGuideTest {
                 SpeciesIdentifierGuide.fieldMarks(case.traits, case.article)
             assertTrue("${case.name}: пустой блок", marks.isNotEmpty())
             marks.mapNotNull { it.detail }.forEach { detail ->
+                assertFalse("${case.name}: вторая строка с «И …» «$detail»", detail.startsWith("И "))
+            }
+            marks.mapNotNull { it.detail }.forEach { detail ->
                 assertFalse("${case.name}: обрывок падежа «$detail»", detail.matches(Regex("[А-ЯЁ]?[а-яё]+ого")))
             }
             marks.forEach { mark ->
@@ -236,11 +239,14 @@ class SpeciesIdentifierGuideTest {
         assertTrue(tit[0].detail.orEmpty().contains("синим металлическим блеском"))
         assertEquals("Жёлтое брюшко и галстук", tit[1].title)
         assertFalse(tit.any { it.title.contains("Бурая шапочка") })
-        assertTrue(tit[2].detail.orEmpty().startsWith("В гнездовой период"))
-        assertFalse(tit[2].detail.orEmpty().contains("открытых участках") && tit[2].detail.orEmpty().startsWith("Открытых"))
+        assertTrue(tit[2].detail.orEmpty().startsWith("Встречается на открытых участках"))
+        assertFalse(tit[2].detail.orEmpty().startsWith("Открытых"))
 
         val blue = SpeciesIdentifierGuide.fieldMarks(blueTitTraits(), liveBlueTitArticle())
         assertTrue(blue.any { it.title.contains("шапочка") })
+        assertFalse(blue.any { it.title == "Синяя полоса" && it.detail.isNullOrBlank() })
+        assertFalse(blue.any { it.detail.orEmpty().startsWith("Населяя") })
+        assertFalse(blue.any { it.detail.orEmpty().contains("полосками") })
         assertFalse(blue.any { it.detail.orEmpty().contains("Отсутств") })
         assertFalse(blue.any { it.title.contains("Голубая шапочка") && it.detail.orEmpty().contains("Отсутств") })
 
@@ -248,9 +254,11 @@ class SpeciesIdentifierGuideTest {
         assertFalse(bull.any { it.title.contains("шапочка", ignoreCase = true) })
         assertTrue(bull.any { it.title.contains("голова") })
         assertFalse(bull.any { it.detail.orEmpty().contains("Буровато") })
+        assertFalse(bull.any { it.detail.orEmpty().contains("бореальный") || it.title.contains("бореальный") })
 
         val robinMarks = SpeciesIdentifierGuide.fieldMarks(robinTraits(), liveRobinArticle())
         assertFalse(robinMarks.joinToString { it.title }, robinMarks.any { it.title == "Белая грудь" })
+        assertEquals("Рыжая грудь", robinMarks[0].title)
         assertTrue(
             robinMarks.joinToString { "${it.title} / ${it.detail}" },
             robinMarks.any { it.title.contains("груд") && it.title.contains("Рыж") },
@@ -259,10 +267,13 @@ class SpeciesIdentifierGuideTest {
         val sparrow = SpeciesIdentifierGuide.fieldMarks(houseSparrowTraits(), liveHouseSparrowArticle())
         assertFalse(sparrow.any { it.title == "Чёрное пятно" })
         assertFalse(sparrow.any { it.title == "Серая грудь" })
+        assertFalse(sparrow.any { it.detail.orEmpty().contains("Ушная") || it.detail.orEmpty().contains("ушная") })
+        assertFalse(sparrow.any { it.detail.orEmpty().contains("Охватывающ") })
         assertTrue(sparrow.any { it.title.contains("галстук") || it.title.contains("щёк") || it.title.contains("Щёк") })
 
         val starlingMarks = SpeciesIdentifierGuide.fieldMarks(starlingTraits(), liveStarlingArticle())
         assertFalse(starlingMarks.any { it.title == "Белая грудь" })
+        assertFalse(starlingMarks.any { it.detail.orEmpty().contains("как правило") })
         assertFalse(starlingMarks.any { it.detail.orEmpty().startsWith("Встречается высоко") })
         starlingMarks.mapNotNull { it.detail }.forEach { detail ->
             assertFalse(detail.endsWith("лазоревк"))
@@ -412,7 +423,10 @@ class SpeciesIdentifierGuideTest {
                         title = "Место обитания",
                         body =
                             "Населяя достаточно обширную область с разнообразными ландшафтами, лазоревка приспособилась " +
-                                "к широкому спектру биотопов, общим признаком которых служит наличие лиственных пород деревьев.",
+                                "к широкому спектру биотопов, общим признаком которых служит наличие лиственных пород деревьев. " +
+                                "В Европе наибольшей численности достигает в лиственных либо смешанных лесах, обычно с доминированием дуба и берёзы. " +
+                                "При этом встречается как в глубине леса, так и на его окраинах, опушках, в небольших рощах, " +
+                                "поросших ивой поймах рек, лесопосадках, садах и парках, и даже пустошах с редкими деревьями.",
                     ),
                 ),
             sourceTitle = "Обыкновенная лазоревка",
@@ -458,7 +472,11 @@ class SpeciesIdentifierGuideTest {
                     ),
                     SpeciesWikiSection(
                         title = "Распространение и места обитания",
-                        body = "Евроазиатский бореальный лесной вид.",
+                        body =
+                            "Евроазиатский бореальный лесной вид. Снегири населяют всю Европу, Переднюю Азию, Восточную Азию, " +
+                                "включая Сибирь, Камчатку, а также Японию. " +
+                                "Снегирь живёт в лесах с густым подлеском, также его можно встретить в садах и парках городов " +
+                                "(особенно во время кочёвок).",
                     ),
                 ),
             sourceTitle = "Снегирь",
@@ -592,7 +610,10 @@ class SpeciesIdentifierGuideTest {
                         title = "Места обитания",
                         body =
                             "В выборе биотопов достаточно толерантен, при этом, как правило, не встречается высоко в горах, " +
-                                "и держится вблизи от водоёмов.",
+                                "и держится вблизи от водоёмов. Для кормёжки отдаёт предпочтение открытым травянистым пространствам, " +
+                                "в том числе модифицированным в результате человеческой деятельности. " +
+                                "Хорошо уживается на окраинах населённых пунктов и в сельской местности вблизи от ферм и пастбищ, " +
+                                "на территории городов держится возле парков, лесопарков и аллей с большим количеством деревьев.",
                     ),
                 ),
             sourceTitle = "Обыкновенный скворец",

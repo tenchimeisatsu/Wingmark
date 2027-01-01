@@ -152,6 +152,7 @@ object SpeciesIdentifierGuide {
         val strongHead = ranked.any { it.noun == "шапочка" || it.noun == "галстук" }
         return ranked
             .filterNot { strongHead && it.noun == "голова" }
+            .filterNot { mark -> mark.noun in DETAIL_REQUIRED && mark.mark.detail.isNullOrBlank() }
             .map { it.mark }
             .take(MAX_APPEARANCE_MARKS)
     }
@@ -163,13 +164,7 @@ object SpeciesIdentifierGuide {
         val catalogHabitat =
             SpeciesTraitLabels.habitat(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.HABITAT_KEY))
                 ?.let(::compactHabitatTitle)
-        val wikiHabitat =
-            sectionBody(article, ::isHabitatTitle)
-                ?.let { splitSentences(it).firstOrNull() }
-                ?.takeUnless { sentence ->
-                    isCatalogTemplateDescription(sentence) || isJuvenileSentence(sentence)
-                }
-                ?.let(::shortHabitatDetail)
+        val wikiHabitat = wikiHabitatDetail(article)
         return when {
             catalogHabitat != null && wikiHabitat != null ->
                 SpeciesFieldMark(title = catalogHabitat, detail = wikiHabitat)
@@ -312,11 +307,15 @@ object SpeciesIdentifierGuide {
                 )
                 .trim()
                 .trimEnd('.')
-        return cleaned.takeIf { detail ->
-            detail.length in 8..MAX_DETAIL &&
-                isReadableDetail(detail) &&
-                BODY_PARTS.none { part -> detail.lowercase().contains(part) }
-        }?.let(::nominativeInstrumental)
+        val phrase =
+            cleaned.takeIf { detail ->
+                detail.length in 8..MAX_DETAIL &&
+                    isReadableDetail(detail) &&
+                    BODY_PARTS.none { part -> detail.lowercase().contains(part) }
+            } ?: cleaned.substringBefore(',').trim().takeIf { detail ->
+                detail.length in 8..MAX_DETAIL && isReadableDetail(detail)
+            }
+        return phrase?.let(::nominativeInstrumental)?.let(::readablePhrase)
     }
 
     private fun compactHabitatTitle(label: String): String =
@@ -327,10 +326,56 @@ object SpeciesIdentifierGuide {
             }
             .joinToString(", ")
 
-    private fun shortHabitatDetail(sentence: String): String? {
+    private fun wikiHabitatDetail(article: SpeciesReferenceArticle?): String? {
+        val body = sectionBody(article, ::isHabitatTitle) ?: return null
+        return splitSentences(body).firstNotNullOfOrNull(::completeHabitatPhrase)
+    }
+
+    private fun completeHabitatPhrase(sentence: String): String? {
+        if (isCatalogTemplateDescription(sentence) || isJuvenileSentence(sentence)) return null
         val cleaned = sentence.trim().trimEnd('.')
-        if (cleaned.isBlank()) return null
-        return readablePhrase(clipAtWord(cleaned, MAX_DETAIL)).takeIf { it.isNotBlank() }
+        if (cleaned.isBlank() || isParticipialHabitat(cleaned) || isSpeciesBlurb(cleaned)) return null
+        habitatCandidate(cleaned)?.let { return it }
+        val key = cleaned.lowercase()
+        val meets = key.indexOf("встречается")
+        if (meets >= 0 && !key.substring(0, meets).contains("не ")) {
+            habitatCandidate(cleaned.substring(meets))?.let { return it }
+        }
+        val firstClause = cleaned.substringBefore(',').trim()
+        if (firstClause != cleaned) {
+            habitatCandidate(firstClause)?.let { return it }
+        }
+        return null
+    }
+
+    private fun habitatCandidate(text: String): String? {
+        val cleaned = text.trim().trimEnd('.', ',', ';')
+        if (cleaned.length !in 12..MAX_DETAIL) return null
+        if (!isPlaceSentence(cleaned) || !isCompletePhrase(cleaned)) return null
+        return readablePhrase(cleaned)
+    }
+
+    private fun isParticipialHabitat(sentence: String): Boolean {
+        val first = sentence.trim().substringBefore(' ').lowercase()
+        return first.endsWith("ая") || first.endsWith("яя") || first.endsWith("вшись")
+    }
+
+    private fun isSpeciesBlurb(sentence: String): Boolean {
+        val key = sentence.lowercase().trim().trimEnd('.')
+        return key.endsWith(" вид") || key.contains("бореальный")
+    }
+
+    private fun isPlaceSentence(sentence: String): Boolean {
+        val key = sentence.lowercase()
+        return PLACE_WORDS.any { key.contains(it) }
+    }
+
+    private fun isCompletePhrase(text: String): Boolean {
+        val key = text.lowercase().trim()
+        if (key.endsWith("как правило") || key.endsWith("при этом")) return false
+        val last = key.substringAfterLast(' ')
+        if (last in TRAILING_CLIP_WORDS) return false
+        return PLACE_WORDS.any { key.contains(it) } || HABITAT_VERBS.any { key.contains(it) }
     }
 
     private fun colorForFeature(
@@ -478,40 +523,17 @@ object SpeciesIdentifierGuide {
         val key = text.lowercase().trim()
         if (key.length < 8) return false
         if (isNegationText(key) || isJuvenileSentence(key)) return false
-        if (key.startsWith("либо ") || key.startsWith("или ")) return false
+        if (key.startsWith("либо ") || key.startsWith("или ") || key.startsWith("и ")) return false
         if (key.startsWith("ие ") || key.startsWith("ые ") || key.startsWith("ой ")) return false
         if (key.matches(Regex("[а-яё]+(ого|его|ому|ему)"))) return false
+        if (key.matches(Regex("[а-яё]+(ого|его|ущего|ющего|ащего|ящего)(\\s+[а-яё]+){0,3}"))) return false
+        if (key.contains("ушн") || key.contains("область") || key.contains("охватыва")) return false
+        if (key.contains("полосками")) return false
         return true
     }
 
     private fun readablePhrase(text: String): String =
         text.trim().trimEnd('.', ',', ';').replaceFirstChar { it.titlecase() }
-
-    private fun clipAtWord(
-        text: String,
-        max: Int,
-    ): String {
-        if (text.length <= max) return text
-        val cut = text.take(max)
-        val comma = cut.lastIndexOf(',')
-        val space = cut.lastIndexOf(' ')
-        val at =
-            when {
-                comma >= 24 -> comma
-                space >= 24 -> space
-                else -> cut.length
-            }
-        var clipped = cut.take(at).trimEnd(',', ' ', ';')
-        while (clipped.contains(' ')) {
-            val last = clipped.substringAfterLast(' ').lowercase()
-            if (last in TRAILING_CLIP_WORDS) {
-                clipped = clipped.substringBeforeLast(' ').trimEnd(',', ' ', ';')
-            } else {
-                break
-            }
-        }
-        return clipped
-    }
 
     private fun nominativeInstrumental(text: String): String {
         val words = text.trim().split(Regex("\\s+")).toMutableList()
@@ -765,8 +787,8 @@ object SpeciesIdentifierGuide {
             FeatureCue(listOf("хохол"), "хохол", Gender.MASCULINE, 0),
             FeatureCue(listOf("бров"), "бровь", Gender.FEMININE, 0),
             FeatureCue(listOf("галстук"), "галстук", Gender.MASCULINE, 1),
-            FeatureCue(listOf("брюшк", "брюх"), "брюшко", Gender.NEUTER, 1),
             FeatureCue(listOf("груд"), "грудь", Gender.FEMININE, 1),
+            FeatureCue(listOf("брюшк", "брюх"), "брюшко", Gender.NEUTER, 1),
             FeatureCue(listOf("ошейник"), "ошейник", Gender.MASCULINE, 2),
             FeatureCue(listOf("зеркал"), "зеркальце", Gender.NEUTER, 2),
             FeatureCue(listOf("полос"), "полоса", Gender.FEMININE, 2),
@@ -814,6 +836,34 @@ object SpeciesIdentifierGuide {
         )
 
     private val COLOR_OPTIONAL = setOf("галстук", "хохол")
+    private val DETAIL_REQUIRED = setOf("полоса", "пятно")
+    private val PLACE_WORDS =
+        listOf(
+            "лес",
+            "парк",
+            "сад",
+            "поле",
+            "полях",
+            "опушк",
+            "луг",
+            "водоём",
+            "водоем",
+            "болот",
+            "город",
+            "рощ",
+            "окраин",
+            "подлеск",
+            "пространств",
+        )
+    private val HABITAT_VERBS =
+        listOf(
+            "живёт",
+            "живет",
+            "населяет",
+            "держится",
+            "встречается",
+            "уживается",
+        )
     private val BODY_PARTS =
         listOf(
             "шапоч",
