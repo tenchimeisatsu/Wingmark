@@ -30,6 +30,10 @@ class EggPhotoHintTest {
         val close = photo("https://example.com/close.jpg", "Great tit adult male")
         assertEquals(close, listOf(distant, close).coverPhoto())
         assertNull(listOf(distant).coverPhoto())
+        val painting = photo("https://example.com/art.jpg", "Swinhoe rail Keulemans illustration")
+        assertNull(listOf(painting).coverPhoto())
+        assertEquals(listOf(painting), listOf(painting).galleryForDisplay())
+        assertEquals(bird, listOf(painting, bird).coverPhoto())
     }
 
     @Test
@@ -49,6 +53,13 @@ class EggPhotoHintTest {
             )
         assertTrue(EggPhotoHint.observationCoverHints(nest).contains("nest"))
         assertTrue(EggPhotoHint.observationCoverHints(nest).contains("adult"))
+        val described =
+            JSONObject(
+                """
+                {"description":"distant flock over the bay"}
+                """.trimIndent(),
+            )
+        assertTrue(EggPhotoHint.observationCoverHints(described).any { it.contains("distant") })
     }
 
     private fun photo(

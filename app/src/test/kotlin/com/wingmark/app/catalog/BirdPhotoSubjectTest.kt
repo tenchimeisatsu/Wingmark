@@ -22,6 +22,25 @@ class BirdPhotoSubjectTest {
     }
 
     @Test
+    fun nonLiveDepiction_marksIllustrationAndSpecimen() {
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Coturnicops exquisitus Keulemans.jpg"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Numenius borealis (museum specimens)"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("bird skin specimen Naturalis"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Pinguinus impennis du musée de nantes.jpg"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Pinguinus impennis (illustrations)"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:PD-Japan-oldphoto Kuroda 1917"))
+        assertTrue(
+            BirdPhotoSubject.mentionsOtherSpecies(
+                "Stavenn Coturnicops noveboracensis 00.jpg",
+                "Coturnicops exquisitus",
+            ),
+        )
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Great Auk", "John Gerrard Keulemans"))
+        assertFalse(BirdPhotoSubject.isNonLiveDepiction("Parus major adult male"))
+        assertFalse(BirdPhotoSubject.isUnsuitable("Coturnicops exquisitus Keulemans illustration"))
+    }
+
+    @Test
     fun weakCover_rejectsDistantNestAndKeepsCloseBird() {
         assertTrue(BirdPhotoSubject.isWeakCover("Aleutian Tern distant flock"))
         assertTrue(BirdPhotoSubject.isWeakCover("Parus major nest"))

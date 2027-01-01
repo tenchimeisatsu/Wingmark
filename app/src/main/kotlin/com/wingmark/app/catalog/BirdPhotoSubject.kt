@@ -16,16 +16,8 @@ object BirdPhotoSubject {
             "locator",
             "diagram",
             "схем",
-            "illustration",
-            "drawing",
-            "рисунок",
             "stamp",
             "coin",
-            "skeleton",
-            "skull",
-            "museum",
-            "mounted specimen",
-            "taxiderm",
             " plants",
             "plantae",
             "flora",
@@ -53,6 +45,72 @@ object BirdPhotoSubject {
             "birdfeeder",
             "кормушк",
         )
+
+    private val nonLive =
+        listOf(
+            "illustration",
+            "illustrated",
+            "drawing",
+            "painting",
+            "painted",
+            "artwork",
+            "lithograph",
+            "engraving",
+            "etching",
+            "watercolor",
+            "watercolour",
+            "рисунок",
+            "акварел",
+            "литограф",
+            "гравюр",
+            "keulemans",
+            "audubon",
+            "john gould",
+            "thorburn",
+            "joseph smit",
+            "fuertes",
+            "museum",
+            "musée",
+            "muséum",
+            "musee",
+            "specimen",
+            "taxiderm",
+            "stuffed",
+            "mounted specimen",
+            "bird skin",
+            "study skin",
+            "skeleton",
+            "skull",
+            "музей",
+            "тушка",
+            "чучел",
+            "экспонат",
+            "naturalis",
+            "rmnh",
+            "academy of natural sciences",
+            "ulaval",
+            "in art",
+            "pd-art",
+            "works by",
+            "fig.",
+            "n. sp.",
+            "jsjgeology",
+            "unlinked-taxon-photo",
+            "oldphoto",
+            "pre-war",
+        )
+
+    fun mentionsOtherSpecies(
+        label: String,
+        scientificName: String,
+        acceptedName: String? = null,
+        commonNameRu: String? = null,
+        englishCommonName: String? = null,
+    ): Boolean {
+        val names = speciesNames(scientificName, acceptedName, commonNameRu, englishCommonName)
+        if (names.isEmpty()) return false
+        return mentionsOtherBinomial(label, names)
+    }
 
     private val weakCover =
         listOf(
@@ -121,9 +179,17 @@ object BirdPhotoSubject {
     }
 
     fun isWeakCover(label: String): Boolean {
-        if (isUnsuitable(label) || EggPhotoHint.matches(label)) return true
+        if (isUnsuitable(label) || EggPhotoHint.matches(label) || isNonLiveDepiction(label)) return true
         val key = " ${label.lowercase()} "
         return weakCover.any { key.contains(it) }
+    }
+
+    fun isNonLiveDepiction(
+        label: String,
+        author: String = "",
+    ): Boolean {
+        val key = " ${label.lowercase()} ${author.lowercase()} "
+        return nonLive.any { key.contains(it) }
     }
 
     fun depictsSpecies(

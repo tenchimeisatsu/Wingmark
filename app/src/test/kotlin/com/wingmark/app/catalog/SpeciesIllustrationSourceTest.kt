@@ -132,6 +132,48 @@ class SpeciesIllustrationSourceTest {
         assertEquals(1, photos.size)
         assertEquals("https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg", photos[0].url)
         assertTrue(photos[0].creditLine.contains("Иван"))
+        val drawing =
+            SpeciesIllustrationSource.parseINaturalistTaxonPhotos(
+                """
+                {"results":[{"name":"Pinguinus impennis","rank":"species","iconic_taxon_name":"Aves","id":4540,
+                  "taxon_photos":[{"photo":{
+                    "url":"https://inaturalist-open-data.s3.amazonaws.com/photos/9/square.jpg",
+                    "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/9/original.jpg",
+                    "original_dimensions":{"width":1408,"height":2048},
+                    "attribution":"John Gerrard Keulemans, public domain",
+                    "license_code":"pd",
+                    "native_page_url":"http://commons.wikimedia.org/wiki/File:Keulemans-GreatAuk.jpg"
+                  }}]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Pinguinus impennis",
+                acceptedName = "Pinguinus impennis",
+                expectedTaxonId = 4540,
+            )
+        assertEquals(1, drawing.size)
+        assertTrue(drawing[0].isNonLiveDepiction())
+        assertTrue(!drawing[0].isCoverPhoto())
+        assertEquals(drawing, drawing.galleryForDisplay())
+    }
+
+    @Test
+    fun mergeWikimediaCategories_appendsContinuedCategories() {
+        val first =
+            org.json.JSONObject(
+                """
+                {"query":{"pages":{"10":{"pageid":10,"title":"File:skin.jpg","categories":[{"title":"Category:CC-BY-SA-3.0"}]}}}}
+                """.trimIndent(),
+            )
+        val next =
+            org.json.JSONObject(
+                """
+                {"query":{"pages":{"10":{"pageid":10,"categories":[{"title":"Category:Urile perspicillatus"},{"title":"Category:Bird skin specimens"}]}}}}
+                """.trimIndent(),
+            )
+        SpeciesIllustrationSource.mergeWikimediaCategories(first, next)
+        val categories = first.getJSONObject("query").getJSONObject("pages").getJSONObject("10").getJSONArray("categories")
+        assertEquals(3, categories.length())
+        assertTrue(categories.getJSONObject(2).getString("title").contains("skin"))
     }
 
     @Test

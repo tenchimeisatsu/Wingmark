@@ -2,7 +2,9 @@ package com.wingmark.app.catalog
 
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URLDecoder
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.concurrent.ConcurrentHashMap
@@ -42,7 +44,7 @@ class SpeciesIllustrationSource
             val poolLimit = POOL_LIMIT.coerceAtLeast(limit)
             val taxon = resolveBirdTaxon(name)
             val photos = collectGalleryPhotos(name, poolLimit, commonNameRu, taxon, INATURALIST_MIN_LONG_SIDE, COMMONS_MIN_LONG_SIDE)
-            if (photos.values.count { it.isBirdPhoto() } < 2) {
+            if (photos.values.count { it.isCoverPhoto() } < 2) {
                 collectGalleryPhotos(
                     scientificName = name,
                     poolLimit = poolLimit,
@@ -77,7 +79,66 @@ class SpeciesIllustrationSource
             ).forEach { photo ->
                 photos.putIfAbsent(photo.url, photo)
             }
+            enrichCommonsLinkedPhotos(photos)
+            photos.entries.removeAll { (_, photo) ->
+                val title = commonsFileTitle(photo.label) ?: commonsFileTitle(photo.sourceUrl)
+                title != null &&
+                    BirdPhotoSubject.mentionsOtherSpecies(
+                        label = title,
+                        scientificName = scientificName,
+                        acceptedName = taxon?.name,
+                        commonNameRu = commonNameRu,
+                        englishCommonName = taxon?.commonName,
+                    )
+            }
             return photos
+        }
+
+        private fun enrichCommonsLinkedPhotos(photos: LinkedHashMap<String, SpeciesPhoto>) {
+            val titles =
+                photos.values.mapNotNull { photo ->
+                    commonsFileTitle(photo.label) ?: commonsFileTitle(photo.sourceUrl)
+                }.distinct()
+            if (titles.isEmpty()) return
+            val encoded = URLEncoder.encode(titles.joinToString("|") { "File:${it.replace(' ', '_')}" }, StandardCharsets.UTF_8)
+            val json =
+                getWikimediaJsonWithAllCategories(
+                    "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
+                        "&prop=categories|imageinfo&cllimit=30&iiprop=extmetadata&titles=$encoded",
+                ) ?: return
+            val pages = JSONObject(json).optJSONObject("query")?.optJSONObject("pages") ?: return
+            val extraByTitle = HashMap<String, String>()
+            val keys = pages.keys()
+            while (keys.hasNext()) {
+                val page = pages.optJSONObject(keys.next()) ?: continue
+                val title = page.optString("title").removePrefix("File:").replace('_', ' ').lowercase()
+                val categories = wikimediaCategoryText(page)
+                val meta = page.optJSONArray("imageinfo")?.optJSONObject(0)?.optJSONObject("extmetadata")
+                val description =
+                    stripHtml(meta?.optJSONObject("ImageDescription")?.optString("value").orEmpty())
+                extraByTitle[title] = listOf(categories, description).filter { it.isNotBlank() }.joinToString(" ")
+            }
+            photos.replaceAll { _, photo ->
+                val title = commonsFileTitle(photo.label) ?: commonsFileTitle(photo.sourceUrl) ?: return@replaceAll photo
+                val extra = extraByTitle[title.replace('_', ' ').lowercase()].orEmpty()
+                if (extra.isBlank()) photo else photo.copy(label = listOf(photo.label, extra).joinToString(" "))
+            }
+        }
+
+        private fun commonsFileTitle(text: String?): String? {
+            val value = text?.trim().orEmpty()
+            if (value.isEmpty()) return null
+            val marker = "commons.wikimedia.org/wiki/File:"
+            val index = value.indexOf(marker, ignoreCase = true)
+            if (index < 0) return null
+            val raw =
+                value.substring(index + marker.length)
+                    .substringBefore(' ')
+                    .substringBefore('#')
+            return runCatching { URLDecoder.decode(raw, StandardCharsets.UTF_8) }
+                .getOrDefault(raw)
+                .replace('_', ' ')
+                .takeIf { it.isNotBlank() }
         }
 
         fun fetchWikiExtract(scientificName: String): SpeciesWikiExtract? {
@@ -218,7 +279,7 @@ class SpeciesIllustrationSource
                     "&generator=categorymembers&gcmtitle=$title&gcmtype=file&gcmlimit=40" +
                     "&prop=imageinfo|categories&cllimit=30" +
                     "&iiprop=url|size|mime|user|extmetadata&iiurlwidth=1600"
-            val json = getJson(url) ?: return emptyList()
+            val json = getWikimediaJsonWithAllCategories(url) ?: return emptyList()
             if (json.contains("cirrussearch-too-busy-error")) return emptyList()
             return parseWikimediaGallery(
                 json = json,
@@ -283,6 +344,22 @@ class SpeciesIllustrationSource
             return parseWikipediaSearchTitle(json)
         }
 
+        private fun getWikimediaJsonWithAllCategories(url: String): String? {
+            val first = getJson(url) ?: return null
+            val merged = JSONObject(first)
+            var hops = 0
+            var continueToken = merged.optJSONObject("continue")?.optString("clcontinue").orEmpty()
+            while (continueToken.isNotBlank() && hops < 12) {
+                val nextUrl = url + "&clcontinue=" + URLEncoder.encode(continueToken, StandardCharsets.UTF_8)
+                val nextJson = getJson(nextUrl) ?: break
+                val next = JSONObject(nextJson)
+                mergeWikimediaCategories(merged, next)
+                continueToken = next.optJSONObject("continue")?.optString("clcontinue").orEmpty()
+                hops++
+            }
+            return merged.toString()
+        }
+
         private fun getJson(url: String): String? {
             if (url.contains("api.inaturalist.org")) {
                 waitForINaturalistSlot()
@@ -334,6 +411,27 @@ class SpeciesIllustrationSource
             internal const val COMMONS_MIN_LONG_SIDE = 1280
             internal const val RELAXED_MIN_LONG_SIDE = 1024
             private const val POOL_LIMIT = 16
+
+            internal fun mergeWikimediaCategories(
+                target: JSONObject,
+                extra: JSONObject,
+            ) {
+                val targetPages = target.optJSONObject("query")?.optJSONObject("pages") ?: return
+                val extraPages = extra.optJSONObject("query")?.optJSONObject("pages") ?: return
+                val keys = extraPages.keys()
+                while (keys.hasNext()) {
+                    val id = keys.next()
+                    val extraPage = extraPages.optJSONObject(id) ?: continue
+                    val extraCats = extraPage.optJSONArray("categories") ?: continue
+                    val targetPage = targetPages.optJSONObject(id) ?: continue
+                    val targetCats =
+                        targetPage.optJSONArray("categories")
+                            ?: JSONArray().also { targetPage.put("categories", it) }
+                    for (index in 0 until extraCats.length()) {
+                        targetCats.put(extraCats.get(index))
+                    }
+                }
+            }
 
             internal fun commonsCategoryNames(
                 scientificName: String,
@@ -621,7 +719,12 @@ class SpeciesIllustrationSource
                         meta?.optJSONObject("LicenseShortName")?.optString("value")?.trim().orEmpty()
                     val pageTitle = page.optString("title").removePrefix("File:")
                     val categories = wikimediaCategoryText(page)
-                    val combined = listOf(pageTitle, categories).filter { it.isNotBlank() }.joinToString(" ")
+                    val description =
+                        stripHtml(meta?.optJSONObject("ImageDescription")?.optString("value").orEmpty())
+                    val combined =
+                        listOf(pageTitle, categories, description, artist)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" ")
                     if (BirdPhotoSubject.isUnsuitable(combined)) continue
                     if (scientificName.isNotBlank() &&
                         !BirdPhotoSubject.depictsSpecies(
@@ -709,6 +812,14 @@ class SpeciesIllustrationSource
                             taxonLabel,
                             photo.optString("native_page_url"),
                             url,
+                            if (
+                                taxonLabel.contains("taxon-photo") &&
+                                    photo.optString("native_page_url").isBlank()
+                            ) {
+                                "unlinked-taxon-photo"
+                            } else {
+                                ""
+                            },
                         ).filter { it.isNotBlank() }.joinToString(" "),
                 )
             }

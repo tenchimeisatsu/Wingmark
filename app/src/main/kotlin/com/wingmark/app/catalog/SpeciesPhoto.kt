@@ -29,9 +29,19 @@ data class SpeciesPhoto(
 
     fun isEggPhoto(): Boolean = EggPhotoHint.matches(url, sourceUrl, label)
 
-    fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto() && !BirdPhotoSubject.isUnsuitable(label)
+    fun isNonLiveDepiction(): Boolean = BirdPhotoSubject.isNonLiveDepiction(label, author)
 
-    fun isCoverPhoto(): Boolean = isBirdPhoto() && !BirdPhotoSubject.isWeakCover(label)
+    fun isLiveBirdPhoto(): Boolean =
+        hasOpenCredit() &&
+            !isEggPhoto() &&
+            !BirdPhotoSubject.isUnsuitable(label) &&
+            !isNonLiveDepiction()
+
+    fun isGalleryImage(): Boolean = hasOpenCredit() && !BirdPhotoSubject.isUnsuitable(label)
+
+    fun isBirdPhoto(): Boolean = isLiveBirdPhoto()
+
+    fun isCoverPhoto(): Boolean = isLiveBirdPhoto() && !BirdPhotoSubject.isWeakCover(label)
 
     fun coverScore(): Int = BirdPhotoSubject.coverScore(this)
 
@@ -67,14 +77,15 @@ object SpeciesPhotoUrls {
 
 internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {
     val covers = filter { it.isCoverPhoto() }.sortedByDescending { it.coverScore() }
-    val weakBirds = filter { it.isBirdPhoto() && !it.isCoverPhoto() }
+    val weakLive = filter { it.isLiveBirdPhoto() && !it.isCoverPhoto() }
+    val nonLive = filter { it.isGalleryImage() && it.isNonLiveDepiction() && !it.isEggPhoto() }
     val eggs = filter { it.hasOpenCredit() && it.isEggPhoto() }
-    return covers + weakBirds + eggs
+    return covers + weakLive + nonLive + eggs
 }
 
 internal fun List<SpeciesPhoto>.galleryForDisplay(): List<SpeciesPhoto> {
     val ordered = withBirdPhotosFirst()
-    return if (ordered.any { it.isBirdPhoto() }) ordered else emptyList()
+    return if (ordered.any { it.isLiveBirdPhoto() || it.isNonLiveDepiction() }) ordered else emptyList()
 }
 
 internal fun List<SpeciesPhoto>.coverPhoto(): SpeciesPhoto? =
