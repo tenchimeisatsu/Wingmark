@@ -22,7 +22,6 @@ import com.wingmark.app.ui.components.WingmarkLinearProgress
 import com.wingmark.app.ui.components.WingmarkMark
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
-import com.wingmark.app.ui.components.WingmarkTextButton
 import com.wingmark.app.ui.components.WingmarkTonalButton
 import com.wingmark.app.ui.theme.WingmarkDimens
 import androidx.compose.runtime.Composable
@@ -208,7 +207,7 @@ private fun CatalogStepContent(
         WingmarkText(
             text = "Фотографии сохранены. Список видов и журнал работают без сети. Справка из Wikipedia открывается, когда есть сеть.",
             style = WingmarkTheme.typography.bodyMedium,
-            color = WingmarkTheme.colors.primary,
+            color = WingmarkTheme.colors.accent,
         )
     }
 }
@@ -302,7 +301,7 @@ private fun PermissionRow(
             WingmarkText(
                 text = "Разрешено",
                 style = WingmarkTheme.typography.labelLarge,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
             )
         } else {
             WingmarkTonalButton(
@@ -343,10 +342,11 @@ private fun WizardNavigation(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (step != FirstRunStep.Welcome) {
-            WingmarkTextButton(
+            WingmarkSecondaryButton(
                 text = "Назад",
                 onClick = onBack,
                 enabled = !completing,
+                fillMaxWidth = false,
             )
         }
         Spacer(modifier = Modifier.weight(1f))

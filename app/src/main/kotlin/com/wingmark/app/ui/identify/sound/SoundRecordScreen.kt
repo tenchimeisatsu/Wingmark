@@ -372,7 +372,7 @@ private fun SoundLevelMeter(
         label = "soundLevel",
     )
     val track = WingmarkTheme.colors.surfaceContainerHighest
-    val fill = WingmarkTheme.colors.primary
+    val fill = WingmarkTheme.colors.accent
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SoundLevelLabel(
             text = if (active) SOUND_LEVEL_LABEL_ACTIVE else SOUND_LEVEL_LABEL_IDLE,
@@ -403,7 +403,7 @@ fun SoundWaveformStrip(
     modifier: Modifier = Modifier,
 ) {
     val stripBackground = com.wingmark.app.ui.theme.LocalWingmarkWaveform.current
-    val barColor = WingmarkTheme.colors.primary
+    val barColor = WingmarkTheme.colors.accent
     val displaySamples =
         remember(samples, isActive) {
             if (samples.isEmpty()) {

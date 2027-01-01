@@ -162,7 +162,7 @@ fun WingmarkDatePickerDialog(
                                     },
                                 borderColor =
                                     if (selected) {
-                                        WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                        WingmarkTheme.colors.accent.copy(alpha = 0.35f)
                                     } else {
                                         null
                                     },
@@ -208,7 +208,7 @@ fun WingmarkDatePickerDialog(
                                 },
                             borderColor =
                                 if (selected) {
-                                    WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                    WingmarkTheme.colors.accent.copy(alpha = 0.35f)
                                 } else {
                                     null
                                 },
@@ -262,7 +262,7 @@ fun WingmarkDatePickerDialog(
                                 },
                             borderColor =
                                 if (selected) {
-                                    WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                    WingmarkTheme.colors.accent.copy(alpha = 0.35f)
                                 } else {
                                     null
                                 },
@@ -313,7 +313,7 @@ private fun MonthYearChip(
             },
         borderColor =
             if (selected) {
-                WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                WingmarkTheme.colors.accent.copy(alpha = 0.35f)
             } else {
                 null
             },
@@ -492,7 +492,7 @@ private fun TimeSpinnerColumn(
                         },
                     textAlign = TextAlign.Center,
                 ),
-            cursorBrush = SolidColor(WingmarkTheme.colors.primary),
+            cursorBrush = SolidColor(WingmarkTheme.colors.accent),
             keyboardOptions =
                 KeyboardOptions(
                     keyboardType = KeyboardType.Number,

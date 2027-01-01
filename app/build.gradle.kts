@@ -44,8 +44,8 @@ android {
         applicationId = "com.wingmark.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.0.3"
+        versionCode = 12
+        versionName = "1.1.0"
 
         val catalogPackUrl =
             project.findProperty("wingmark.catalogPackUrl") as String? ?: ""
@@ -162,4 +162,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.org.json)
+    testImplementation(libs.okhttp.mockwebserver)
 }

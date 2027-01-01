@@ -1,409 +1,338 @@
 {
   "Turdus merula": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "forest",
-      "urban",
-      "field"
-    ],
-    "primary_color": [
-      "black",
-      "yellow"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["thrush"],
+    "habitat": ["forest", "urban", "field"],
+    "primary_color": ["black", "yellow"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Turdus pilaris": {
+    "size": ["thrush"],
+    "habitat": ["forest", "urban", "field"],
+    "primary_color": ["gray", "brown"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Cyanistes caeruleus": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest",
-      "urban"
-    ],
-    "primary_color": [
-      "blue",
-      "yellow"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["blue", "yellow", "white"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Parus major": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest",
-      "urban"
-    ],
-    "primary_color": [
-      "green",
-      "yellow"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny", "sparrow"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["black", "white", "yellow", "green"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Periparus ater": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest"
-    ],
-    "primary_color": [
-      "black",
-      "white"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny"],
+    "habitat": ["forest"],
+    "primary_color": ["black", "white"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Troglodytes troglodytes": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest",
-      "wetland"
-    ],
-    "primary_color": [
-      "brown"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny"],
+    "habitat": ["forest", "wetland"],
+    "primary_color": ["brown"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Passer domesticus": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "urban",
-      "field"
-    ],
-    "primary_color": [
-      "brown",
-      "black"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["sparrow"],
+    "habitat": ["urban", "field"],
+    "primary_color": ["brown", "black", "gray"],
+    "beak_shape": ["thick"],
+    "leg_color": ["dark"]
+  },
+  "Passer montanus": {
+    "size": ["sparrow"],
+    "habitat": ["urban", "field", "forest"],
+    "primary_color": ["brown", "black"],
+    "beak_shape": ["thick"],
+    "leg_color": ["dark"]
   },
   "Fringilla coelebs": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "forest",
-      "field"
-    ],
-    "primary_color": [
-      "green",
-      "gray"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["sparrow"],
+    "habitat": ["forest", "urban", "field"],
+    "primary_color": ["brown", "gray", "green"],
+    "beak_shape": ["thick"],
+    "leg_color": ["dark"]
+  },
+  "Pyrrhula pyrrhula": {
+    "size": ["sparrow"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["gray", "red", "black"],
+    "beak_shape": ["thick"],
+    "leg_color": ["dark"]
   },
   "Corvus cornix": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "forest",
-      "field",
-      "urban"
-    ],
-    "primary_color": [
-      "black",
-      "gray"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["crow"],
+    "habitat": ["forest", "field", "urban"],
+    "primary_color": ["black", "gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Corvus corax": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "forest",
-      "field",
-      "urban"
-    ],
-    "primary_color": [
-      "black"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["crow", "goose"],
+    "habitat": ["forest", "field", "urban"],
+    "primary_color": ["black"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Corvus frugilegus": {
+    "size": ["crow"],
+    "habitat": ["field", "urban", "forest"],
+    "primary_color": ["black"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Coloeus monedula": {
+    "size": ["crow", "sparrow"],
+    "habitat": ["urban", "field", "forest"],
+    "primary_color": ["black", "gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Pica pica": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "forest",
-      "field",
-      "urban"
-    ],
-    "primary_color": [
-      "black",
-      "white"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["crow"],
+    "habitat": ["forest", "field", "urban"],
+    "primary_color": ["black", "white"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Garrulus glandarius": {
+    "size": ["crow", "thrush"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["brown", "blue", "white"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Sitta europaea": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "forest"
-    ],
-    "primary_color": [
-      "brown",
-      "white"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["sparrow"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["gray", "white", "brown"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Picus viridis": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "forest",
-      "urban"
-    ],
-    "primary_color": [
-      "green"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["thrush", "crow"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["green", "gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Dendrocopos major": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "forest"
-    ],
-    "primary_color": [
-      "black",
-      "white",
-      "red"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["sparrow", "thrush"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["black", "white", "red"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Dryocopus martius": {
+    "size": ["crow"],
+    "habitat": ["forest"],
+    "primary_color": ["black", "red"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Erithacus rubecula": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest",
-      "urban"
-    ],
-    "primary_color": [
-      "orange",
-      "brown"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny", "sparrow"],
+    "habitat": ["forest", "urban"],
+    "primary_color": ["orange", "brown", "gray"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Cuculus canorus": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "forest"
-    ],
-    "primary_color": [
-      "gray"
-    ],
-    "beak_shape": [
-      "medium"
-    ]
+    "size": ["crow", "thrush"],
+    "habitat": ["forest", "field"],
+    "primary_color": ["gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["yellow"]
   },
   "Regulus regulus": {
-    "size": [
-      "tiny"
-    ],
-    "habitat": [
-      "forest"
-    ],
-    "primary_color": [
-      "yellow",
-      "green"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["tiny"],
+    "habitat": ["forest"],
+    "primary_color": ["yellow", "green"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Motacilla cinerea": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "wetland",
-      "field"
-    ],
-    "primary_color": [
-      "gray",
-      "yellow"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["sparrow"],
+    "habitat": ["water", "wetland", "mountain"],
+    "primary_color": ["gray", "yellow"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Motacilla alba": {
-    "size": [
-      "sparrow"
-    ],
-    "habitat": [
-      "wetland",
-      "field",
-      "urban"
-    ],
-    "primary_color": [
-      "gray",
-      "yellow"
-    ],
-    "beak_shape": [
-      "thin"
-    ]
+    "size": ["sparrow"],
+    "habitat": ["wetland", "field", "urban", "water"],
+    "primary_color": ["gray", "white", "black"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
+  },
+  "Sturnus vulgaris": {
+    "size": ["sparrow", "thrush"],
+    "habitat": ["urban", "field"],
+    "primary_color": ["black"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Columba livia": {
+    "size": ["thrush"],
+    "habitat": ["urban", "field"],
+    "primary_color": ["gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["pink"]
+  },
+  "Apus apus": {
+    "size": ["sparrow"],
+    "habitat": ["urban", "field"],
+    "primary_color": ["black"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
+  },
+  "Hirundo rustica": {
+    "size": ["sparrow"],
+    "habitat": ["urban", "field", "water"],
+    "primary_color": ["black", "white", "orange"],
+    "beak_shape": ["thin"],
+    "leg_color": ["dark"]
   },
   "Gavia immer": {
-    "size": [
-      "goose"
-    ],
-    "habitat": [
-      "water"
-    ],
-    "primary_color": [
-      "black",
-      "white"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["goose"],
+    "habitat": ["water", "coast"],
+    "primary_color": ["black", "white"],
+    "beak_shape": ["long"],
+    "leg_color": ["dark"]
+  },
+  "Podiceps cristatus": {
+    "size": ["crow", "goose"],
+    "habitat": ["water"],
+    "primary_color": ["brown", "white", "black"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
   },
   "Cygnus olor": {
-    "size": [
-      "goose"
-    ],
-    "habitat": [
-      "water",
-      "urban"
-    ],
-    "primary_color": [
-      "white"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["goose", "eagle"],
+    "habitat": ["water", "urban"],
+    "primary_color": ["white"],
+    "beak_shape": ["flat"],
+    "leg_color": ["dark"]
+  },
+  "Anas platyrhynchos": {
+    "size": ["goose"],
+    "habitat": ["water", "wetland", "urban"],
+    "primary_color": ["brown", "green", "gray"],
+    "beak_shape": ["flat"],
+    "leg_color": ["yellow"]
   },
   "Ciconia ciconia": {
-    "size": [
-      "goose"
-    ],
-    "habitat": [
-      "wetland",
-      "field"
-    ],
-    "primary_color": [
-      "white",
-      "black"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["eagle", "goose"],
+    "habitat": ["wetland", "field"],
+    "primary_color": ["white", "black"],
+    "beak_shape": ["long"],
+    "leg_color": ["pink"]
   },
   "Grus grus": {
-    "size": [
-      "goose"
-    ],
-    "habitat": [
-      "wetland",
-      "field"
-    ],
-    "primary_color": [
-      "gray"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["eagle"],
+    "habitat": ["wetland", "field"],
+    "primary_color": ["gray"],
+    "beak_shape": ["long"],
+    "leg_color": ["dark"]
   },
   "Ardea cinerea": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "wetland",
-      "water"
-    ],
-    "primary_color": [
-      "gray"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["eagle", "goose"],
+    "habitat": ["wetland", "water"],
+    "primary_color": ["gray", "white"],
+    "beak_shape": ["long"],
+    "leg_color": ["yellow"]
   },
   "Egretta garzetta": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "wetland",
-      "water"
-    ],
-    "primary_color": [
-      "white"
-    ],
-    "beak_shape": [
-      "flat"
-    ]
+    "size": ["goose", "crow"],
+    "habitat": ["wetland", "water"],
+    "primary_color": ["white"],
+    "beak_shape": ["long"],
+    "leg_color": ["yellow"]
+  },
+  "Fulica atra": {
+    "size": ["crow"],
+    "habitat": ["water", "wetland", "urban"],
+    "primary_color": ["black"],
+    "beak_shape": ["medium"],
+    "leg_color": ["green"]
   },
   "Bubo bubo": {
-    "size": [
-      "eagle"
-    ],
-    "habitat": [
-      "forest",
-      "field"
-    ],
-    "primary_color": [
-      "brown"
-    ],
-    "beak_shape": [
-      "hooked"
-    ]
+    "size": ["eagle"],
+    "habitat": ["forest", "field", "mountain"],
+    "primary_color": ["brown"],
+    "beak_shape": ["hooked"],
+    "leg_color": ["yellow"]
+  },
+  "Bubo scandiacus": {
+    "size": ["eagle", "crow"],
+    "habitat": ["tundra", "field"],
+    "primary_color": ["white"],
+    "beak_shape": ["hooked"],
+    "leg_color": ["yellow"]
   },
   "Falco tinnunculus": {
-    "size": [
-      "crow"
-    ],
-    "habitat": [
-      "field",
-      "forest"
-    ],
-    "primary_color": [
-      "gray",
-      "brown"
-    ],
-    "beak_shape": [
-      "hooked"
-    ]
+    "size": ["crow", "sparrow"],
+    "habitat": ["field", "urban", "forest"],
+    "primary_color": ["brown", "gray"],
+    "beak_shape": ["hooked"],
+    "leg_color": ["yellow"]
+  },
+  "Alcedo atthis": {
+    "size": ["sparrow"],
+    "habitat": ["water"],
+    "primary_color": ["blue", "orange"],
+    "beak_shape": ["long"],
+    "leg_color": ["pink"]
+  },
+  "Coracias garrulus": {
+    "size": ["crow", "thrush"],
+    "habitat": ["field", "forest"],
+    "primary_color": ["blue", "brown"],
+    "beak_shape": ["medium"],
+    "leg_color": ["yellow"]
+  },
+  "Upupa epops": {
+    "size": ["thrush"],
+    "habitat": ["field", "forest"],
+    "primary_color": ["orange", "black", "white"],
+    "beak_shape": ["long"],
+    "leg_color": ["dark"]
+  },
+  "Phoenicopterus roseus": {
+    "size": ["eagle"],
+    "habitat": ["water", "wetland"],
+    "primary_color": ["pink", "white"],
+    "beak_shape": ["flat"],
+    "leg_color": ["pink"]
+  },
+  "Chroicocephalus ridibundus": {
+    "size": ["crow"],
+    "habitat": ["water", "urban", "wetland"],
+    "primary_color": ["white", "gray"],
+    "beak_shape": ["medium"],
+    "leg_color": ["pink"]
+  },
+  "Lagopus lagopus": {
+    "size": ["crow"],
+    "habitat": ["tundra", "field", "mountain"],
+    "primary_color": ["white", "brown"],
+    "beak_shape": ["medium"],
+    "leg_color": ["dark"]
+  },
+  "Haematopus ostralegus": {
+    "size": ["crow"],
+    "habitat": ["coast", "water", "wetland"],
+    "primary_color": ["black", "white"],
+    "beak_shape": ["long"],
+    "leg_color": ["pink"]
   }
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -41,7 +42,7 @@ fun WingmarkTextField(
     val borderColor =
         when {
             !enabled -> WingmarkTheme.colors.outlineVariant.copy(alpha = 0.5f)
-            focused -> WingmarkTheme.colors.primary
+            focused -> WingmarkTheme.colors.accent
             else -> WingmarkTheme.colors.outlineVariant
         }
 
@@ -74,7 +75,7 @@ fun WingmarkTextField(
                     WingmarkTheme.typography.bodyLarge.copy(
                         color = WingmarkTheme.colors.onSurface,
                     ),
-                cursorBrush = SolidColor(WingmarkTheme.colors.primary),
+                cursorBrush = SolidColor(WingmarkTheme.colors.accent),
                 interactionSource = interactionSource,
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
@@ -86,6 +87,8 @@ fun WingmarkTextField(
                             text = placeholder,
                             style = WingmarkTheme.typography.bodyLarge,
                             color = WingmarkTheme.colors.onSurfaceVariant,
+                            maxLines = if (singleLine) 1 else 4,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     inner()

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.wingmark.core.database.entity.SpeciesTraitEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SpeciesTraitDao {
@@ -17,6 +18,9 @@ interface SpeciesTraitDao {
 
     @Query("SELECT * FROM species_traits")
     suspend fun getAll(): List<SpeciesTraitEntity>
+
+    @Query("SELECT * FROM species_traits")
+    fun observeAll(): Flow<List<SpeciesTraitEntity>>
 
     @Query("SELECT COUNT(*) FROM species_traits")
     suspend fun count(): Int

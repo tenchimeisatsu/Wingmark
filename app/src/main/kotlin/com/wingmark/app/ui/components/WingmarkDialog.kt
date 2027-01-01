@@ -26,6 +26,7 @@ fun WingmarkDialog(
     onDismiss: (() -> Unit)? = null,
     confirmEnabled: Boolean = true,
     confirmDestructive: Boolean = false,
+    stackedActions: Boolean = false,
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -55,36 +56,77 @@ fun WingmarkDialog(
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    WingmarkSecondaryButton(
-                        text = dismissLabel,
-                        onClick = { (onDismiss ?: onDismissRequest).invoke() },
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (confirmDestructive) {
-                        WingmarkDangerButton(
+                val dismissClick = { (onDismiss ?: onDismissRequest).invoke() }
+                if (stackedActions) {
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        WingmarkDialogConfirmButton(
                             text = confirmLabel,
                             onClick = onConfirm,
                             enabled = confirmEnabled,
+                            destructive = confirmDestructive,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        WingmarkSecondaryButton(
+                            text = dismissLabel,
+                            onClick = dismissClick,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        WingmarkSecondaryButton(
+                            text = dismissLabel,
+                            onClick = dismissClick,
                             modifier = Modifier.weight(1f),
                         )
-                    } else {
-                        WingmarkPrimaryButton(
+                        WingmarkDialogConfirmButton(
                             text = confirmLabel,
                             onClick = onConfirm,
                             enabled = confirmEnabled,
+                            destructive = confirmDestructive,
                             modifier = Modifier.weight(1f),
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun WingmarkDialogConfirmButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    destructive: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (destructive) {
+        WingmarkDangerButton(
+            text = text,
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier,
+        )
+    } else {
+        WingmarkPrimaryButton(
+            text = text,
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier,
+        )
     }
 }
 

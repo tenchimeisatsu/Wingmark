@@ -57,7 +57,7 @@ fun WingmarkRadioRow(
         color = WingmarkTheme.colors.surface,
         borderColor =
             if (selected) {
-                WingmarkTheme.colors.primary
+                WingmarkTheme.colors.accent
             } else {
                 WingmarkTheme.colors.outlineVariant
             },
@@ -111,7 +111,7 @@ private fun WingmarkCheckboxIndicator(
         }
     val borderColor =
         if (selected) {
-            WingmarkTheme.colors.primary
+            WingmarkTheme.colors.accent
         } else {
             WingmarkTheme.colors.outline
         }
@@ -142,7 +142,7 @@ private fun WingmarkRadioIndicator(
 ) {
     val ringColor =
         if (selected) {
-            WingmarkTheme.colors.primary
+            WingmarkTheme.colors.accent
         } else {
             WingmarkTheme.colors.outline
         }
@@ -160,7 +160,7 @@ private fun WingmarkRadioIndicator(
                     Modifier
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(WingmarkTheme.colors.primary),
+                        .background(WingmarkTheme.colors.accent),
             )
         }
     }

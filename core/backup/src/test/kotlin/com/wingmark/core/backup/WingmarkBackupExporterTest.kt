@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.util.zip.ZipInputStream
 
 class WingmarkBackupExporterTest {
@@ -91,5 +92,63 @@ class WingmarkBackupExporterTest {
         assertEquals("ru_v1", manifest.getString("species_catalog_version"))
         assertEquals(1, manifest.getInt("sightings_count"))
         assertEquals(false, manifest.getBoolean("includes_audio"))
+    }
+
+    @Test
+    fun export_writesOwnPhotoFiles() {
+        val photoFile = File.createTempFile("wingmark-export-photo", ".jpg")
+        photoFile.deleteOnExit()
+        photoFile.writeBytes(byteArrayOf(9, 8, 7))
+        val sighting =
+            Sighting(
+                id = "sig-1",
+                speciesId = "parus_major",
+                observedAtEpoch = 1_700_000_000_000L,
+                latitude = 55.75,
+                longitude = 37.62,
+                placeLabel = "Москва",
+                note = "test",
+                idSource = IdSource.MANUAL,
+            )
+        val payload =
+            BackupExportPayload(
+                appVersion = "1.0.0",
+                speciesCatalogVersion = "ru_v1",
+                exportedAtEpochMillis = 1_728_000_000_000L,
+                sightings =
+                    listOf(
+                        BackupExportPayload.SightingWithWeather(
+                            sighting = sighting,
+                            weather = null,
+                            photos =
+                                listOf(
+                                    com.wingmark.core.model.SightingPhoto(
+                                        id = "photo-1",
+                                        sightingId = sighting.id,
+                                        filePath = photoFile.absolutePath,
+                                        createdAtEpoch = 1L,
+                                        sortOrder = 0,
+                                    ),
+                                ),
+                        ),
+                    ),
+                lifeList = emptyList(),
+                options = BackupExportOptions(includeAudio = false),
+            )
+
+        val bytes =
+            ByteArrayOutputStream().use { buffer ->
+                val result = WingmarkBackupExporter().export(buffer, payload)
+                assertEquals(1, result.photoFilesExported)
+                buffer.toByteArray()
+            }
+
+        val entries = mutableSetOf<String>()
+        ZipInputStream(bytes.inputStream()).use { zip ->
+            generateSequence { zip.nextEntry }.forEach { entry ->
+                entries += entry.name
+            }
+        }
+        assertTrue(entries.contains("photos/sig-1/${photoFile.name}"))
     }
 }

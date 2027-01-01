@@ -39,6 +39,7 @@ fun WingmarkPrimaryButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled && !loading,
+        visuallyEnabled = enabled || loading,
         fillMaxWidth = fillMaxWidth,
         containerColor = containerColor,
         contentColor = contentColor,
@@ -84,13 +85,13 @@ fun WingmarkSecondaryButton(
         enabled = enabled,
         fillMaxWidth = fillMaxWidth,
         containerColor = WingmarkTheme.colors.surface,
-        contentColor = WingmarkTheme.colors.primary,
+        contentColor = WingmarkTheme.colors.accent,
         borderColor = WingmarkTheme.colors.outlineVariant,
     ) {
         WingmarkText(
             text = text,
             style = WingmarkTheme.typography.titleMedium,
-            color = if (enabled) WingmarkTheme.colors.primary else WingmarkTheme.colors.primary.copy(alpha = 0.38f),
+            color = if (enabled) WingmarkTheme.colors.accent else WingmarkTheme.colors.accent.copy(alpha = 0.38f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             softWrap = false,
@@ -173,7 +174,7 @@ fun WingmarkTextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    color: Color = WingmarkTheme.colors.primary,
+    color: Color = WingmarkTheme.colors.accent,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Box(
@@ -207,6 +208,7 @@ private fun WingmarkActionButton(
     contentColor: Color,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    visuallyEnabled: Boolean = enabled,
     fillMaxWidth: Boolean = true,
     borderColor: Color? = null,
     content: @Composable () -> Unit,
@@ -220,7 +222,7 @@ private fun WingmarkActionButton(
         onClick = onClick,
         enabled = enabled,
         shape = WingmarkTheme.shapes.extraLarge,
-        color = if (enabled) containerColor else containerColor.copy(alpha = 0.38f),
+        color = if (visuallyEnabled) containerColor else containerColor.copy(alpha = 0.38f),
         borderColor = borderColor,
     ) {
         Box(

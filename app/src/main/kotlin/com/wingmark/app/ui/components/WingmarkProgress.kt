@@ -50,7 +50,7 @@ fun WingmarkCircularProgress(
     strokeWidth: Dp = 4.dp,
 ) {
     val trackColor = WingmarkTheme.colors.surfaceContainerHighest
-    val activeColor = WingmarkTheme.colors.primary
+    val activeColor = WingmarkTheme.colors.accent
     val infinite = rememberInfiniteTransition(label = "wingmarkSpin")
     val rotation by infinite.animateFloat(
         initialValue = 0f,
@@ -120,7 +120,7 @@ fun WingmarkLinearProgress(
         label = "wingmarkLinearProgress",
     )
     val trackColor = WingmarkTheme.colors.surfaceContainerHighest
-    val activeColor = WingmarkTheme.colors.primary
+    val activeColor = WingmarkTheme.colors.accent
 
     Canvas(
         modifier =
@@ -158,7 +158,7 @@ fun WingmarkIndeterminateProgress(
         label = "wingmarkIndeterminateShift",
     )
     val trackColor = WingmarkTheme.colors.surfaceContainerHighest
-    val activeColor = WingmarkTheme.colors.primary
+    val activeColor = WingmarkTheme.colors.accent
     Canvas(
         modifier =
             modifier
@@ -210,8 +210,8 @@ fun WingmarkLoadingDots(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
         label = "wingmarkDotsPhase",
     )
-    val activeColor = WingmarkTheme.colors.primary
-    val idleColor = WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+    val activeColor = WingmarkTheme.colors.accent
+    val idleColor = WingmarkTheme.colors.accent.copy(alpha = 0.35f)
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

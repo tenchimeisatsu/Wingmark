@@ -62,7 +62,7 @@ fun AboutScreen(
                 )
                 WingmarkText(
                     text =
-                        "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды и определения по пению.",
+                        "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды, определения по пению и проверки обновлений.",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),
@@ -78,7 +78,7 @@ fun AboutScreen(
             WingmarkText(
                 text = "Сервисы и лицензии",
                 style = WingmarkTheme.typography.titleSmall,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
                 modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             )
             WingmarkListGroup {

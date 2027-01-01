@@ -68,7 +68,7 @@ private fun WingmarkTabBarItem(
     val textColor by animateColorAsState(
         targetValue =
             if (selected) {
-                WingmarkTheme.colors.primary
+                WingmarkTheme.colors.accent
             } else {
                 WingmarkTheme.colors.onSurfaceVariant
             },

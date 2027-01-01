@@ -12,7 +12,11 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
@@ -27,8 +31,10 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.Water
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
@@ -57,6 +63,7 @@ object WingmarkIcons {
     val Backup: ImageVector = Icons.Outlined.FileUpload
     val Download: ImageVector = Icons.Outlined.FileDownload
     val Info: ImageVector = Icons.Outlined.Info
+    val Update: ImageVector = Icons.Outlined.SystemUpdateAlt
     val Back: ImageVector = Icons.AutoMirrored.Outlined.ArrowBack
     val Chevron: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight
     val ChevronLeft: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft
@@ -66,6 +73,10 @@ object WingmarkIcons {
     val Bird: ImageVector by lazy { birdSilhouette() }
     val Check: ImageVector = Icons.Outlined.Check
     val Close: ImageVector = Icons.Outlined.Close
+    val Add: ImageVector = Icons.Outlined.Add
+    val Delete: ImageVector = Icons.Outlined.Delete
+    val Camera: ImageVector = Icons.Outlined.PhotoCamera
+    val Gallery: ImageVector = Icons.Outlined.PhotoLibrary
     val Calendar: ImageVector = Icons.Outlined.CalendarMonth
     val Clock: ImageVector = Icons.Outlined.Schedule
     val MyLocation: ImageVector = Icons.Outlined.Place
@@ -76,6 +87,7 @@ object WingmarkIcons {
     val Urban: ImageVector = Icons.Outlined.LocationCity
     val Mountain: ImageVector = Icons.Outlined.Landscape
     val Tundra: ImageVector = Icons.Outlined.AcUnit
+    val Coast: ImageVector = Icons.Outlined.BeachAccess
     val SeasonAny: ImageVector = Icons.Outlined.Tune
     val SeasonBreeding: ImageVector = Icons.Outlined.WbSunny
     val SeasonWinter: ImageVector = Icons.Outlined.AcUnit

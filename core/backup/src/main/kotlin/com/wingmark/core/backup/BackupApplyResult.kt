@@ -6,4 +6,5 @@ data class BackupApplyResult(
     val overwritten: Int,
     val skippedUnknownSpecies: Int,
     val audioFilesRestored: Int,
+    val photoFilesRestored: Int = 0,
 )

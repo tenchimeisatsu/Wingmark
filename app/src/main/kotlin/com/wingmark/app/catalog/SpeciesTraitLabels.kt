@@ -18,18 +18,47 @@ object SpeciesTraitLabels {
     fun colors(values: Set<String>): String? =
         values.mapNotNull { COLOR[it] }.distinct().joinToString(", ").ifBlank { null }
 
-    fun breedingStatus(species: Species): String =
-        when (species.breedingStatus) {
+    fun breedingStatus(species: Species): String = breedingStatus(species.breedingStatus)
+
+    fun breedingStatus(status: BreedingStatus): String =
+        when (status) {
             BreedingStatus.NESTING -> "Гнездится в России"
             BreedingStatus.MIGRANT -> "Пролётный вид"
             BreedingStatus.VAGRANT -> "Залётный вид"
             BreedingStatus.EXTINCT_LOCAL -> "Локально исчезнувший"
         }
 
+    fun sizeLabel(value: String): String? = SIZE[value]
+
+    fun beakLabel(value: String): String? = BEAK[value]
+
+    fun habitatLabel(value: String): String? = HABITAT[value]
+
+    fun colorLabel(value: String): String? = COLOR[value]
+
     fun values(
         traits: Map<String, Set<String>>,
         key: String,
     ): Set<String> = traits[key].orEmpty()
+
+    val SIZE_ORDER = listOf("tiny", "sparrow", "thrush", "crow", "goose", "eagle")
+    val HABITAT_ORDER =
+        listOf("forest", "wetland", "water", "field", "urban", "mountain", "tundra", "coast")
+    val COLOR_ORDER =
+        listOf(
+            "black",
+            "white",
+            "brown",
+            "gray",
+            "green",
+            "blue",
+            "red",
+            "yellow",
+            "orange",
+            "pink",
+            "multicolor",
+        )
+    val BEAK_ORDER = listOf("thin", "medium", "thick", "long", "hooked", "flat", "crossbill")
 
     private val SIZE =
         mapOf(
@@ -48,15 +77,20 @@ object SpeciesTraitLabels {
             "hooked" to "Крючковатый, как у хищника",
             "flat" to "Широкий, как у утки",
             "crossbill" to "Перекрещённый, как у клёста",
+            "long" to "Длинный, как у цапли",
+            "thick" to "Толстый, как у снегиря",
         )
 
     private val HABITAT =
         mapOf(
             "forest" to "Лес и опушка",
             "wetland" to "Болото и сырой луг",
-            "water" to "Река, озеро, берег",
+            "water" to "Река и озеро",
             "field" to "Поле и луг",
             "urban" to "Город и парк",
+            "mountain" to "Горы",
+            "tundra" to "Тундра",
+            "coast" to "Побережье",
         )
 
     private val COLOR =
@@ -70,6 +104,8 @@ object SpeciesTraitLabels {
             "red" to "Красный",
             "yellow" to "Жёлтый",
             "orange" to "Оранжевый или рыжий",
+            "pink" to "Розовый",
+            "multicolor" to "Пёстрый, несколько цветов",
         )
 
     val SIZE_KEY = SpeciesTraitKeys.SIZE

@@ -63,13 +63,13 @@ fun ExportBackupScreen(
 
             ExportModeRow(
                 title = "Без записей пения",
-                subtitle = "Встречи, места и заметки",
+                subtitle = "Встречи, места, заметки и свои фото",
                 selected = !uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(false) },
             )
             ExportModeRow(
                 title = "С записями пения",
-                subtitle = "Если записи есть, они попадут в копию",
+                subtitle = "Свои фото тоже попадут в копию. Если записи есть, они тоже сохранятся",
                 selected = uiState.includeAudio,
                 onSelect = { viewModel.setIncludeAudio(true) },
             )
@@ -89,6 +89,7 @@ fun ExportBackupScreen(
                     WingmarkText(
                         text =
                             "Встреч: ${preview.sightingCount}. " +
+                                "Своих фото: ${preview.photoFileCount}. " +
                                 "Записей пения: ${preview.audioFileCount}. " +
                                 "Примерный размер: ${formatMegabytes(preview.estimatedBytes)} МБ",
                         style = WingmarkTheme.typography.bodySmall,
@@ -101,7 +102,7 @@ fun ExportBackupScreen(
                 WingmarkText(text = message, color = WingmarkTheme.colors.error)
             }
             uiState.successMessage?.let { message ->
-                WingmarkText(text = message, color = WingmarkTheme.colors.primary)
+                WingmarkText(text = message, color = WingmarkTheme.colors.accent)
             }
 
             WingmarkPrimaryButton(

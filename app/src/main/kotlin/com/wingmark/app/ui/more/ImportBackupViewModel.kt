@@ -93,6 +93,9 @@ class ImportBackupViewModel
                             if (result.skippedUnknownSpecies > 0) {
                                 append(" Без вида в справочнике: ${result.skippedUnknownSpecies}.")
                             }
+                            if (result.photoFilesRestored > 0) {
+                                append(" Своих фото: ${result.photoFilesRestored}.")
+                            }
                             if (result.audioFilesRestored > 0) {
                                 append(" Записей пения: ${result.audioFilesRestored}.")
                             }

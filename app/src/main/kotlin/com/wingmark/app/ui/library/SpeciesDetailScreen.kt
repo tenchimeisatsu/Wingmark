@@ -7,8 +7,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,11 +18,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
@@ -38,13 +42,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.catalog.SpeciesFieldGuide
 import com.wingmark.app.catalog.SpeciesIdentifierGuide
 import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.SpeciesReading
 import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.components.OfflineBanner
 import com.wingmark.app.ui.components.SpeciesIdentifierPhotos
+import com.wingmark.app.ui.components.WingmarkFactCardItem
+import com.wingmark.app.ui.components.WingmarkFactCardRow
+import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIconButton
 import com.wingmark.app.ui.components.WingmarkIcons
-import com.wingmark.app.ui.components.WingmarkListRow
 import com.wingmark.app.ui.components.WingmarkLoadingBlock
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSurface
@@ -61,9 +68,24 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val sightingDateTimeFormatter =
+private val sightingDayFormatter =
     DateTimeFormatter
-        .ofPattern("d MMM yyyy, HH:mm", Locale("ru"))
+        .ofPattern("d", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
+
+private val sightingMonthFormatter =
+    DateTimeFormatter
+        .ofPattern("LLL", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
+
+private val sightingYearFormatter =
+    DateTimeFormatter
+        .ofPattern("yyyy", Locale("ru"))
+        .withZone(ZoneId.systemDefault())
+
+private val sightingTimeFormatter =
+    DateTimeFormatter
+        .ofPattern("HH:mm", Locale("ru"))
         .withZone(ZoneId.systemDefault())
 
 @Composable
@@ -155,6 +177,10 @@ fun SpeciesDetailContent(
                 remember(species, traits, article) {
                     SpeciesIdentifierGuide.build(species, traits, article)
                 }
+            val reading =
+                remember(article) {
+                    SpeciesFieldGuide.reading(article)
+                }
             LazyColumn(
                 modifier =
                     Modifier
@@ -231,43 +257,41 @@ fun SpeciesDetailContent(
                         )
                     }
                 }
-                if (article != null) {
+                if (reading != null) {
                     item {
-                        Column(
+                        SpeciesReadingBlock(
+                            reading = reading,
+                            article = article,
+                            onOpenArticle = {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(reading.sourceUrl)),
+                                )
+                            },
+                            onOpenLicense = {
+                                context.startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(SpeciesFieldGuide.LICENSE_URL),
+                                    ),
+                                )
+                            },
                             modifier =
                                 Modifier.padding(
                                     horizontal = WingmarkTheme.screenHorizontal,
-                                    vertical = 4.dp,
+                                    vertical = 12.dp,
                                 ),
-                        ) {
-                            WingmarkText(
-                                text = SpeciesFieldGuide.sourceLine(article),
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = WingmarkTheme.colors.primary,
-                                modifier =
-                                    Modifier.clickable {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(article.sourceUrl)),
-                                        )
-                                    },
-                            )
-                            WingmarkText(
-                                text = "Лицензия CC BY-SA 4.0",
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = WingmarkTheme.colors.primary,
-                                modifier =
-                                    Modifier
-                                        .padding(top = 4.dp)
-                                        .clickable {
-                                            context.startActivity(
-                                                Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse(SpeciesFieldGuide.LICENSE_URL),
-                                                ),
-                                            )
-                                        },
-                            )
-                        }
+                        )
+                    }
+                } else if (!referenceLoading) {
+                    item {
+                        SpeciesReadingMissing(
+                            offline = !networkOnline,
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = WingmarkTheme.screenHorizontal,
+                                    vertical = 12.dp,
+                                ),
+                        )
                     }
                 }
                 item {
@@ -304,14 +328,14 @@ fun SpeciesDetailContent(
                     }
                 } else {
                     items(sightings.take(3), key = { it.id }) { sighting ->
-                        WingmarkListRow(
-                            headline = sightingDateTimeFormatter.format(Instant.ofEpochMilli(sighting.observedAtEpoch)),
-                            supporting =
-                                listOfNotNull(
-                                    sighting.placeLabel.takeIf { it.isNotBlank() },
-                                    sighting.note.takeIf { it.isNotBlank() },
-                                ).joinToString(" · ").ifBlank { null },
+                        SpeciesSightingCard(
+                            sighting = sighting,
                             onClick = { onSightingClick(sighting.id) },
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = WingmarkTheme.screenHorizontal,
+                                    vertical = 4.dp,
+                                ),
                         )
                     }
                     if (sightings.size > 3) {
@@ -389,45 +413,18 @@ private fun SpeciesFactRow(
     facts: List<com.wingmark.app.catalog.SpeciesFact>,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        facts.forEach { fact ->
-            WingmarkSurface(
-                modifier = Modifier.weight(1f),
-                shape = WingmarkTheme.shapes.medium,
-                color = WingmarkTheme.colors.surface,
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 12.dp),
-                ) {
-                    WingmarkText(
-                        text = fact.label.uppercase(Locale("ru")),
-                        style = WingmarkTheme.typography.labelSmall,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                    )
-                    WingmarkText(
-                        text = fact.value,
-                        style = WingmarkTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    fact.hint?.takeIf { it.isNotBlank() }?.let { hint ->
-                        WingmarkText(
-                            text = hint,
-                            style = WingmarkTheme.typography.bodySmall,
-                            color = WingmarkTheme.colors.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
+    WingmarkFactCardRow(
+        items =
+            facts.map { fact ->
+                WingmarkFactCardItem(
+                    label = fact.label,
+                    value = fact.value,
+                    hint = fact.hint,
+                )
+            },
+        modifier = modifier,
+        shape = WingmarkTheme.shapes.medium,
+    )
 }
 
 @Composable
@@ -462,7 +459,7 @@ private fun SpeciesFieldMarksBlock(
                     WingmarkText(
                         text = "${index + 1}",
                         style = WingmarkTheme.typography.labelLarge,
-                        color = WingmarkTheme.colors.primary,
+                        color = WingmarkTheme.colors.accent,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -512,6 +509,232 @@ private fun SpeciesSongCard(
                 style = WingmarkTheme.typography.bodyLarge,
                 color = WingmarkTheme.colors.onPrimary,
                 modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SpeciesReadingBlock(
+    reading: SpeciesReading,
+    article: SpeciesReferenceArticle?,
+    onOpenArticle: () -> Unit,
+    onOpenLicense: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        WingmarkText(
+            text = "О виде",
+            style = WingmarkTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (reading.lead.isNotBlank()) {
+            WingmarkSurface(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                shape = WingmarkTheme.shapes.medium,
+                color = WingmarkTheme.colors.surface,
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                ) {
+                    WingmarkText(
+                        text = "КОРОТКО · WIKIPEDIA",
+                        style = WingmarkTheme.typography.labelSmall,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                    )
+                    WingmarkText(
+                        text = reading.lead,
+                        style = WingmarkTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+        reading.chapters.forEach { chapter ->
+            SpeciesReadingChapterCard(
+                title = chapter.title,
+                body = chapter.body,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+        if (article != null) {
+            WingmarkText(
+                text = SpeciesFieldGuide.sourceLine(article),
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                WingmarkText(
+                    text = "Открыть статью",
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.primary,
+                    modifier = Modifier.clickable(onClick = onOpenArticle),
+                )
+                WingmarkText(
+                    text = "Лицензия",
+                    style = WingmarkTheme.typography.bodySmall,
+                    color = WingmarkTheme.colors.primary,
+                    modifier = Modifier.clickable(onClick = onOpenLicense),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesReadingChapterCard(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+) {
+    WingmarkSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = WingmarkTheme.shapes.medium,
+        color = WingmarkTheme.colors.surface,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(4.dp)
+                        .fillMaxHeight()
+                        .background(WingmarkTheme.colors.tertiary),
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                WingmarkText(
+                    text = title,
+                    style = WingmarkTheme.typography.titleSmall,
+                    color = WingmarkTheme.colors.primary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                WingmarkText(
+                    text = body,
+                    style = WingmarkTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpeciesReadingMissing(
+    offline: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        WingmarkText(
+            text = "О виде",
+            style = WingmarkTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        WingmarkText(
+            text =
+                if (offline) {
+                    "Нет сети — рассказа о виде пока нет."
+                } else {
+                    "Русской статьи Wikipedia для этого вида нет."
+                },
+            style = WingmarkTheme.typography.bodyMedium,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun SpeciesSightingCard(
+    sighting: Sighting,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val observedAt = Instant.ofEpochMilli(sighting.observedAtEpoch)
+    val supporting =
+        listOfNotNull(
+            sighting.placeLabel.takeIf { it.isNotBlank() },
+            sighting.note.takeIf { it.isNotBlank() },
+        ).joinToString(" · ").ifBlank { null }
+    WingmarkSurface(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
+        shape = WingmarkTheme.shapes.medium,
+        color = WingmarkTheme.colors.surface,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .background(
+                            color = WingmarkTheme.colors.primaryContainer,
+                            shape = RoundedCornerShape(14.dp),
+                        ),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                WingmarkText(
+                    text = sightingDayFormatter.format(observedAt),
+                    style = WingmarkTheme.typography.titleMedium,
+                    color = WingmarkTheme.colors.primary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                WingmarkText(
+                    text = sightingMonthFormatter.format(observedAt).replace(".", ""),
+                    style = WingmarkTheme.typography.labelSmall,
+                    color = WingmarkTheme.colors.primary,
+                )
+                WingmarkText(
+                    text = sightingYearFormatter.format(observedAt),
+                    style = WingmarkTheme.typography.labelSmall,
+                    color = WingmarkTheme.colors.primary,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                WingmarkText(
+                    text = sightingTimeFormatter.format(observedAt),
+                    style = WingmarkTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                supporting?.let { line ->
+                    WingmarkText(
+                        text = line,
+                        style = WingmarkTheme.typography.bodyMedium,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+            WingmarkIcon(
+                imageVector = WingmarkIcons.Chevron,
+                contentDescription = null,
+                tint = WingmarkTheme.colors.onSurfaceVariant,
             )
         }
     }
