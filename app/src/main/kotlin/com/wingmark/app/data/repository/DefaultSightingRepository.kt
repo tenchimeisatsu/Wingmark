@@ -24,7 +24,7 @@ class DefaultSightingRepository
         private val weatherBackfillScheduler: WeatherBackfillScheduler,
     ) : SightingRepository {
         override suspend fun save(sighting: Sighting) {
-            sightingDao.insert(sighting.toEntity())
+            sightingDao.upsert(sighting.toEntity())
             if (sighting.latitude != 0.0 || sighting.longitude != 0.0) {
                 weatherBackfillScheduler.enqueueForSighting(sighting.id)
             }

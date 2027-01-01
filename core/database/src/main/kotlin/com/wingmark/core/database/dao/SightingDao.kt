@@ -6,17 +6,22 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import com.wingmark.core.database.entity.SightingEntity
 import com.wingmark.core.database.model.LifeListRow
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SightingDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(sighting: SightingEntity)
 
     @Update
     suspend fun update(sighting: SightingEntity)
+
+    /** Вставка новой встречи или правка существующей без DELETE и без CASCADE по фото. */
+    @Upsert
+    suspend fun upsert(sighting: SightingEntity)
 
     @Delete
     suspend fun delete(sighting: SightingEntity)

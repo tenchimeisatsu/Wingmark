@@ -12,6 +12,7 @@ import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.SyncStatus
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -56,6 +57,28 @@ class SightingPhotoDaoTest {
 
             assertTrue(photoDao.getBySightingId("old").isEmpty())
             assertEquals(listOf("p1", "p2"), photoDao.getBySightingId("with-photos").map { it.id })
+        }
+
+    @Test
+    fun upsertSightingKeepsPhotosAndFiles() =
+        runTest {
+            speciesDao.insert(testSpecies())
+            sightingDao.insert(testSighting(id = "sg1"))
+            val photoFile = File.createTempFile("sighting-photo", ".jpg")
+            photoFile.deleteOnExit()
+            photoFile.writeBytes(byteArrayOf(1, 2, 3, 4))
+            photoDao.insert(
+                testPhoto(id = "p1", sightingId = "sg1", sortOrder = 0)
+                    .copy(filePath = photoFile.absolutePath),
+            )
+
+            sightingDao.upsert(testSighting(id = "sg1").copy(note = "после правки"))
+
+            assertEquals("после правки", sightingDao.getById("sg1")?.note)
+            assertEquals(listOf("p1"), photoDao.getBySightingId("sg1").map { it.id })
+            assertEquals(photoFile.absolutePath, photoDao.getBySightingId("sg1").single().filePath)
+            assertTrue(photoFile.isFile)
+            assertEquals(4, photoFile.length())
         }
 
     @Test

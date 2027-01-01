@@ -103,7 +103,7 @@ class BackupImportApplier
                                 audioFilesRestored++
                             }
 
-                            sightingDao.insert(sighting.toEntity())
+                            sightingDao.upsert(sighting.toEntity())
                             row.weather?.let { weatherSnapshotDao.insert(it.toEntity()) }
                             row.photos.forEach { photo ->
                                 val entry = zip.getEntry(photo.zipPath) ?: return@forEach
