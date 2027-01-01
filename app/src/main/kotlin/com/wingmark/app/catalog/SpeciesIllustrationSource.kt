@@ -354,7 +354,7 @@ class SpeciesIllustrationSource
                 val lead = article.lead.lowercase()
                 if (lead.contains("род птиц") ||
                     lead.contains(" род ") ||
-                    Regex("""[—–-]\s*род\b""").containsMatchIn(lead)
+                    Regex("""[—–-]\s*(род|семейство)(\s|$)""").containsMatchIn(lead)
                 ) {
                     return false
                 }

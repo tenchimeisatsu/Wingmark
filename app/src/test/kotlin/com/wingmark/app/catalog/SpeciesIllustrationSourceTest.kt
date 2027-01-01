@@ -313,6 +313,35 @@ class SpeciesIllustrationSourceTest {
                 language = "ru",
             )
         assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(pheasantGenus, "Phasianus colchicus"))
+        val family =
+            SpeciesReferenceArticle(
+                lead = "Скворцовые (лат. Sturnidae) — семейство некрупных певчих воробьиных.",
+                sections = listOf(SpeciesWikiSection("Описание", "Небольшие птицы длиной 16,5—42 см.")),
+                sourceTitle = "Скворцовые",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Скворцовые",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(family, "Agropsar sturninus"))
+        val genusNames =
+            listOf(
+                "Иглоногие совы (лат. Ninox) — род птиц семейства совиных." to "Ninox japonica",
+                "Коньки (лат. Anthus) — род птиц семейства трясогузковых." to "Anthus japonicus",
+                "Малые жаворонки (лат. Calandrella) — род воробьиных птиц из семейства жаворонковых." to "Calandrella dukhunensis",
+                "Настоящие воробьи (лат. Passer) — род птиц семейства воробьиные." to "Passer cinnamomeus",
+                "Пеночки (лат. Phylloscopus) — род мелких насекомоядных птиц." to "Phylloscopus examinandus",
+                "Поползни (лат. Sitta) — род воробьинообразных птиц." to "Sitta arctica",
+            )
+        genusNames.forEach { (lead, scientific) ->
+            val article =
+                SpeciesReferenceArticle(
+                    lead = lead,
+                    sections = emptyList(),
+                    sourceTitle = lead.substringBefore(" ("),
+                    sourceUrl = "https://ru.wikipedia.org/wiki/${lead.substringBefore(" (")}",
+                    language = "ru",
+                )
+            assertTrue(lead, !SpeciesIllustrationSource.isSpeciesArticle(article, scientific))
+        }
     }
 
     @Test

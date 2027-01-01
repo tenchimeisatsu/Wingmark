@@ -328,8 +328,13 @@ class SpeciesIdentifierGuideTest {
         assertTrue(tit[2].detail.orEmpty().startsWith("Встречается на открытых участках"))
         assertFalse(tit[2].detail.orEmpty().startsWith("Открытых"))
 
+        val pheasant = SpeciesIdentifierGuide.fieldMarks(pheasantTraits(), livePheasantArticle())
+        assertFalse(pheasant.any { it.detail == "Основная окраска" })
+        assertTrue(pheasant.any { it.title == "Зелёная голова" && it.detail == "С чёрно-фиолетовым отливом внизу" })
+
         val blue = SpeciesIdentifierGuide.fieldMarks(blueTitTraits(), liveBlueTitArticle())
         assertTrue(blue.any { it.title.contains("шапочка") })
+        assertTrue(blue.any { it.title == "Синяя полоса" && it.detail == "Проходит вокруг шеи" })
         assertFalse(blue.any { it.title == "Синяя полоса" && it.detail.isNullOrBlank() })
         assertFalse(blue.any { it.detail.orEmpty().startsWith("Населяя") })
         assertFalse(blue.any { it.detail.orEmpty().contains("полосками") })
@@ -753,6 +758,34 @@ class SpeciesIdentifierGuideTest {
                 ),
             sourceTitle = "Полевой воробей",
             sourceUrl = "https://ru.wikipedia.org/wiki/Полевой_воробей",
+            language = "ru",
+        )
+
+    private fun pheasantTraits(): Map<String, Set<String>> =
+        mapOf(
+            SpeciesTraitLabels.HABITAT_KEY to setOf("forest", "field"),
+            SpeciesTraitLabels.COLOR_KEY to setOf("brown"),
+            SpeciesTraitLabels.BEAK_KEY to setOf("medium"),
+        )
+
+    private fun livePheasantArticle(): SpeciesReferenceArticle =
+        SpeciesReferenceArticle(
+            lead =
+                "Обыкновенный фазан (лат. Phasianus colchicus) — вид птиц из семейства Phasianidae.",
+            sections =
+                listOf(
+                    SpeciesWikiSection(
+                        title = "Общая характеристика",
+                        body =
+                            "Длина тела до 85 см, масса до 1,7—2,0 кг. Самцы крупнее самок. " +
+                                "На голове обыкновенного фазана, в отличие от остальных родов фазанов, остаётся неоперённым лишь кольцо вокруг глаз. " +
+                                "Самцы окрашены ярко, окраска довольно изменчива. У северных форм голова и шея самца золотисто-зелёного цвета " +
+                                "с чёрно-фиолетовым отливом внизу. Голое кольцо вокруг глаз красное. Самка — тускло-коричневая, серо-песочная, " +
+                                "с чёрно-бурыми пятнами и чёрточками.",
+                    ),
+                ),
+            sourceTitle = "Обыкновенный фазан",
+            sourceUrl = "https://ru.wikipedia.org/wiki/Обыкновенный_фазан",
             language = "ru",
         )
 }

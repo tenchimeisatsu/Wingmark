@@ -104,7 +104,7 @@ object SpeciesIdentifierGuide {
         val marks = ArrayList<SpeciesFieldMark>()
         val appearance = appearanceMarks(article)
         marks += appearance
-        if (appearance.isEmpty()) {
+        if (appearance.isEmpty() && !hasWikiAppearance(article)) {
             catalogColorMark(traits)?.let(marks::add)
         }
         habitatMark(traits, article)?.let(marks::add)
@@ -153,13 +153,13 @@ object SpeciesIdentifierGuide {
 
     private fun appearanceCorpus(article: SpeciesReferenceArticle?): String {
         if (article == null) return ""
-        val appearance = sectionBody(article, ::isAppearanceTitle).orEmpty()
+        val appearance = appearanceBody(article).orEmpty()
         return appearance.ifBlank { article.lead }
     }
 
     private fun appearanceMarks(article: SpeciesReferenceArticle?): List<SpeciesFieldMark> {
         val body =
-            sectionBody(article, ::isAppearanceTitle)
+            appearanceBody(article)
                 ?: article?.lead?.takeIf { it.isNotBlank() }
                 ?: return emptyList()
         val sentences =
@@ -341,17 +341,19 @@ object SpeciesIdentifierGuide {
                     ),
                     "",
                 )
+                .replace(Regex("^цвета\\s+", RegexOption.IGNORE_CASE), "")
                 .trim()
                 .trimEnd('.')
+        val firstClause = cleaned.substringBefore(',').trim()
         val phrase =
-            cleaned.takeIf { detail ->
+            firstClause.takeIf { detail ->
                 detail.length in 8..MAX_DETAIL &&
                     isReadableDetail(detail) &&
-                    BODY_PARTS.none { part -> detail.lowercase().contains(part) }
-            } ?: cleaned.substringBefore(',').trim().takeIf { detail ->
+                    !detailStartsWithOtherBodyPart(detail, feature)
+            } ?: cleaned.takeIf { detail ->
                 detail.length in 8..MAX_DETAIL &&
                     isReadableDetail(detail) &&
-                    BODY_PARTS.none { part -> detail.lowercase().contains(part) }
+                    !detailStartsWithOtherBodyPart(detail, feature)
             }
         return phrase?.let(::nominativeInstrumental)?.let(::readablePhrase)
     }
@@ -652,6 +654,24 @@ object SpeciesIdentifierGuide {
         return SpeciesFieldMark(title = colors, detail = "Основная окраска")
     }
 
+    private fun appearanceBody(article: SpeciesReferenceArticle?): String? {
+        sectionBody(article, ::isAppearanceTitle)?.let { return it }
+        return sectionBody(article, ::isAppearanceFallbackTitle)
+    }
+
+    private fun hasWikiAppearance(article: SpeciesReferenceArticle?): Boolean =
+        !appearanceBody(article).isNullOrBlank()
+
+    private fun detailStartsWithOtherBodyPart(
+        detail: String,
+        feature: FeatureCue,
+    ): Boolean {
+        val first = detail.lowercase().trim().substringBefore(' ')
+        return BODY_PARTS.any { part ->
+            first.contains(part) && feature.needles.none { needle -> first.contains(needle) }
+        }
+    }
+
     private fun sectionBody(
         article: SpeciesReferenceArticle?,
         titleMatch: (String) -> Boolean,
@@ -673,6 +693,11 @@ object SpeciesIdentifierGuide {
             key.contains("description") ||
             key.contains("appearance") ||
             key.contains("identification")
+    }
+
+    private fun isAppearanceFallbackTitle(title: String): Boolean {
+        val key = title.lowercase()
+        return key.contains("характеристик") || key.contains("облик")
     }
 
     private fun isSongTitle(title: String): Boolean {
