@@ -111,6 +111,7 @@ fun ManualWizardScreen(
                     remainingCount = uiState.remainingCount,
                     selectedValues = uiState.filterState.selections[step.traitKey].orEmpty(),
                     showDisclaimer = step.traitKey == com.wingmark.app.domain.manual.SpeciesTraitKeys.PRIMARY_COLOR,
+                    traitStepCount = uiState.steps.count { it.kind == ManualWizardStepKind.TRAIT },
                     filterState = uiState.filterState,
                     steps = uiState.steps,
                     returnToReview = uiState.returnToReview,
@@ -136,6 +137,7 @@ private fun ManualWizardStepContent(
     remainingCount: Int,
     selectedValues: Set<String>,
     showDisclaimer: Boolean,
+    traitStepCount: Int,
     filterState: com.wingmark.app.domain.manual.FilterState,
     steps: List<ManualWizardStepDef>,
     returnToReview: Boolean,
@@ -202,7 +204,7 @@ private fun ManualWizardStepContent(
             when (step.kind) {
                 ManualWizardStepKind.INTRO -> {
                     WingmarkText(
-                        text = "Четыре вопроса: размер, место, цвет и клюв. Подбор работает без сети.",
+                        text = "${traitStepCount} ${questionWord(traitStepCount)}: размер, место, цвет, клюв и ноги. Подбор работает без сети.",
                         style = WingmarkTheme.typography.bodyLarge,
                     )
                 }
@@ -426,5 +428,16 @@ internal fun formatSpeciesCountLabel(count: Int): String {
         mod10 == 1 -> "вид"
         mod10 in 2..4 -> "вида"
         else -> "видов"
+    }
+}
+
+internal fun questionWord(count: Int): String {
+    val mod10 = count % 10
+    val mod100 = count % 100
+    return when {
+        mod100 in 11..14 -> "вопросов"
+        mod10 == 1 -> "вопрос"
+        mod10 in 2..4 -> "вопроса"
+        else -> "вопросов"
     }
 }

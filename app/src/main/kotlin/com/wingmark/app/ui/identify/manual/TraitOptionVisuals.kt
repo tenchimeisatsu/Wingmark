@@ -119,6 +119,7 @@ private fun plumageColor(value: String): Color =
         "yellow" -> Color(0xFFFBC02D)
         "orange" -> Color(0xFFEF6C00)
         "pink" -> Color(0xFFF48FB1)
+        "multicolor" -> Color(0xFF8E24AA)
         else -> Color(0xFF9E9E9E)
     }
 
@@ -141,6 +142,7 @@ private fun habitatIcon(value: String): ImageVector =
         "urban" -> WingmarkIcons.Urban
         "mountain" -> WingmarkIcons.Mountain
         "tundra" -> WingmarkIcons.Tundra
+        "coast" -> WingmarkIcons.Coast
         else -> WingmarkIcons.Map
     }
 

@@ -72,6 +72,7 @@ HABITAT_RU = {
     "wetland": "болота",
     "urban": "города и посёлки",
     "mountain": "горы",
+    "tundra": "тундра",
     "coast": "побережье",
 }
 COLOR_RU = {
@@ -85,6 +86,9 @@ COLOR_RU = {
     "green": "зелёная",
     "blue": "синяя",
     "red": "красная",
+    "orange": "рыжая",
+    "pink": "розовая",
+    "multicolor": "пёстрая",
 }
 BEAK_RU = {
     "thin": "тонкий клюв",
@@ -93,6 +97,7 @@ BEAK_RU = {
     "hooked": "крючковатый клюв",
     "flat": "уплощённый клюв",
     "long": "длинный клюв",
+    "crossbill": "перекрещённый клюв",
 }
 STATUS_RU = {
     "nesting": "Гнездится в России",
@@ -121,7 +126,7 @@ def describe(species: dict, traits: dict[str, list[str]]) -> str:
 
     size_vals = [SIZE_RU[v] for v in traits.get("size", []) if v in SIZE_RU]
     if size_vals:
-        parts.append(f"Птица {size_vals[0]}.")
+        parts.append(f"Птица {join_ru(size_vals)}.")
 
     habitats = [HABITAT_RU[v] for v in traits.get("habitat", []) if v in HABITAT_RU]
     if habitats:
@@ -153,7 +158,7 @@ def main() -> None:
     }
 
     catalog = json.loads(SPECIES_PATH.read_text(encoding="utf-8"))
-    catalog["catalog_version"] = "ru_v2"
+    catalog["catalog_version"] = "ru_v4"
     for species in catalog["species"]:
         genus = species["scientific_name"].split()[0]
         if genus in GENUS_FAMILY_RU:

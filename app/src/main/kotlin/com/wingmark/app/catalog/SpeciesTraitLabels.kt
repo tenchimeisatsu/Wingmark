@@ -64,15 +64,20 @@ object SpeciesTraitLabels {
             "hooked" to "Крючковатый, как у хищника",
             "flat" to "Широкий, как у утки",
             "crossbill" to "Перекрещённый, как у клёста",
+            "long" to "Длинный, как у цапли",
+            "thick" to "Толстый, как у снегиря",
         )
 
     private val HABITAT =
         mapOf(
             "forest" to "Лес и опушка",
             "wetland" to "Болото и сырой луг",
-            "water" to "Река, озеро, берег",
+            "water" to "Река и озеро",
             "field" to "Поле и луг",
             "urban" to "Город и парк",
+            "mountain" to "Горы",
+            "tundra" to "Тундра",
+            "coast" to "Побережье",
         )
 
     private val COLOR =
@@ -86,6 +91,8 @@ object SpeciesTraitLabels {
             "red" to "Красный",
             "yellow" to "Жёлтый",
             "orange" to "Оранжевый или рыжий",
+            "pink" to "Розовый",
+            "multicolor" to "Пёстрый, несколько цветов",
         )
 
     val SIZE_KEY = SpeciesTraitKeys.SIZE

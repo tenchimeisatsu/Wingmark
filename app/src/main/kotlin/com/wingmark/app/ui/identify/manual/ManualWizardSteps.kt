@@ -69,9 +69,12 @@ object ManualWizardSteps {
                     listOf(
                         TraitOption("forest", "Лес и опушка"),
                         TraitOption("wetland", "Болото и сырой луг"),
-                        TraitOption("water", "Река, озеро, берег"),
+                        TraitOption("water", "Река и озеро"),
                         TraitOption("field", "Поле и луг"),
                         TraitOption("urban", "Город и парк"),
+                        TraitOption("mountain", "Горы"),
+                        TraitOption("tundra", "Тундра"),
+                        TraitOption("coast", "Побережье"),
                     ),
             ),
             ManualWizardStepDef(
@@ -90,6 +93,8 @@ object ManualWizardSteps {
                         TraitOption("red", "Красный"),
                         TraitOption("yellow", "Жёлтый"),
                         TraitOption("orange", "Оранжевый или рыжий"),
+                        TraitOption("pink", "Розовый"),
+                        TraitOption("multicolor", "Пёстрый, несколько цветов"),
                     ),
             ),
             ManualWizardStepDef(
@@ -101,9 +106,24 @@ object ManualWizardSteps {
                     listOf(
                         TraitOption("thin", "Тонкий, как у синицы"),
                         TraitOption("medium", "Обычный, без особенностей"),
+                        TraitOption("thick", "Толстый, как у снегиря"),
+                        TraitOption("long", "Длинный, как у цапли"),
                         TraitOption("hooked", "Крючковатый, как у хищника"),
                         TraitOption("flat", "Широкий, как у утки"),
                         TraitOption("crossbill", "Перекрещённый, как у клёста"),
+                    ),
+            ),
+            ManualWizardStepDef(
+                traitKey = SpeciesTraitKeys.LEG_COLOR,
+                title = "Какого цвета ноги?",
+                hint = "Если ноги не видно — пропустите шаг.",
+                multiSelect = false,
+                options =
+                    listOf(
+                        TraitOption("dark", "Тёмные"),
+                        TraitOption("yellow", "Жёлтые"),
+                        TraitOption("pink", "Розовые или красные"),
+                        TraitOption("green", "Зелёные"),
                     ),
             ),
         )

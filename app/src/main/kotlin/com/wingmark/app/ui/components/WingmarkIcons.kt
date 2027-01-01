@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.Water
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbSunny
@@ -76,6 +77,7 @@ object WingmarkIcons {
     val Urban: ImageVector = Icons.Outlined.LocationCity
     val Mountain: ImageVector = Icons.Outlined.Landscape
     val Tundra: ImageVector = Icons.Outlined.AcUnit
+    val Coast: ImageVector = Icons.Outlined.BeachAccess
     val SeasonAny: ImageVector = Icons.Outlined.Tune
     val SeasonBreeding: ImageVector = Icons.Outlined.WbSunny
     val SeasonWinter: ImageVector = Icons.Outlined.AcUnit
