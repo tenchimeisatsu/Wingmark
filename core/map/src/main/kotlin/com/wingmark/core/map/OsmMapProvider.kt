@@ -2,6 +2,7 @@ package com.wingmark.core.map
 
 import android.graphics.Color
 import android.view.View
+import android.view.ViewOutlineProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -69,8 +71,8 @@ class OsmMapProvider : MapProvider {
             }
         }
 
-        Column(modifier = modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Column(modifier = modifier.fillMaxSize().clipToBounds()) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 if (mapFailed) {
                     Text(
                         text = "Карта сейчас недоступна. Закройте экран и откройте снова.",
@@ -79,10 +81,14 @@ class OsmMapProvider : MapProvider {
                     )
                 } else {
                 AndroidView(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().clipToBounds(),
                     factory = { ctx ->
                         runCatching {
                             MapView(ctx).apply {
+                                // osmdroid рисует тайлы на Canvas без обрезки; в Compose карта иначе вылезает на соседние карточки и подписи.
+                                outlineProvider = ViewOutlineProvider.BOUNDS
+                                clipToOutline = true
+                                clipToPadding = true
                                 setTileSource(TileSourceFactory.MAPNIK)
                                 setMultiTouchControls(true)
                                 isTilesScaledToDpi = true
@@ -114,6 +120,7 @@ class OsmMapProvider : MapProvider {
                     },
                     update = { view ->
                         val map = view as? MapView ?: return@AndroidView
+                        map.clipToOutline = true
                         map.post {
                             if (!map.isAttachedToWindow) return@post
                             map.tag = cameraIdle

@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -800,56 +801,59 @@ private fun SpeciesMapStrip(
     }
     val fallback = remember { NoOpMapProvider() }
     val showInteractiveMap = mapProvider.canShowInteractiveMap(isNetworkAvailable)
-    Box(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(if (WingmarkTheme.wideLayout) 220.dp else 168.dp)
-                .padding(horizontal = WingmarkTheme.screenHorizontal),
-    ) {
-        if (showInteractiveMap) {
-            mapProvider.MapView(
-                state = mapViewState,
-                modifier = Modifier.fillMaxSize(),
-                onPinClick = onPinClick,
-                showExternalMapsLink = false,
-            )
-        } else {
-            fallback.MapView(
-                state = mapViewState,
-                modifier = Modifier.fillMaxSize(),
-                onPinClick = onPinClick,
-                showExternalMapsLink = false,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(if (WingmarkTheme.wideLayout) 220.dp else 168.dp)
+                    .padding(horizontal = WingmarkTheme.screenHorizontal)
+                    .clipToBounds(),
+        ) {
+            if (showInteractiveMap) {
+                mapProvider.MapView(
+                    state = mapViewState,
+                    modifier = Modifier.fillMaxSize(),
+                    onPinClick = onPinClick,
+                    showExternalMapsLink = false,
+                )
+            } else {
+                fallback.MapView(
+                    state = mapViewState,
+                    modifier = Modifier.fillMaxSize(),
+                    onPinClick = onPinClick,
+                    showExternalMapsLink = false,
+                )
+            }
+        }
+        val firstPin = mapViewState.pins.firstOrNull()
+        if (firstPin != null && showInteractiveMap) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            com.wingmark.app.ui.components.WingmarkTextButton(
+                text = "Открыть в картах",
+                onClick = {
+                    val uri =
+                        android.net.Uri.parse(
+                            mapProvider.externalMapsUri(firstPin.latitude, firstPin.longitude),
+                        )
+                    context.startActivity(
+                        android.content.Intent(android.content.Intent.ACTION_VIEW, uri),
+                    )
+                },
+                modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
             )
         }
-    }
-    val firstPin = mapViewState.pins.firstOrNull()
-    if (firstPin != null && showInteractiveMap) {
-        val context = androidx.compose.ui.platform.LocalContext.current
-        com.wingmark.app.ui.components.WingmarkTextButton(
-            text = "Открыть в картах",
-            onClick = {
-                val uri =
-                    android.net.Uri.parse(
-                        mapProvider.externalMapsUri(firstPin.latitude, firstPin.longitude),
-                    )
-                context.startActivity(
-                    android.content.Intent(android.content.Intent.ACTION_VIEW, uri),
-                )
-            },
-            modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
+        WingmarkText(
+            text = "${mapViewState.pins.size} ${pointsWord(mapViewState.pins.size)}",
+            style = WingmarkTheme.typography.bodySmall,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier =
+                Modifier.padding(
+                    horizontal = WingmarkTheme.screenHorizontal,
+                    vertical = 6.dp,
+                ),
         )
     }
-    WingmarkText(
-        text = "${mapViewState.pins.size} ${pointsWord(mapViewState.pins.size)}",
-        style = WingmarkTheme.typography.bodySmall,
-        color = WingmarkTheme.colors.onSurfaceVariant,
-        modifier =
-            Modifier.padding(
-                horizontal = WingmarkTheme.screenHorizontal,
-                vertical = 6.dp,
-            ),
-    )
 }
 
 private fun sightingWord(count: Int): String {
