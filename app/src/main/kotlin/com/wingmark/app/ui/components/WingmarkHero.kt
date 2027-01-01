@@ -19,10 +19,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wingmark.app.ui.theme.LocalWingmarkWaveform
 import com.wingmark.app.ui.theme.WingmarkTheme
@@ -244,6 +247,12 @@ private fun IdentifyTraitsCard(onManualWizard: () -> Unit) {
 
 @Composable
 private fun IdentifyCatalogCard(onOpenCatalog: () -> Unit) {
+    val compactRow = LocalConfiguration.current.screenWidthDp <= 400
+    val thumbSize = if (compactRow) 44.dp else 52.dp
+    val thumbGap = if (compactRow) 4.dp else 6.dp
+    val cardPadding = if (compactRow) 12.dp else 16.dp
+    val rowGap = if (compactRow) 8.dp else 12.dp
+    val chevronSize = if (compactRow) 32.dp else 36.dp
     WingmarkSurface(
         onClick = onOpenCatalog,
         modifier =
@@ -259,17 +268,17 @@ private fun IdentifyCatalogCard(onOpenCatalog: () -> Unit) {
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = cardPadding, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(rowGap),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(thumbGap)) {
                 CatalogPreviewBirds.forEach { bird ->
                     SpeciesThumbnail(
                         speciesId = bird.speciesId,
                         thumbnailAsset = null,
                         scientificName = bird.scientificName,
-                        size = 52.dp,
+                        size = thumbSize,
                         shape = SpeciesThumbnailShape.Circle,
                         placeholderSize = 22.dp,
                     )
@@ -280,23 +289,29 @@ private fun IdentifyCatalogCard(onOpenCatalog: () -> Unit) {
                     text = "Справочник",
                     style = WingmarkTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    softWrap = false,
                 )
                 WingmarkText(
                     text = "По названию",
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    softWrap = false,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            IdentifyChevronBadge()
+            IdentifyChevronBadge(size = chevronSize)
         }
     }
 }
 
 @Composable
-private fun IdentifyChevronBadge() {
+private fun IdentifyChevronBadge(size: Dp = 36.dp) {
     WingmarkSurface(
-        modifier = Modifier.size(36.dp),
+        modifier = Modifier.size(size),
         shape = CircleShape,
         color = WingmarkTheme.colors.primaryContainer,
     ) {
@@ -308,7 +323,7 @@ private fun IdentifyChevronBadge() {
                 imageVector = WingmarkIcons.Chevron,
                 contentDescription = null,
                 tint = WingmarkTheme.colors.primary,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(if (size < 36.dp) 20.dp else 22.dp),
             )
         }
     }
