@@ -54,11 +54,42 @@ object SpeciesIdentifierGuide {
                 label = "Статус",
                 value = SpeciesTraitLabels.breedingStatus(species),
             )
-        SpeciesTraitLabels.beak(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.BEAK_KEY))
-            ?.let { beak ->
-                facts += SpeciesFact(label = "Клюв", value = beak)
-            }
+        beakFact(species, traits)?.let(facts::add)
         return facts
+    }
+
+    private fun beakFact(
+        species: Species,
+        traits: Map<String, Set<String>>,
+    ): SpeciesFact? {
+        val label =
+            SpeciesTraitLabels.beak(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.BEAK_KEY))
+                ?: return null
+        if (!beakLabelFitsSpecies(label, species)) return null
+        return SpeciesFact(label = "Клюв", value = label)
+    }
+
+    private fun beakLabelFitsSpecies(
+        label: String,
+        species: Species,
+    ): Boolean {
+        val key = label.lowercase()
+        val family = species.familyRu.lowercase()
+        val name = species.commonNameRu.lowercase()
+        return when {
+            key.contains("как у синиц") ->
+                family.contains("синиц") ||
+                    name.contains("синиц") ||
+                    name.contains("лазорев") ||
+                    name.contains("гаичк") ||
+                    name.contains("московк")
+            key.contains("как у хищник") ->
+                family.contains("ястреб") || family.contains("соколин") || family.contains("совин")
+            key.contains("как у утк") -> family.contains("утин")
+            key.contains("как у клёст") || key.contains("как у клест") ->
+                name.contains("клёст") || name.contains("клест")
+            else -> true
+        }
     }
 
     internal fun fieldMarks(
@@ -636,6 +667,7 @@ object SpeciesIdentifierGuide {
     private fun isSongTitle(title: String): Boolean {
         val key = title.lowercase()
         return key.contains("пени") ||
+            key.contains("песн") ||
             key.contains("голос") ||
             key.contains("вокализ") ||
             key.contains("voice") ||

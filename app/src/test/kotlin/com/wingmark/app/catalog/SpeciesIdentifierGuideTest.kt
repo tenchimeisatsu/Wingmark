@@ -201,6 +201,38 @@ class SpeciesIdentifierGuideTest {
     }
 
     @Test
+    fun songSectionTitle_isTreatedAsSong() {
+        val content =
+            SpeciesIdentifierGuide.build(
+                species = robin(),
+                traits = robinTraits(),
+                article = liveRobinArticle(),
+            )
+        assertTrue(content.song.orEmpty().contains("красивых птичьих песен") || content.song.orEmpty().contains("Песня"))
+        assertFalse(content.facts.any { it.label == "Клюв" })
+    }
+
+    @Test
+    fun catalogBeak_hiddenWhenComparisonIsNotThisSpecies() {
+        val bull =
+            SpeciesIdentifierGuide.build(
+                species = bullfinch(),
+                traits = bullfinchTraits(),
+                article = liveBullfinchArticle(),
+            )
+        val starlingContent =
+            SpeciesIdentifierGuide.build(
+                species = starling(),
+                traits = starlingTraits(),
+                article = liveStarlingArticle(),
+            )
+        assertFalse(bull.facts.any { it.label == "Клюв" })
+        assertFalse(starlingContent.facts.any { it.label == "Клюв" })
+        assertFalse(bull.facts.any { it.value.contains("как у синицы") })
+        assertFalse(starlingContent.facts.any { it.value.contains("как у синицы") })
+    }
+
+    @Test
     fun liveWikipedia_fieldMarksStayAdultAndReadable() {
         val cases =
             listOf(
@@ -522,6 +554,12 @@ class SpeciesIdentifierGuideTest {
                         body =
                             "Влажные лиственные и смешанные леса с густым подлеском, парки, заросшие кустарниками сады, " +
                                 "предпочитает близость воды.",
+                    ),
+                    SpeciesWikiSection(
+                        title = "Песня",
+                        body =
+                            "Самцы начинают петь рано утром, открывая концерт после горихвостки-чернушки вместе с чёрным дроздом. " +
+                                "Вечером поют даже в сумерках. Песня звенящая и является одной из самых красивых птичьих песен.",
                     ),
                 ),
             sourceTitle = "Зарянка",
