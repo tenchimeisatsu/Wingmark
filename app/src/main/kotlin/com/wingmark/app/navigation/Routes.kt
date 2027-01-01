@@ -20,6 +20,7 @@ object Routes {
     const val MORE_PRIVACY = "more/privacy"
     const val MORE_EXPORT = "more/export"
     const val MORE_IMPORT = "more/import"
+    const val MORE_UPDATE = "more/update"
 
     const val SPECIES_DETAIL = "species/{speciesId}"
     const val LOG_SIGHTING =

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.BeachAccess
@@ -58,6 +59,7 @@ object WingmarkIcons {
     val Backup: ImageVector = Icons.Outlined.FileUpload
     val Download: ImageVector = Icons.Outlined.FileDownload
     val Info: ImageVector = Icons.Outlined.Info
+    val Update: ImageVector = Icons.Outlined.SystemUpdateAlt
     val Back: ImageVector = Icons.AutoMirrored.Outlined.ArrowBack
     val Chevron: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight
     val ChevronLeft: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft

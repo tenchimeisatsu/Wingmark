@@ -30,6 +30,7 @@ fun MoreScreen(
     onNavigateToAbout: () -> Unit,
     onNavigateToExport: () -> Unit,
     onNavigateToImport: () -> Unit,
+    onNavigateToUpdate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
@@ -71,6 +72,13 @@ fun MoreScreen(
                         subtitle = "Загрузить встречи из сохранённой копии",
                         icon = WingmarkIcons.Download,
                         onClick = onNavigateToImport,
+                    )
+                    WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
+                    MoreMenuRow(
+                        title = "Обновление",
+                        subtitle = "Скачать и установить обновление",
+                        icon = WingmarkIcons.Update,
+                        onClick = onNavigateToUpdate,
                     )
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(

@@ -27,6 +27,7 @@ import com.wingmark.app.ui.library.JournalScreen
 import com.wingmark.app.ui.library.SightingDetailScreen
 import com.wingmark.app.ui.library.SpeciesDetailScreen
 import com.wingmark.app.ui.more.AboutScreen
+import com.wingmark.app.ui.more.AppUpdateScreen
 import com.wingmark.app.ui.more.CatalogPackScreen
 import com.wingmark.app.ui.more.ExportBackupScreen
 import com.wingmark.app.ui.more.ImportBackupScreen
@@ -341,6 +342,14 @@ fun WingmarkNavHost(
                     onNavigateToImport = {
                         navController.navigate(Routes.MORE_IMPORT)
                     },
+                    onNavigateToUpdate = {
+                        navController.navigate(Routes.MORE_UPDATE)
+                    },
+                )
+            }
+            composable(Routes.MORE_UPDATE) {
+                AppUpdateScreen(
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
             composable(Routes.MORE_SETTINGS) {
