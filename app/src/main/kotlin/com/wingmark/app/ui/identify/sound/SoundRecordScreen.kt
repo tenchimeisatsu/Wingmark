@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -33,13 +34,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.WingmarkDialog
 import com.wingmark.app.ui.components.WingmarkLoadingBlock
-import com.wingmark.app.ui.components.WingmarkDangerButton
-import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkRecordButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.components.WingmarkSurface
@@ -188,7 +188,11 @@ fun SoundRecordScreen(
                     },
                 style = WingmarkTheme.typography.bodyMedium,
                 color = WingmarkTheme.colors.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .heightIn(min = 40.dp),
+                textAlign = TextAlign.Center,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -216,7 +220,8 @@ fun SoundRecordScreen(
                         )
                     }
                 }
-                SoundRecordPhase.Idle -> {
+                SoundRecordPhase.Idle, SoundRecordPhase.Recording -> {
+                    val recording = uiState.phase == SoundRecordPhase.Recording
                     Column(
                         modifier =
                             Modifier
@@ -225,40 +230,38 @@ fun SoundRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (!hasRecordPermission) {
+                        if (!recording && !hasRecordPermission) {
                             WingmarkTonalButton(
                                 text = "Разрешить микрофон",
                                 onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                             )
                         } else {
                             WingmarkRecordButton(
-                                recording = false,
-                                onClick = { viewModel.startRecording() },
-                                contentDescription = "Начать запись",
+                                recording = recording,
+                                onClick = {
+                                    if (recording) {
+                                        viewModel.stopRecording()
+                                    } else {
+                                        viewModel.startRecording()
+                                    }
+                                },
+                                contentDescription =
+                                    if (recording) {
+                                        "Остановить запись"
+                                    } else {
+                                        "Начать запись"
+                                    },
                             )
                         }
-                        uiState.errorMessage?.let { message ->
-                            WingmarkText(
-                                text = message,
-                                color = WingmarkTheme.colors.error,
-                                style = WingmarkTheme.typography.bodyMedium,
-                            )
+                        if (!recording) {
+                            uiState.errorMessage?.let { message ->
+                                WingmarkText(
+                                    text = message,
+                                    color = WingmarkTheme.colors.error,
+                                    style = WingmarkTheme.typography.bodyMedium,
+                                )
+                            }
                         }
-                    }
-                }
-                SoundRecordPhase.Recording -> {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = WingmarkDimens.interactionBottom),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        WingmarkDangerButton(
-                            text = "Остановить запись",
-                            onClick = { viewModel.stopRecording() },
-                        )
                     }
                 }
                 SoundRecordPhase.Processing -> {
@@ -291,6 +294,7 @@ private fun SoundLevelMeter(
             text = if (active) "Уровень звука" else "Уровень звука появится во время записи",
             style = WingmarkTheme.typography.labelLarge,
             color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.heightIn(min = 40.dp),
         )
         Canvas(
             modifier =
