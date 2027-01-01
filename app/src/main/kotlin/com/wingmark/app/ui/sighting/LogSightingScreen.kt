@@ -422,16 +422,14 @@ fun LogSightingScreen(
                     singleLine = false,
                     minLines = 3,
                 )
-                if (!uiState.isEditing) {
-                    SightingOwnPhotosCard(
-                        photos = uiState.ownPhotos,
-                        adding = uiState.isAddingPhotos,
-                        onAdd = { showAddPhotosSheet = true },
-                        onOpenPhoto = { index -> fullscreenPhotoIndex = index },
-                        onDeletePhoto = { photoId -> photoIdPendingDelete = photoId },
-                        framed = false,
-                    )
-                }
+                SightingOwnPhotosCard(
+                    photos = uiState.ownPhotos,
+                    adding = uiState.isAddingPhotos,
+                    onAdd = { showAddPhotosSheet = true },
+                    onOpenPhoto = { index -> fullscreenPhotoIndex = index },
+                    onDeletePhoto = { photoId -> photoIdPendingDelete = photoId },
+                    framed = false,
+                )
                 uiState.errorMessage?.let { message ->
                     WingmarkText(
                         text = message,

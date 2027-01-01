@@ -27,12 +27,12 @@ class FakeSightingPhotoRepository : SightingPhotoRepository {
     override suspend fun addFromUri(
         sightingId: String,
         source: Uri,
-    ): SightingPhoto = error("Не используется в этих тестах")
+    ): SightingPhoto = persistPhoto(sightingId)
 
     override suspend fun addFromFile(
         sightingId: String,
         source: File,
-    ): SightingPhoto = error("Не используется в этих тестах")
+    ): SightingPhoto = persistPhoto(sightingId)
 
     override suspend fun saveDraftFromUri(
         sightingId: String,
@@ -77,6 +77,20 @@ class FakeSightingPhotoRepository : SightingPhotoRepository {
     override suspend fun deleteBySightingId(sightingId: String) {
         persisted.removeAll { it.sightingId == sightingId }
         drafts.remove(sightingId)
+    }
+
+    private fun persistPhoto(sightingId: String): SightingPhoto {
+        val photo =
+            SightingPhoto(
+                id = UUID.randomUUID().toString(),
+                sightingId = sightingId,
+                filePath = "/tmp/$sightingId-${persisted.size}.jpg",
+                createdAtEpoch = 1L,
+                sortOrder = persisted.count { it.sightingId == sightingId },
+            )
+        persisted += photo
+        photoSightingIds.value = persisted.map { it.sightingId }.distinct()
+        return photo
     }
 
     private fun saveDraft(

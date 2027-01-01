@@ -264,6 +264,142 @@ class SaveSightingViewModelTest {
             assertEquals("Дятел", state.commonNameRu)
             assertEquals("стук", state.note)
             assertEquals(1234L, state.observedAtEpochMillis)
+            assertTrue(state.ownPhotos.isEmpty())
+        }
+
+    @Test
+    fun loadForEditKeepsExistingPhotos() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val savedPhoto =
+                SightingPhoto(
+                    id = "photo-saved",
+                    sightingId = "sg-edit",
+                    filePath = "sighting-photos/sg-edit/photo-saved.jpg",
+                    sortOrder = 0,
+                    createdAtEpoch = 1L,
+                )
+            photos.persistDraftPhotos(listOf(savedPhoto))
+            repository.save(
+                Sighting(
+                    id = "sg-edit",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1234L,
+                    latitude = 1.0,
+                    longitude = 2.0,
+                    placeLabel = "лес",
+                    note = "стук",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                ),
+            )
+
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.loadForEdit("sg-edit")
+            advanceUntilIdle()
+
+            assertEquals(listOf(savedPhoto), viewModel.uiState.value.ownPhotos)
+            assertEquals(listOf(savedPhoto), photos.persisted)
+        }
+
+    @Test
+    fun editAddsAndDeletesSavedPhotosWithoutLosingSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val savedPhoto =
+                SightingPhoto(
+                    id = "photo-saved",
+                    sightingId = "sg-edit",
+                    filePath = "sighting-photos/sg-edit/photo-saved.jpg",
+                    sortOrder = 0,
+                    createdAtEpoch = 1L,
+                )
+            photos.persistDraftPhotos(listOf(savedPhoto))
+            repository.save(
+                Sighting(
+                    id = "sg-edit",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1234L,
+                    latitude = 1.0,
+                    longitude = 2.0,
+                    placeLabel = "лес",
+                    note = "стук",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                ),
+            )
+
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.loadForEdit("sg-edit")
+            advanceUntilIdle()
+
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+
+            assertEquals(2, viewModel.uiState.value.ownPhotos.size)
+            assertEquals(2, photos.persisted.size)
+            assertTrue(photos.persisted.any { it.id == "photo-saved" })
+
+            viewModel.deletePhoto("photo-saved")
+            advanceUntilIdle()
+
+            assertEquals(1, viewModel.uiState.value.ownPhotos.size)
+            assertEquals(1, photos.persisted.size)
+            assertTrue(photos.persisted.none { it.id == "photo-saved" })
+
+            viewModel.onNoteChange("новый стук")
+            viewModel.save { }
+            advanceUntilIdle()
+
+            assertEquals("sg-edit", repository.saved.last().id)
+            assertEquals("новый стук", repository.saved.last().note)
+            assertEquals(1, photos.persisted.size)
+            assertEquals("sg-edit", photos.persisted.single().sightingId)
+        }
+
+    @Test
+    fun leavingEditDoesNotDiscardSavedPhotos() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val savedPhoto =
+                SightingPhoto(
+                    id = "photo-saved",
+                    sightingId = "sg-edit",
+                    filePath = "sighting-photos/sg-edit/photo-saved.jpg",
+                    sortOrder = 0,
+                    createdAtEpoch = 1L,
+                )
+            photos.persistDraftPhotos(listOf(savedPhoto))
+            repository.save(
+                Sighting(
+                    id = "sg-edit",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1234L,
+                    latitude = 1.0,
+                    longitude = 2.0,
+                    placeLabel = "лес",
+                    note = "стук",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                ),
+            )
+
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.loadForEdit("sg-edit")
+            advanceUntilIdle()
+
+            var left = false
+            viewModel.discardUnsavedDraft { left = true }
+            advanceUntilIdle()
+
+            assertTrue(left)
+            assertTrue(photos.discardedSightingIds.isEmpty())
+            assertEquals(listOf(savedPhoto), photos.persisted)
+            assertEquals("sg-edit", repository.saved.single().id)
         }
 
     @Test

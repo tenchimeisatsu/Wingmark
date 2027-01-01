@@ -1,14 +1,9 @@
 package com.wingmark.app.ui.library
 import com.wingmark.app.ui.theme.WingmarkTheme
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,9 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.core.map.OpenStreetMapLinks
 import com.wingmark.core.model.IdSource
@@ -75,76 +71,19 @@ fun SightingDetailScreen(
     viewModel: SightingDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showAddPhotosSheet by remember { mutableStateOf(false) }
     var fullscreenPhotoIndex by remember { mutableStateOf<Int?>(null) }
-    var photoIdPendingDelete by remember { mutableStateOf<String?>(null) }
 
-    val galleryLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.PickMultipleVisualMedia(),
-        ) { uris ->
-            if (uris.isNotEmpty()) {
-                viewModel.addGalleryPhotos(uris)
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    viewModel.refreshIfIdle()
+                }
             }
-        }
-    val cameraLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.TakePicture(),
-        ) { success ->
-            viewModel.onCameraCaptureResult(success)
-        }
-    val cameraPermissionLauncher =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.RequestPermission(),
-        ) { granted ->
-            if (granted) {
-                val file = viewModel.createCameraCaptureFile()
-                val uri =
-                    FileProvider.getUriForFile(
-                        context,
-                        "${context.packageName}.fileprovider",
-                        file,
-                    )
-                cameraLauncher.launch(uri)
-            } else {
-                viewModel.onCameraPermissionDenied()
-            }
-        }
-
-    fun launchCamera() {
-        val granted =
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            val file = viewModel.createCameraCaptureFile()
-            val uri =
-                FileProvider.getUriForFile(
-                    context,
-                    "${context.packageName}.fileprovider",
-                    file,
-                )
-            cameraLauncher.launch(uri)
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
-    if (showAddPhotosSheet) {
-        SightingAddPhotosSheet(
-            onDismiss = { showAddPhotosSheet = false },
-            onTakePhoto = {
-                showAddPhotosSheet = false
-                launchCamera()
-            },
-            onPickGallery = {
-                showAddPhotosSheet = false
-                galleryLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-        )
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val openPhotoIndex = fullscreenPhotoIndex
@@ -163,46 +102,7 @@ fun SightingDetailScreen(
             initialPage = openPhotoIndex.coerceIn(0, uiState.ownPhotos.lastIndex),
             speciesName = speciesName,
             observedAtLabel = observedAtLabel,
-            deleting = uiState.isDeletingPhoto,
-            onDelete = { photoId -> photoIdPendingDelete = photoId },
             onDismiss = { fullscreenPhotoIndex = null },
-        )
-    }
-
-    photoIdPendingDelete?.let { photoId ->
-        WingmarkDialog(
-            onDismissRequest = {
-                if (!uiState.isDeletingPhoto) {
-                    photoIdPendingDelete = null
-                }
-            },
-            title = "Удалить фото?",
-            text = "Сжатая копия исчезнет с этого телефона. Исходник в галерее останется.",
-            confirmLabel = if (uiState.isDeletingPhoto) "Удаляем…" else "Удалить",
-            onConfirm = {
-                viewModel.deletePhoto(photoId) {
-                    photoIdPendingDelete = null
-                    val remaining = uiState.ownPhotos.filter { it.id != photoId }
-                    fullscreenPhotoIndex =
-                        if (remaining.isEmpty()) {
-                            null
-                        } else {
-                            fullscreenPhotoIndex?.coerceAtMost(remaining.lastIndex)
-                        }
-                }
-            },
-            confirmEnabled = !uiState.isDeletingPhoto,
-            confirmDestructive = true,
-            stackedActions = true,
-            onDismiss = { photoIdPendingDelete = null },
-        )
-    }
-
-    uiState.photoError?.let { message ->
-        WingmarkInfoDialog(
-            onDismissRequest = { viewModel.clearPhotoError() },
-            title = "Фото",
-            text = message,
         )
     }
 
@@ -250,9 +150,7 @@ fun SightingDetailScreen(
             onEdit = { uiState.sighting?.id?.let(onEditSighting) },
             onDelete = { showDeleteDialog = true },
             onOpenSpecies = onOpenSpecies,
-            onAddPhotos = { showAddPhotosSheet = true },
             onOpenOwnPhoto = { index -> fullscreenPhotoIndex = index },
-            onDeleteOwnPhoto = { photoId -> photoIdPendingDelete = photoId },
         )
     } else {
         WingmarkSecondaryScaffold(
@@ -267,9 +165,7 @@ fun SightingDetailScreen(
                 onDelete = { showDeleteDialog = true },
                 onNavigateBack = onNavigateBack,
                 onOpenSpecies = onOpenSpecies,
-                onAddPhotos = { showAddPhotosSheet = true },
                 onOpenOwnPhoto = { index -> fullscreenPhotoIndex = index },
-                onDeleteOwnPhoto = { photoId -> photoIdPendingDelete = photoId },
             )
         }
     }
@@ -282,9 +178,7 @@ private fun SightingDetailHeroScaffold(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onOpenSpecies: (speciesId: String) -> Unit,
-    onAddPhotos: () -> Unit,
     onOpenOwnPhoto: (index: Int) -> Unit,
-    onDeleteOwnPhoto: (photoId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val networkOnline = rememberNetworkOnline()
@@ -301,7 +195,6 @@ private fun SightingDetailHeroScaffold(
             photos = uiState.photos,
             photosLoading = uiState.photosLoading,
             ownPhotos = uiState.ownPhotos,
-            addingPhotos = uiState.isAddingPhotos,
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -309,9 +202,7 @@ private fun SightingDetailHeroScaffold(
             onEdit = onEdit,
             onDelete = onDelete,
             onOpenSpecies = onOpenSpecies,
-            onAddPhotos = onAddPhotos,
             onOpenOwnPhoto = onOpenOwnPhoto,
-            onDeleteOwnPhoto = onDeleteOwnPhoto,
             heroPhoto = true,
         )
         WingmarkIconButton(
@@ -347,9 +238,7 @@ private fun SightingDetailBody(
     onDelete: () -> Unit,
     onNavigateBack: () -> Unit = {},
     onOpenSpecies: (speciesId: String) -> Unit = {},
-    onAddPhotos: () -> Unit = {},
     onOpenOwnPhoto: (index: Int) -> Unit = {},
-    onDeleteOwnPhoto: (photoId: String) -> Unit = {},
 ) {
     when {
         uiState.isLoading -> {
@@ -394,7 +283,6 @@ private fun SightingDetailBody(
                 photos = uiState.photos,
                 photosLoading = uiState.photosLoading,
                 ownPhotos = uiState.ownPhotos,
-                addingPhotos = uiState.isAddingPhotos,
                 modifier =
                     Modifier
                         .fillMaxSize()
@@ -402,9 +290,7 @@ private fun SightingDetailBody(
                 onEdit = onEdit,
                 onDelete = onDelete,
                 onOpenSpecies = onOpenSpecies,
-                onAddPhotos = onAddPhotos,
                 onOpenOwnPhoto = onOpenOwnPhoto,
-                onDeleteOwnPhoto = onDeleteOwnPhoto,
                 heroPhoto = false,
             )
         }
@@ -419,13 +305,10 @@ private fun SightingDetailContent(
     photos: List<com.wingmark.app.catalog.SpeciesPhoto>,
     photosLoading: Boolean,
     ownPhotos: List<SightingPhoto>,
-    addingPhotos: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onOpenSpecies: (speciesId: String) -> Unit,
-    onAddPhotos: () -> Unit,
     onOpenOwnPhoto: (index: Int) -> Unit,
-    onDeleteOwnPhoto: (photoId: String) -> Unit,
     modifier: Modifier = Modifier,
     heroPhoto: Boolean = false,
 ) {
@@ -549,13 +432,12 @@ private fun SightingDetailContent(
                 )
             }
         }
-        SightingOwnPhotosCard(
-            photos = ownPhotos,
-            adding = addingPhotos,
-            onAdd = onAddPhotos,
-            onOpenPhoto = onOpenOwnPhoto,
-            onDeletePhoto = onDeleteOwnPhoto,
-        )
+        if (ownPhotos.isNotEmpty()) {
+            SightingOwnPhotosGallery(
+                photos = ownPhotos,
+                onOpenPhoto = onOpenOwnPhoto,
+            )
+        }
         if (!sighting.audioFilePath.isNullOrBlank()) {
             SightingInfoCard(title = "Запись") {
                 SightingAudioPlayer(path = sighting.audioFilePath!!)
