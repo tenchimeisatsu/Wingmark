@@ -177,6 +177,45 @@ class SaveSightingViewModelTest {
         }
 
     @Test
+    fun mapPickerLocationDoesNotChangeSightingUntilPointApplied() =
+        runTest {
+            val viewModel =
+                createViewModel(
+                    locationReader =
+                        DeviceLocationReader {
+                            GeoCoordinates(latitude = 59.93, longitude = 30.31)
+                        },
+                )
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.applyMapPoint(55.75, 37.62)
+            advanceUntilIdle()
+
+            var locatedLat = 0.0
+            var locatedLon = 0.0
+            viewModel.readLocationForMapPicker(
+                onLocated = { lat, lon ->
+                    locatedLat = lat
+                    locatedLon = lon
+                },
+                onUnavailable = { error("место должно определиться") },
+            )
+            advanceUntilIdle()
+
+            assertEquals(59.93, locatedLat, 0.0001)
+            assertEquals(30.31, locatedLon, 0.0001)
+            assertEquals(55.75, viewModel.uiState.value.latitude, 0.0001)
+            assertEquals(37.62, viewModel.uiState.value.longitude, 0.0001)
+            assertEquals("Москва", viewModel.uiState.value.placeLabel)
+
+            viewModel.applyMapPoint(locatedLat, locatedLon)
+            advanceUntilIdle()
+
+            assertEquals(59.93, viewModel.uiState.value.latitude, 0.0001)
+            assertEquals(30.31, viewModel.uiState.value.longitude, 0.0001)
+            assertEquals("Санкт-Петербург", viewModel.uiState.value.placeLabel)
+        }
+
+    @Test
     fun applyMapPointStoresCoordinatesAndClosesPicker() =
         runTest {
             val viewModel = createViewModel()

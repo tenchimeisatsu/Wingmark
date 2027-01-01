@@ -257,6 +257,20 @@ class SaveSightingViewModel
             }
         }
 
+        fun readLocationForMapPicker(
+            onLocated: (latitude: Double, longitude: Double) -> Unit,
+            onUnavailable: () -> Unit,
+        ) {
+            viewModelScope.launch {
+                val coords = runCatching { deviceLocationReader.readCurrentLocation() }.getOrNull()
+                if (coords == null) {
+                    onUnavailable()
+                } else {
+                    onLocated(coords.latitude, coords.longitude)
+                }
+            }
+        }
+
         fun applyMapPoint(
             latitude: Double,
             longitude: Double,

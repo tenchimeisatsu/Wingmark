@@ -316,6 +316,7 @@ fun WingmarkNavHost(
                         latitude = uiState.latitude,
                         longitude = uiState.longitude,
                         onDismiss = { navController.popBackStack() },
+                        onReadMyLocation = saveViewModel::readLocationForMapPicker,
                         onPick = { lat, lon ->
                             saveViewModel.applyMapPoint(lat, lon)
                             navController.popBackStack()

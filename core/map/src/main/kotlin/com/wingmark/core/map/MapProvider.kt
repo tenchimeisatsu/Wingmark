@@ -19,6 +19,7 @@ interface MapProvider {
         onPinClick: (MapPin) -> Unit = {},
         onMapClick: ((latitude: Double, longitude: Double) -> Unit)? = null,
         showExternalMapsLink: Boolean = false,
+        onCameraIdle: ((latitude: Double, longitude: Double) -> Unit)? = null,
     )
 
     /** URI внешней карты (geo: / OpenStreetMap). */

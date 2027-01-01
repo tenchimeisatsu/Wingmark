@@ -19,9 +19,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.SpeciesThumbnail
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
 import com.wingmark.app.ui.components.WingmarkDialog
+import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkInfoDialog
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
@@ -659,20 +662,90 @@ fun PlaceMapPickerScreen(
     latitude: Double,
     longitude: Double,
     onDismiss: () -> Unit,
+    onReadMyLocation: (
+        onLocated: (latitude: Double, longitude: Double) -> Unit,
+        onUnavailable: () -> Unit,
+    ) -> Unit,
     onPick: (Double, Double) -> Unit,
 ) {
     val startLat = latitude.takeIf { it != 0.0 } ?: 55.7558
     val startLon = longitude.takeIf { it != 0.0 } ?: 37.6173
-    var pickedLat by remember { mutableStateOf(latitude.takeIf { it != 0.0 }) }
-    var pickedLon by remember { mutableStateOf(longitude.takeIf { it != 0.0 }) }
-    val cameraLat = remember { pickedLat ?: startLat }
-    val cameraLon = remember { pickedLon ?: startLon }
-    BackHandler(onBack = onDismiss)
-    var mapReadyForTaps by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(350)
-        mapReadyForTaps = true
+    var centerLat by remember { mutableStateOf(startLat) }
+    var centerLon by remember { mutableStateOf(startLon) }
+    var cameraLat by remember { mutableStateOf(startLat) }
+    var cameraLon by remember { mutableStateOf(startLon) }
+    var cameraEpoch by remember { mutableStateOf(0) }
+    var locating by remember { mutableStateOf(false) }
+    var locationMessage by remember { mutableStateOf<String?>(null) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val fineLocationPermission = Manifest.permission.ACCESS_FINE_LOCATION
+    val coarseLocationPermission = Manifest.permission.ACCESS_COARSE_LOCATION
+
+    fun hasLocationPermission(): Boolean {
+        val fine =
+            ContextCompat.checkSelfPermission(context, fineLocationPermission) ==
+                PackageManager.PERMISSION_GRANTED
+        val coarse =
+            ContextCompat.checkSelfPermission(context, coarseLocationPermission) ==
+                PackageManager.PERMISSION_GRANTED
+        return fine || coarse
     }
+
+    fun moveMapTo(
+        lat: Double,
+        lon: Double,
+    ) {
+        cameraLat = lat
+        cameraLon = lon
+        centerLat = lat
+        centerLon = lon
+        cameraEpoch += 1
+        locationMessage = null
+        permissionDenied = false
+    }
+
+    fun readMyLocation() {
+        locating = true
+        locationMessage = null
+        onReadMyLocation(
+            { lat, lon ->
+                locating = false
+                moveMapTo(lat, lon)
+            },
+            {
+                locating = false
+                locationMessage =
+                    "Не удалось определить местоположение. Проверьте, что геолокация включена."
+            },
+        )
+    }
+
+    val locationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted || hasLocationPermission()) {
+                permissionDenied = false
+                readMyLocation()
+            } else {
+                permissionDenied = true
+                locationMessage =
+                    "Чтобы карта перешла к вашему месту, разрешите геолокацию."
+            }
+        }
+
+    fun requestMyLocation() {
+        if (hasLocationPermission()) {
+            permissionDenied = false
+            readMyLocation()
+        } else {
+            locationMessage = "Чтобы карта перешла к вашему месту, разрешите геолокацию."
+            locationPermissionLauncher.launch(fineLocationPermission)
+        }
+    }
+
+    BackHandler(onBack = onDismiss)
     Column(
         modifier =
             Modifier
@@ -682,7 +755,7 @@ fun PlaceMapPickerScreen(
                 .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 20.dp),
     ) {
         WingmarkText(
-            text = "Нажмите на карту, чтобы отметить место встречи",
+            text = "Сдвиньте карту, чтобы метка была на месте встречи",
             style = WingmarkTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 8.dp),
         )
@@ -695,34 +768,60 @@ fun PlaceMapPickerScreen(
             mapProvider.MapView(
                 state =
                     com.wingmark.core.map.MapViewState(
-                        pins =
-                            if (pickedLat != null && pickedLon != null) {
-                                listOf(
-                                    com.wingmark.core.map.MapPin(
-                                        id = "pick",
-                                        latitude = pickedLat!!,
-                                        longitude = pickedLon!!,
-                                        title = "Место встречи",
-                                    ),
-                                )
-                            } else {
-                                emptyList()
-                            },
                         camera =
                             com.wingmark.core.map.MapCamera(
                                 latitude = cameraLat,
                                 longitude = cameraLon,
                                 zoom = 15f,
                             ),
+                        cameraEpoch = cameraEpoch,
                     ),
                 modifier = Modifier.fillMaxSize(),
-                onMapClick = { lat, lon ->
-                    if (mapReadyForTaps) {
-                        pickedLat = lat
-                        pickedLon = lon
-                    }
-                },
                 showExternalMapsLink = false,
+                onCameraIdle = { lat, lon ->
+                    centerLat = lat
+                    centerLon = lon
+                },
+            )
+            Icon(
+                imageVector = WingmarkIcons.MyLocation,
+                contentDescription = "Место встречи",
+                tint = WingmarkTheme.colors.accent,
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .offset(y = (-18).dp)
+                        .size(36.dp),
+            )
+            WingmarkTonalButton(
+                text = if (locating) "Определяем…" else "Моё местоположение",
+                onClick = { if (!locating) requestMyLocation() },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(8.dp),
+                fillMaxWidth = false,
+            )
+        }
+        WingmarkText(
+            text = com.wingmark.core.map.MapCoordinateFormat.format(centerLat, centerLon),
+            style = WingmarkTheme.typography.bodySmall,
+            color = WingmarkTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        locationMessage?.let { message ->
+            WingmarkText(
+                text = message,
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.error,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        if (permissionDenied) {
+            WingmarkTonalButton(
+                text = "Разрешить геолокацию",
+                onClick = { locationPermissionLauncher.launch(fineLocationPermission) },
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
         Row(
@@ -740,14 +839,7 @@ fun PlaceMapPickerScreen(
             )
             WingmarkPrimaryButton(
                 text = "Выбрать точку",
-                onClick = {
-                    val lat = pickedLat
-                    val lon = pickedLon
-                    if (lat != null && lon != null) {
-                        onPick(lat, lon)
-                    }
-                },
-                enabled = pickedLat != null && pickedLon != null,
+                onClick = { onPick(centerLat, centerLon) },
                 modifier = Modifier.weight(1f),
                 fillMaxWidth = false,
             )
