@@ -103,6 +103,7 @@ fun AppUpdateScreen(
                 "Чтобы поставить обновление, Android попросит разрешить Wingmark устанавливать приложения. " +
                     "Установка начнётся только после вашего подтверждения.",
             confirmLabel = "Открыть настройки",
+            stackedActions = true,
             onConfirm = {
                 showPermissionDialog = false
                 awaitingPermission = true
@@ -208,7 +209,6 @@ fun AppUpdateScreen(
                         WingmarkPrimaryButton(
                             text = "Проверяем…",
                             onClick = {},
-                            enabled = false,
                             loading = true,
                         )
                     }
@@ -228,6 +228,19 @@ fun AppUpdateScreen(
                             text = "Скачать обновление",
                             onClick = viewModel::downloadUpdate,
                         )
+                    }
+                    AppUpdatePhase.Failed -> {
+                        if (uiState.retryDownload) {
+                            WingmarkPrimaryButton(
+                                text = "Скачать ещё раз",
+                                onClick = viewModel::downloadUpdate,
+                            )
+                        } else {
+                            WingmarkPrimaryButton(
+                                text = "Проверить обновления",
+                                onClick = viewModel::checkForUpdates,
+                            )
+                        }
                     }
                     AppUpdatePhase.ReadyToInstall -> {
                         WingmarkPrimaryButton(
@@ -276,7 +289,12 @@ private fun statusText(uiState: AppUpdateUiState): String =
         AppUpdatePhase.Downloading -> "Скачиваем обновление."
         AppUpdatePhase.ReadyToInstall ->
             "Версия ${uiState.latestVersion} скачана. Установка начнётся после вашего подтверждения."
-        AppUpdatePhase.Failed -> "Проверка не удалась."
+        AppUpdatePhase.Failed ->
+            if (uiState.retryDownload) {
+                "Скачивание не удалось."
+            } else {
+                "Проверка не удалась."
+            }
     }
 
 private fun downloadLabel(uiState: AppUpdateUiState): String {

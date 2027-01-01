@@ -42,6 +42,7 @@ data class AppUpdateUiState(
     val totalBytes: Long? = null,
     val errorMessage: String? = null,
     val apkPath: String? = null,
+    val retryDownload: Boolean = false,
 )
 
 @HiltViewModel
@@ -75,6 +76,7 @@ class AppUpdateViewModel
                         phase = AppUpdatePhase.Checking,
                         errorMessage = null,
                         downloadProgress = null,
+                        retryDownload = false,
                     )
                 }
                 if (!networkStatus.isOnline()) {
@@ -93,6 +95,7 @@ class AppUpdateViewModel
                             releaseNotes = release.notes.takeIf { notes -> notes.isNotBlank() },
                             errorMessage = null,
                             apkPath = null,
+                            retryDownload = false,
                         )
                     }
                 } catch (error: AppUpdateException) {
@@ -118,10 +121,11 @@ class AppUpdateViewModel
                         downloadProgress = 0f,
                         downloadedBytes = 0L,
                         totalBytes = release.apkSizeBytes.takeIf { size -> size > 0 },
+                        retryDownload = false,
                     )
                 }
                 if (!networkStatus.isOnline()) {
-                    fail(AppUpdateException.NoNetwork)
+                    fail(AppUpdateException.NoNetwork, retryDownload = true)
                     return@launch
                 }
                 val destination = apkFile()
@@ -149,17 +153,19 @@ class AppUpdateViewModel
                             downloadProgress = 1f,
                             apkPath = destination.absolutePath,
                             errorMessage = null,
+                            retryDownload = false,
                         )
                     }
                 } catch (error: AppUpdateException) {
                     destination.delete()
-                    fail(error)
+                    fail(error, retryDownload = true)
                 } catch (_: Exception) {
                     destination.delete()
                     fail(
                         AppUpdateException.DownloadFailed(
                             "Не удалось скачать обновление. Попробуйте ещё раз.",
                         ),
+                        retryDownload = true,
                     )
                 }
             }
@@ -176,12 +182,16 @@ class AppUpdateViewModel
             return File(dir, APK_FILE_NAME)
         }
 
-        private fun fail(error: AppUpdateException) {
+        private fun fail(
+            error: AppUpdateException,
+            retryDownload: Boolean = false,
+        ) {
             _uiState.update {
                 it.copy(
                     phase = AppUpdatePhase.Failed,
                     errorMessage = errorMessage(error),
                     downloadProgress = null,
+                    retryDownload = retryDownload && latestRelease != null,
                 )
             }
         }

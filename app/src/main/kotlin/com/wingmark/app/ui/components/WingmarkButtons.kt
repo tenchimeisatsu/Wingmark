@@ -39,6 +39,7 @@ fun WingmarkPrimaryButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled && !loading,
+        visuallyEnabled = enabled || loading,
         fillMaxWidth = fillMaxWidth,
         containerColor = containerColor,
         contentColor = contentColor,
@@ -207,6 +208,7 @@ private fun WingmarkActionButton(
     contentColor: Color,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    visuallyEnabled: Boolean = enabled,
     fillMaxWidth: Boolean = true,
     borderColor: Color? = null,
     content: @Composable () -> Unit,
@@ -220,7 +222,7 @@ private fun WingmarkActionButton(
         onClick = onClick,
         enabled = enabled,
         shape = WingmarkTheme.shapes.extraLarge,
-        color = if (enabled) containerColor else containerColor.copy(alpha = 0.38f),
+        color = if (visuallyEnabled) containerColor else containerColor.copy(alpha = 0.38f),
         borderColor = borderColor,
     ) {
         Box(
