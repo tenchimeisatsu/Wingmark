@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -48,7 +49,7 @@ import java.io.File
 fun SightingOwnPhotosCard(
     photos: List<SightingPhoto>,
     adding: Boolean,
-    onAdd: () -> Unit,
+    onAdd: (() -> Unit)? = null,
     onOpenPhoto: (index: Int) -> Unit,
     onDeletePhoto: ((photoId: String) -> Unit)? = null,
     framed: Boolean = true,
@@ -72,10 +73,12 @@ fun SightingOwnPhotosCard(
                         onDelete = onDeletePhoto?.let { delete -> { delete(photo.id) } },
                     )
                 }
-                AddPhotoTile(
-                    enabled = !adding,
-                    onClick = onAdd,
-                )
+                if (onAdd != null) {
+                    AddPhotoTile(
+                        enabled = !adding,
+                        onClick = onAdd,
+                    )
+                }
             }
             if (adding) {
                 Row(
@@ -108,6 +111,104 @@ fun SightingOwnPhotosCard(
             color = WingmarkTheme.colors.surface,
         ) {
             body()
+        }
+    }
+}
+
+@Composable
+fun SightingOwnPhotosGallery(
+    photos: List<SightingPhoto>,
+    onOpenPhoto: (index: Int) -> Unit,
+) {
+    if (photos.isEmpty()) return
+    val pagerState = rememberPagerState(pageCount = { photos.size })
+    WingmarkListGroup(modifier = Modifier.padding(bottom = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            WingmarkText(
+                text = "Мои фото",
+                style = WingmarkTheme.typography.labelLarge,
+                color = WingmarkTheme.colors.primary,
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .padding(top = 10.dp)
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(WingmarkTheme.colors.primaryContainer),
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = photos.size > 1,
+                ) { page ->
+                    OwnPhotoGalleryPage(
+                        path = photos[page].filePath,
+                        onClick = { onOpenPhoto(page) },
+                    )
+                }
+                if (photos.size > 1) {
+                    WingmarkText(
+                        text = "${pagerState.currentPage + 1} / ${photos.size}",
+                        style = WingmarkTheme.typography.labelMedium,
+                        color = Color.White,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(10.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF292929).copy(alpha = 0.72f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            WingmarkText(
+                text = "Сжатые копии хранятся только на этом телефоне",
+                style = WingmarkTheme.typography.bodySmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun OwnPhotoGalleryPage(
+    path: String,
+    onClick: () -> Unit,
+) {
+    val exists = File(path).isFile
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .clickable(enabled = exists, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (exists) {
+            val context = LocalContext.current
+            SubcomposeAsyncImage(
+                model =
+                    ImageRequest.Builder(context)
+                        .data(File(path))
+                        .crossfade(true)
+                        .build(),
+                contentDescription = "Моё фото",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                loading = {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        WingmarkLoadingIndicator(size = 18.dp)
+                    }
+                },
+            )
+        } else {
+            WingmarkText(
+                text = "Нет файла",
+                style = WingmarkTheme.typography.labelSmall,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
         }
     }
 }
@@ -328,8 +429,8 @@ fun SightingOwnPhotoFullscreen(
     initialPage: Int,
     speciesName: String,
     observedAtLabel: String,
-    deleting: Boolean,
-    onDelete: (photoId: String) -> Unit,
+    deleting: Boolean = false,
+    onDelete: ((photoId: String) -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     if (photos.isEmpty()) return
@@ -379,15 +480,17 @@ fun SightingOwnPhotoFullscreen(
                         .padding(top = 20.dp),
             )
             val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
-            FullscreenOverlayIconButton(
-                onClick = { if (!deleting) onDelete(current.id) },
-                icon = WingmarkIcons.Delete,
-                contentDescription = "Удалить фото",
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp),
-            )
+            if (onDelete != null) {
+                FullscreenOverlayIconButton(
+                    onClick = { if (!deleting) onDelete(current.id) },
+                    icon = WingmarkIcons.Delete,
+                    contentDescription = "Удалить фото",
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(8.dp),
+                )
+            }
             FullscreenOverlayIconButton(
                 onClick = onDismiss,
                 icon = WingmarkIcons.Close,

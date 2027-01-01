@@ -142,6 +142,7 @@ class SaveSightingViewModel
                 val sighting = getSightingUseCase(sightingId) ?: return@launch
                 val species = getSpeciesUseCase(sighting.speciesId)
                 val hasCoords = sighting.latitude != 0.0 || sighting.longitude != 0.0
+                val ownPhotos = photoRepository.getBySightingId(sighting.id)
                 _uiState.value =
                     SaveSightingUiState(
                         speciesId = sighting.speciesId,
@@ -167,6 +168,7 @@ class SaveSightingViewModel
                         preservedIdConfidence = sighting.idConfidence,
                         preservedIdSource = sighting.idSource,
                         preservedSyncStatus = sighting.syncStatus,
+                        ownPhotos = ownPhotos,
                     )
             }
         }
@@ -438,18 +440,28 @@ class SaveSightingViewModel
         }
 
         fun addGalleryPhotos(uris: List<Uri>) {
-            if (uris.isEmpty() || _uiState.value.isEditing) return
-            val sightingId = draftIdOrNull() ?: return
+            if (uris.isEmpty()) return
+            val editingId = _uiState.value.editingSightingId
+            val sightingId = editingId ?: draftIdOrNull() ?: return
             viewModelScope.launch {
                 _uiState.update { it.copy(isAddingPhotos = true, photoError = null) }
                 var failed = 0
                 uris.forEach { uri ->
                     runCatching {
-                        val sortOrder = _uiState.value.ownPhotos.size
-                        photoRepository.saveDraftFromUri(sightingId, uri, sortOrder)
+                        if (editingId != null) {
+                            photoRepository.addFromUri(sightingId, uri)
+                        } else {
+                            val sortOrder = _uiState.value.ownPhotos.size
+                            photoRepository.saveDraftFromUri(sightingId, uri, sortOrder)
+                        }
                     }.onSuccess { photo ->
-                        rememberDraftPhoto(photo)
+                        if (editingId == null) {
+                            rememberDraftPhoto(photo)
+                        }
                     }.onFailure { failed++ }
+                }
+                if (editingId != null) {
+                    reloadSavedPhotos(sightingId)
                 }
                 _uiState.update {
                     it.copy(
@@ -467,10 +479,15 @@ class SaveSightingViewModel
 
         fun deletePhoto(photoId: String, onDeleted: () -> Unit = {}) {
             val photo = _uiState.value.ownPhotos.firstOrNull { it.id == photoId } ?: return
+            val editing = _uiState.value.isEditing
             viewModelScope.launch {
                 _uiState.update { it.copy(isDeletingPhoto = true, photoError = null) }
                 runCatching {
-                    photoRepository.deleteDraftPhotoFile(photo.filePath)
+                    if (editing) {
+                        photoRepository.deleteById(photoId)
+                    } else {
+                        photoRepository.deleteDraftPhotoFile(photo.filePath)
+                    }
                 }.onSuccess {
                     _uiState.update {
                         it.copy(
@@ -528,18 +545,27 @@ class SaveSightingViewModel
         }
 
         private fun addCapturedPhoto(file: File) {
-            val sightingId = draftIdOrNull()
-            if (sightingId == null || _uiState.value.isEditing) {
+            val editingId = _uiState.value.editingSightingId
+            val sightingId = editingId ?: draftIdOrNull()
+            if (sightingId == null) {
                 file.delete()
                 return
             }
             viewModelScope.launch {
                 _uiState.update { it.copy(isAddingPhotos = true, photoError = null) }
                 runCatching {
-                    val sortOrder = _uiState.value.ownPhotos.size
-                    photoRepository.saveDraftFromFile(sightingId, file, sortOrder)
+                    if (editingId != null) {
+                        photoRepository.addFromFile(sightingId, file)
+                    } else {
+                        val sortOrder = _uiState.value.ownPhotos.size
+                        photoRepository.saveDraftFromFile(sightingId, file, sortOrder)
+                    }
                 }.onSuccess { photo ->
-                    rememberDraftPhoto(photo)
+                    if (editingId != null) {
+                        reloadSavedPhotos(sightingId)
+                    } else {
+                        rememberDraftPhoto(photo)
+                    }
                     _uiState.update { it.copy(isAddingPhotos = false) }
                 }.onFailure {
                     _uiState.update {
@@ -551,6 +577,11 @@ class SaveSightingViewModel
                 }
                 file.delete()
             }
+        }
+
+        private suspend fun reloadSavedPhotos(sightingId: String) {
+            val ownPhotos = photoRepository.getBySightingId(sightingId)
+            _uiState.update { it.copy(ownPhotos = ownPhotos) }
         }
 
         private fun rememberDraftPhoto(photo: SightingPhoto) {
