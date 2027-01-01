@@ -9,7 +9,11 @@ import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+
+private val RecordingContainerColor = Color(0xFFBA1A1A)
+private val RecordingIconColor = Color.White
 
 @Composable
 fun WingmarkRecordButton(
@@ -20,13 +24,13 @@ fun WingmarkRecordButton(
 ) {
     val containerColor =
         if (recording) {
-            WingmarkTheme.colors.error
+            RecordingContainerColor
         } else {
             WingmarkTheme.colors.primary
         }
     val iconTint =
         if (recording) {
-            WingmarkTheme.colors.onError
+            RecordingIconColor
         } else {
             WingmarkTheme.colors.onPrimary
         }
@@ -42,7 +46,7 @@ fun WingmarkRecordButton(
             contentAlignment = Alignment.Center,
         ) {
             WingmarkIcon(
-                imageVector = if (recording) WingmarkIcons.Stop else WingmarkIcons.Mic,
+                imageVector = if (recording) WingmarkIcons.StopFilled else WingmarkIcons.Mic,
                 contentDescription = contentDescription,
                 tint = iconTint,
                 modifier = Modifier.size(36.dp),
