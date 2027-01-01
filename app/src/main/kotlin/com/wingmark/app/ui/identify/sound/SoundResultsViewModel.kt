@@ -2,7 +2,6 @@ package com.wingmark.app.ui.identify.sound
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wingmark.app.catalog.handbookBlurb
 import com.wingmark.app.domain.repository.SpeciesRepository
 import com.wingmark.app.ui.identify.manual.ManualWizardSession
 import com.wingmark.core.birdnet.SoundPrediction
@@ -21,7 +20,6 @@ data class SoundResultRowUi(
     val thumbnailAsset: String?,
     val confidence: Float,
     val confidencePercent: Int,
-    val descriptionShort: String?,
 )
 
 data class SoundResultsUiState(
@@ -102,6 +100,5 @@ private suspend fun SoundPrediction.toRowUi(speciesRepository: SpeciesRepository
         thumbnailAsset = species.thumbnailAsset,
         confidence = clampedConfidence,
         confidencePercent = (clampedConfidence * 100).toInt(),
-        descriptionShort = handbookBlurb(species.descriptionShort),
     )
 }
