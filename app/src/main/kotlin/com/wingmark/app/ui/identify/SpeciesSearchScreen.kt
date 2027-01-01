@@ -80,7 +80,7 @@ fun SpeciesSearchContent(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = WingmarkTheme.screenHorizontal),
-                    placeholder = "Найдите птицу по названию, научному названию или семейству",
+                    placeholder = "Найти",
                     leadingIcon = {
                         WingmarkIcon(
                             imageVector = WingmarkIcons.Search,

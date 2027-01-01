@@ -22,7 +22,6 @@ import com.wingmark.app.ui.components.WingmarkLinearProgress
 import com.wingmark.app.ui.components.WingmarkMark
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
-import com.wingmark.app.ui.components.WingmarkTextButton
 import com.wingmark.app.ui.components.WingmarkTonalButton
 import com.wingmark.app.ui.theme.WingmarkDimens
 import androidx.compose.runtime.Composable
@@ -343,10 +342,11 @@ private fun WizardNavigation(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (step != FirstRunStep.Welcome) {
-            WingmarkTextButton(
+            WingmarkSecondaryButton(
                 text = "Назад",
                 onClick = onBack,
                 enabled = !completing,
+                fillMaxWidth = false,
             )
         }
         Spacer(modifier = Modifier.weight(1f))

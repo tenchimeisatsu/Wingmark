@@ -42,6 +42,8 @@ import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.network.rememberNetworkOnline
 import com.wingmark.app.ui.components.OfflineBanner
 import com.wingmark.app.ui.components.SpeciesIdentifierPhotos
+import com.wingmark.app.ui.components.WingmarkFactCardItem
+import com.wingmark.app.ui.components.WingmarkFactCardRow
 import com.wingmark.app.ui.components.WingmarkIconButton
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkListRow
@@ -389,45 +391,18 @@ private fun SpeciesFactRow(
     facts: List<com.wingmark.app.catalog.SpeciesFact>,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        facts.forEach { fact ->
-            WingmarkSurface(
-                modifier = Modifier.weight(1f),
-                shape = WingmarkTheme.shapes.medium,
-                color = WingmarkTheme.colors.surface,
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 12.dp),
-                ) {
-                    WingmarkText(
-                        text = fact.label.uppercase(Locale("ru")),
-                        style = WingmarkTheme.typography.labelSmall,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                    )
-                    WingmarkText(
-                        text = fact.value,
-                        style = WingmarkTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    fact.hint?.takeIf { it.isNotBlank() }?.let { hint ->
-                        WingmarkText(
-                            text = hint,
-                            style = WingmarkTheme.typography.bodySmall,
-                            color = WingmarkTheme.colors.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
+    WingmarkFactCardRow(
+        items =
+            facts.map { fact ->
+                WingmarkFactCardItem(
+                    label = fact.label,
+                    value = fact.value,
+                    hint = fact.hint,
+                )
+            },
+        modifier = modifier,
+        shape = WingmarkTheme.shapes.medium,
+    )
 }
 
 @Composable

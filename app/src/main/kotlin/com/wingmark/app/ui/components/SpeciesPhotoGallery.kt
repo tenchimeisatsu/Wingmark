@@ -1,5 +1,7 @@
 package com.wingmark.app.ui.components
 
+import android.graphics.drawable.ColorDrawable
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,9 +14,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
@@ -27,6 +29,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +42,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.wingmark.app.catalog.SpeciesPhoto
@@ -433,13 +439,13 @@ private fun SpeciesPhotoFullscreen(
                 decorFitsSystemWindows = false,
             ),
     ) {
+        ConfigureFullscreenPhotoWindow()
         val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { photos.size })
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black)
-                    .safeDrawingPadding(),
+                    .background(Color.Black),
         ) {
             HorizontalPager(
                 state = pagerState,
@@ -457,6 +463,7 @@ private fun SpeciesPhotoFullscreen(
                 modifier =
                     Modifier
                         .align(Alignment.TopCenter)
+                        .statusBarsPadding()
                         .padding(top = 20.dp),
             )
             val fullscreenPhoto = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
@@ -469,6 +476,7 @@ private fun SpeciesPhotoFullscreen(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
+                            .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 20.dp)
                             .background(Color.Black.copy(alpha = 0.62f))
                             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -503,8 +511,29 @@ private fun SpeciesPhotoFullscreen(
                 modifier =
                     Modifier
                         .align(Alignment.TopEnd)
+                        .statusBarsPadding()
                         .padding(8.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun ConfigureFullscreenPhotoWindow() {
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
+        window.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+        )
+        window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
     }
 }
@@ -611,6 +640,7 @@ private fun ZoomableGalleryImage(
                 }
                 .transformable(transformState),
         contentScale = ContentScale.Fit,
+        backgroundColor = Color.Black,
     )
 }
 
@@ -620,6 +650,7 @@ private fun GalleryImage(
     contentDescription: String,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    backgroundColor: Color = WingmarkTheme.colors.primaryContainer,
 ) {
     val context = LocalContext.current
     SubcomposeAsyncImage(
@@ -629,7 +660,7 @@ private fun GalleryImage(
                 .crossfade(true)
                 .build(),
         contentDescription = contentDescription,
-        modifier = modifier.background(WingmarkTheme.colors.primaryContainer),
+        modifier = modifier.background(backgroundColor),
         contentScale = contentScale,
         loading = {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
