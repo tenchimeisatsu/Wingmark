@@ -32,4 +32,28 @@ object EggPhotoHint {
         }
         return false
     }
+
+    fun observationCoverHints(observation: org.json.JSONObject): List<String> {
+        val hints = ArrayList<String>()
+        if (observationLooksLikeEgg(observation)) hints.add("egg")
+        val annotations = observation.optJSONArray("annotations")
+        if (annotations != null) {
+            for (index in 0 until annotations.length()) {
+                val annotation = annotations.optJSONObject(index) ?: continue
+                when (annotation.optInt("controlled_value_id", 0)) {
+                    2 -> hints.add("adult")
+                    8 -> hints.add("juvenile")
+                    19 -> hints.add("dead")
+                    23 -> hints.add("feather")
+                    26 -> hints.add("track")
+                    27 -> hints.add("dead")
+                    28 -> hints.add("molt")
+                    35 -> hints.add("nest")
+                }
+            }
+        }
+        val description = observation.optString("description")
+        if (description.isNotBlank()) hints.add(description)
+        return hints
+    }
 }

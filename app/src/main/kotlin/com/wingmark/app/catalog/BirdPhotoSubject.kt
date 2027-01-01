@@ -12,19 +12,12 @@ object BirdPhotoSubject {
             "карта",
             "range map",
             "distribution map",
+            "distribution",
             "locator",
             "diagram",
             "схем",
-            "illustration",
-            "drawing",
-            "рисунок",
             "stamp",
             "coin",
-            "skeleton",
-            "skull",
-            "museum",
-            "mounted specimen",
-            "taxiderm",
             " plants",
             "plantae",
             "flora",
@@ -53,6 +46,131 @@ object BirdPhotoSubject {
             "кормушк",
         )
 
+    private val nonLive =
+        listOf(
+            "illustration",
+            "illustrated",
+            "drawing",
+            "painting",
+            "painted",
+            "artwork",
+            "lithograph",
+            "engraving",
+            "etching",
+            "watercolor",
+            "watercolour",
+            "рисунок",
+            "акварел",
+            "литограф",
+            "гравюр",
+            "keulemans",
+            "audubon",
+            "john gould",
+            "thorburn",
+            "joseph smit",
+            "fuertes",
+            "museum",
+            "musée",
+            "muséum",
+            "musee",
+            "specimen",
+            "taxiderm",
+            "stuffed",
+            "mounted specimen",
+            "bird skin",
+            "study skin",
+            "skeleton",
+            "skull",
+            "музей",
+            "тушка",
+            "чучел",
+            "экспонат",
+            " naturalis",
+            "rmnh",
+            "academy of natural sciences",
+            "ulaval",
+            "in art",
+            "pd-art",
+            "works by",
+            "fig.",
+            "n. sp.",
+            "jsjgeology",
+            "unlinked-taxon-photo",
+            "oldphoto",
+            "pre-war",
+            "commons-unverified",
+        )
+
+    fun mentionsOtherSpecies(
+        label: String,
+        scientificName: String,
+        acceptedName: String? = null,
+        commonNameRu: String? = null,
+        englishCommonName: String? = null,
+    ): Boolean {
+        val names = speciesNames(scientificName, acceptedName, commonNameRu, englishCommonName)
+        if (names.isEmpty()) return false
+        return mentionsOtherBinomial(label, names)
+    }
+
+    private val weakCover =
+        listOf(
+            "distant",
+            "from afar",
+            "in the distance",
+            "far away",
+            "издали",
+            "вдалеке",
+            "далеко",
+            "habitat",
+            "landscape",
+            "panorama",
+            "местообитан",
+            "ландшафт",
+            "survey",
+            "record shot",
+            "poor light",
+            "blurry",
+            "out of focus",
+            "chick",
+            "chicks",
+            "nestling",
+            "fledgling",
+            "juvenile",
+            "immature",
+            "птенц",
+            " nest",
+            "nests",
+            "nesting",
+            "гнезд",
+            " dead",
+            "carcass",
+            "roadkill",
+            "труп",
+            "сбит",
+            "feather",
+            "перья",
+            " track",
+            "molt",
+            "silhouette",
+            "силуэт",
+        )
+
+    private val strongCover =
+        listOf(
+            "close-up",
+            "closeup",
+            "close up",
+            "portrait",
+            "adult",
+            "male",
+            "female",
+            "perched",
+            "крупн",
+            "самец",
+            "самка",
+        )
+
     private val binomial = Regex("""\b([A-Z][a-z]{2,})\s+([a-z]{3,})\b""")
     private val binomialStopWords = setOf("of", "the", "and", "from", "with", "for")
 
@@ -61,14 +179,29 @@ object BirdPhotoSubject {
         return unsuitable.any { key.contains(it) }
     }
 
+    fun isWeakCover(label: String): Boolean {
+        if (isUnsuitable(label) || EggPhotoHint.matches(label) || isNonLiveDepiction(label)) return true
+        val key = " ${label.lowercase()} "
+        return weakCover.any { key.contains(it) }
+    }
+
+    fun isNonLiveDepiction(
+        label: String,
+        author: String = "",
+    ): Boolean {
+        val key = " ${label.lowercase()} ${author.lowercase()} "
+        return nonLive.any { key.contains(it) }
+    }
+
     fun depictsSpecies(
         label: String,
         scientificName: String,
         commonNameRu: String? = null,
         acceptedName: String? = null,
+        englishCommonName: String? = null,
     ): Boolean {
         if (isUnsuitable(label)) return false
-        val names = speciesNames(scientificName, acceptedName, commonNameRu)
+        val names = speciesNames(scientificName, acceptedName, commonNameRu, englishCommonName)
         if (names.isEmpty()) return false
         val blob = normalize(label)
         if (names.none { blob.contains(normalize(it)) }) return false
@@ -117,17 +250,44 @@ object BirdPhotoSubject {
         return value == "image/jpeg" || value == "image/jpg" || value == "image/png" || value == "image/webp"
     }
 
+    fun coverScore(photo: SpeciesPhoto): Int {
+        var score = 0
+        if (photo.sourceName.contains("Wikimedia", ignoreCase = true)) score += 8
+        if (photo.label.contains("taxon-photo", ignoreCase = true)) score += 6
+        if (photo.label.contains("quality image", ignoreCase = true) ||
+            photo.label.contains("featured picture", ignoreCase = true) ||
+            photo.label.contains("valued image", ignoreCase = true)
+        ) {
+            score += 30
+        }
+        if (photo.label.contains("adult", ignoreCase = true)) score += 12
+        val key = photo.label.lowercase()
+        if (strongCover.any { key.contains(it) }) score += 10
+        if (isWeakCover(photo.label)) score -= 80
+        val longSide = maxOf(photo.width, photo.height)
+        score += longSide / 40
+        return score
+    }
+
     internal fun speciesNames(
         scientificName: String,
         acceptedName: String?,
         commonNameRu: String?,
+        englishCommonName: String? = null,
     ): List<String> =
         listOfNotNull(
             scientificName.trim().takeIf { it.isNotEmpty() },
             acceptedName?.trim()?.takeIf { it.isNotEmpty() },
             commonNameRu?.trim()?.takeIf { it.length >= 3 },
-            *speciesSynonyms(scientificName).toTypedArray(),
+            englishCommonName?.trim()?.takeIf { it.length >= 3 },
+            *lookupNames(scientificName).toTypedArray(),
         ).distinct()
+
+    internal fun lookupNames(scientificName: String): List<String> {
+        val name = scientificName.trim()
+        if (name.isEmpty()) return emptyList()
+        return (listOf(name) + speciesSynonyms(name)).distinct()
+    }
 
     private fun mentionsOtherBinomial(
         label: String,
@@ -144,18 +304,35 @@ object BirdPhotoSubject {
     }
 
     internal fun speciesSynonyms(scientificName: String): List<String> {
-        val name = scientificName.trim()
-        val synonym =
-            when (name.lowercase()) {
-                "leucogeranus leucogeranus" -> "Grus leucogeranus"
-                "grus leucogeranus" -> "Leucogeranus leucogeranus"
-                "ketupa blakistoni" -> "Bubo blakistoni"
-                "bubo blakistoni" -> "Ketupa blakistoni"
-                "sylvia nisoria" -> "Curruca nisoria"
-                "curruca nisoria" -> "Sylvia nisoria"
-                else -> null
+        val name = scientificName.trim().lowercase()
+        val synonyms =
+            when (name) {
+                "leucogeranus leucogeranus" -> listOf("Grus leucogeranus")
+                "grus leucogeranus" -> listOf("Leucogeranus leucogeranus")
+                "ketupa blakistoni" -> listOf("Bubo blakistoni")
+                "bubo blakistoni" -> listOf("Ketupa blakistoni")
+                "sylvia nisoria" -> listOf("Curruca nisoria")
+                "curruca nisoria" -> listOf("Sylvia nisoria")
+                "onychoprion aleutica" -> listOf("Onychoprion aleuticus", "Sterna aleutica")
+                "onychoprion aleuticus" -> listOf("Sterna aleutica", "Onychoprion aleutica")
+                "sterna aleutica" -> listOf("Onychoprion aleuticus")
+                "poecile montana" -> listOf("Poecile montanus")
+                "poecile montanus" -> listOf("Poecile montana")
+                "troglodytes pacificus" -> listOf("Nannus pacificus")
+                "nannus pacificus" -> listOf("Troglodytes pacificus")
+                "acanthis cabaret" -> listOf("Acanthis flammea cabaret")
+                "acanthis flammea cabaret" -> listOf("Acanthis cabaret")
+                "urile perspicillatus" -> listOf("Phalacrocorax perspicillatus")
+                "phalacrocorax perspicillatus" -> listOf("Urile perspicillatus")
+                "coturnicops exquisitus" -> listOf("Porzana exquisita")
+                "porzana exquisita" -> listOf("Coturnicops exquisitus")
+                "pinguinus impennis" -> listOf("Alca impennis")
+                "alca impennis" -> listOf("Pinguinus impennis")
+                "helopsaltes fasciolatus" -> listOf("Locustella fasciolata")
+                "locustella fasciolata" -> listOf("Helopsaltes fasciolatus")
+                else -> emptyList()
             }
-        return listOfNotNull(synonym)
+        return synonyms
     }
 
     private fun namesEqual(

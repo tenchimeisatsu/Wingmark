@@ -10,6 +10,54 @@ class BirdPhotoSubjectTest {
         assertTrue(BirdPhotoSubject.depictsSpecies("Parus major male.jpg", "Parus major", "Большая синица"))
         assertTrue(BirdPhotoSubject.depictsSpecies("3833. Большая синица.jpg", "Parus major", "Большая синица"))
         assertTrue(BirdPhotoSubject.depictsSpecies("Grus leucogeranus.jpg", "Leucogeranus leucogeranus"))
+        assertTrue(
+            BirdPhotoSubject.depictsSpecies(
+                "Aleutian Tern.jpg",
+                "Onychoprion aleutica",
+                "Алеутская крачка",
+                "Onychoprion aleuticus",
+                "Aleutian Tern",
+            ),
+        )
+    }
+
+    @Test
+    fun nonLiveDepiction_marksIllustrationAndSpecimen() {
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Coturnicops exquisitus Keulemans.jpg"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Numenius borealis (museum specimens)"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("bird skin specimen Naturalis"))
+        assertTrue(
+            BirdPhotoSubject.isNonLiveDepiction(
+                "Naturalis Biodiversity Center - RMNH.AVES.107865 - Phalacrocorax perspicillatus",
+            ),
+        )
+        assertFalse(
+            BirdPhotoSubject.isNonLiveDepiction(
+                "Falcipennis falcipennis https://inaturalist-open-data.s3.amazonaws.com/photos/159787473/original.jpg",
+            ),
+        )
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Pinguinus impennis du musée de nantes.jpg"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:Pinguinus impennis (illustrations)"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Category:PD-Japan-oldphoto Kuroda 1917"))
+        assertTrue(
+            BirdPhotoSubject.mentionsOtherSpecies(
+                "Stavenn Coturnicops noveboracensis 00.jpg",
+                "Coturnicops exquisitus",
+            ),
+        )
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Great Auk", "John Gerrard Keulemans"))
+        assertTrue(BirdPhotoSubject.isNonLiveDepiction("Eskimo Curlew Philadelphia.jpg commons-unverified"))
+        assertFalse(BirdPhotoSubject.isNonLiveDepiction("Parus major adult male"))
+        assertFalse(BirdPhotoSubject.isUnsuitable("Coturnicops exquisitus Keulemans illustration"))
+    }
+
+    @Test
+    fun weakCover_rejectsDistantNestAndKeepsCloseBird() {
+        assertTrue(BirdPhotoSubject.isWeakCover("Aleutian Tern distant flock"))
+        assertTrue(BirdPhotoSubject.isWeakCover("Parus major nest"))
+        assertTrue(BirdPhotoSubject.isWeakCover("juvenile chick"))
+        assertFalse(BirdPhotoSubject.isWeakCover("Parus major adult male"))
+        assertFalse(BirdPhotoSubject.isWeakCover("honest portrait of a tit"))
     }
 
     @Test

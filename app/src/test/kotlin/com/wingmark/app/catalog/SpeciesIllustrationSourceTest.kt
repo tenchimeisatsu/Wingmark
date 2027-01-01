@@ -19,6 +19,22 @@ class SpeciesIllustrationSourceTest {
             listOf("Parus major"),
             SpeciesIllustrationSource.commonsCategoryNames("Parus major"),
         )
+        assertEquals(
+            listOf("Onychoprion aleutica", "Onychoprion aleuticus", "Sterna aleutica"),
+            SpeciesIllustrationSource.commonsCategoryNames("Onychoprion aleutica"),
+        )
+        assertEquals(
+            listOf("Troglodytes pacificus", "Nannus pacificus"),
+            SpeciesIllustrationSource.commonsCategoryNames("Troglodytes pacificus"),
+        )
+        assertEquals(
+            listOf("Urile perspicillatus", "Phalacrocorax perspicillatus"),
+            SpeciesIllustrationSource.commonsCategoryNames("Urile perspicillatus"),
+        )
+        assertEquals(
+            listOf("Helopsaltes fasciolatus", "Locustella fasciolata"),
+            SpeciesIllustrationSource.commonsCategoryNames("Helopsaltes fasciolatus"),
+        )
     }
 
     @Test
@@ -62,6 +78,50 @@ class SpeciesIllustrationSourceTest {
             photos[0].url,
         )
         assertTrue(photos[0].creditLine.contains("Иван"))
+        assertTrue(photos[0].isCoverPhoto())
+        assertEquals(photos[0], photos.coverPhoto())
+        val relaxed =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                """
+                {"results":[{"taxon":{"id":201028,"name":"Falcipennis falcipennis","rank":"species","iconic_taxon_name":"Aves","ancestor_ids":[201028]},
+                  "photos":[{"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/3/square.jpg",
+                    "original_dimensions":{"width":1200,"height":1200},
+                    "attribution":"(c) egorbirder, CC BY","license_code":"cc-by"}]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Falcipennis falcipennis",
+                acceptedName = "Falcipennis falcipennis",
+                expectedTaxonId = 201028,
+                minLongSide = SpeciesIllustrationSource.RELAXED_MIN_LONG_SIDE,
+            )
+        assertEquals(1, relaxed.size)
+        assertTrue(relaxed[0].isCoverPhoto())
+        assertEquals(relaxed[0], relaxed.coverPhoto())
+        val several =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                """
+                {"results":[{"taxon":{"id":1289504,"name":"Helopsaltes fasciolatus","rank":"species","iconic_taxon_name":"Aves","ancestor_ids":[1289504]},
+                  "photos":[
+                    {"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015186/square.jpeg",
+                     "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015186/original.jpeg",
+                     "original_dimensions":{"width":1606,"height":1632},
+                     "attribution":"(c) Юлия, CC BY","license_code":"cc-by"},
+                    {"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/square.jpeg",
+                     "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/original.jpeg",
+                     "original_dimensions":{"width":1902,"height":1814},
+                     "attribution":"(c) Юлия, CC BY","license_code":"cc-by"}
+                  ]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Helopsaltes fasciolatus",
+                acceptedName = "Helopsaltes fasciolatus",
+                expectedTaxonId = 1289504,
+            )
+        assertEquals(2, several.size)
+        assertEquals(
+            "https://inaturalist-open-data.s3.amazonaws.com/photos/147015201/original.jpeg",
+            several.coverPhoto()?.url,
+        )
     }
 
     @Test
@@ -101,6 +161,48 @@ class SpeciesIllustrationSourceTest {
         assertEquals(1, photos.size)
         assertEquals("https://inaturalist-open-data.s3.amazonaws.com/photos/1/original.jpg", photos[0].url)
         assertTrue(photos[0].creditLine.contains("Иван"))
+        val drawing =
+            SpeciesIllustrationSource.parseINaturalistTaxonPhotos(
+                """
+                {"results":[{"name":"Pinguinus impennis","rank":"species","iconic_taxon_name":"Aves","id":4540,
+                  "taxon_photos":[{"photo":{
+                    "url":"https://inaturalist-open-data.s3.amazonaws.com/photos/9/square.jpg",
+                    "original_url":"https://inaturalist-open-data.s3.amazonaws.com/photos/9/original.jpg",
+                    "original_dimensions":{"width":1408,"height":2048},
+                    "attribution":"John Gerrard Keulemans, public domain",
+                    "license_code":"pd",
+                    "native_page_url":"http://commons.wikimedia.org/wiki/File:Keulemans-GreatAuk.jpg"
+                  }}]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Pinguinus impennis",
+                acceptedName = "Pinguinus impennis",
+                expectedTaxonId = 4540,
+            )
+        assertEquals(1, drawing.size)
+        assertTrue(drawing[0].isNonLiveDepiction())
+        assertTrue(!drawing[0].isCoverPhoto())
+        assertEquals(drawing, drawing.galleryForDisplay())
+    }
+
+    @Test
+    fun mergeWikimediaCategories_appendsContinuedCategories() {
+        val first =
+            org.json.JSONObject(
+                """
+                {"query":{"pages":{"10":{"pageid":10,"title":"File:skin.jpg","categories":[{"title":"Category:CC-BY-SA-3.0"}]}}}}
+                """.trimIndent(),
+            )
+        val next =
+            org.json.JSONObject(
+                """
+                {"query":{"pages":{"10":{"pageid":10,"categories":[{"title":"Category:Urile perspicillatus"},{"title":"Category:Bird skin specimens"}]}}}}
+                """.trimIndent(),
+            )
+        SpeciesIllustrationSource.mergeWikimediaCategories(first, next)
+        val categories = first.getJSONObject("query").getJSONObject("pages").getJSONObject("10").getJSONArray("categories")
+        assertEquals(3, categories.length())
+        assertTrue(categories.getJSONObject(2).getString("title").contains("skin"))
     }
 
     @Test
@@ -415,6 +517,18 @@ class SpeciesIllustrationSourceTest {
         val taxon = SpeciesIllustrationSource.parseBirdTaxon(json, "Parus major")
         assertEquals(203153, taxon?.id)
         assertEquals("Parus major", taxon?.name)
+        val alle =
+            SpeciesIllustrationSource.parseBirdTaxon(
+                """
+                {"results":[
+                  {"id":118552,"name":"Felis catus","rank":"species","iconic_taxon_name":"Mammalia","matched_term":"Alley Cat"},
+                  {"id":4524,"name":"Alle alle","rank":"species","iconic_taxon_name":"Aves","matched_term":"Alle alle","preferred_common_name":"Dovekie"}
+                ]}
+                """.trimIndent(),
+                "Alle alle",
+            )
+        assertEquals(4524, alle?.id)
+        assertEquals("Dovekie", alle?.commonName)
     }
 
     @Test
