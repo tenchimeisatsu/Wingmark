@@ -28,10 +28,25 @@ class SpeciesIdentifierGuideTest {
         val beak = content.facts.first { it.label == "Клюв" }
         assertEquals("Тонкий, как у синицы", beak.value)
 
-        assertTrue(content.fieldMarks.isNotEmpty())
-        assertTrue(content.fieldMarks.any { it.title.contains("галстук") || it.detail.orEmpty().contains("галстук") })
-        assertTrue(content.fieldMarks.any { it.title.contains("шапоч") || it.detail.orEmpty().contains("Щёки") })
-        assertTrue(content.fieldMarks.any { it.title.contains("Лес") || it.title.contains("Город") })
+        assertEquals(3, content.fieldMarks.size)
+        assertEquals("Чёрная шапочка", content.fieldMarks[0].title)
+        assertEquals(
+            "С синим металлическим блеском, щёки белые",
+            content.fieldMarks[0].detail,
+        )
+        assertEquals("Жёлтое брюшко и галстук", content.fieldMarks[1].title)
+        assertEquals(
+            "Широкой чёрной полосой от груди до гузки",
+            content.fieldMarks[1].detail,
+        )
+        assertEquals("Лес и опушка, город и парк", content.fieldMarks[2].title)
+        assertTrue(content.fieldMarks[2].detail.orEmpty().startsWith("открытых участках"))
+        content.fieldMarks.forEach { mark ->
+            assertTrue(mark.title.length <= 42)
+            assertFalse(mark.title.contains("с воробья"))
+            assertFalse(mark.title.contains("Самая крупная"))
+            assertFalse(mark.title.contains("размером"))
+        }
 
         val song = content.song.orEmpty()
         assertTrue(song.contains("ци-ци-ци-пи") || song.contains("зин-зи-вер"))
