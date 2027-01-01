@@ -1,40 +1,56 @@
 package com.wingmark.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.wingmark.app.catalog.SpeciesPhoto
+import com.wingmark.app.catalog.familyLabelRu
 import com.wingmark.app.catalog.galleryForDisplay
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.Species
+import kotlinx.coroutines.launch
 
 @Composable
 fun SpeciesPhotoGallery(
@@ -154,87 +170,290 @@ fun SpeciesPhotoGallery(
 
     val openIndex = fullscreenIndex
     if (openIndex != null && photos.isNotEmpty()) {
-        Dialog(
-            onDismissRequest = { fullscreenIndex = null },
-            properties =
-                DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    decorFitsSystemWindows = false,
-                ),
+        SpeciesPhotoFullscreen(
+            species = species,
+            photos = photos,
+            initialPage = openIndex,
+            onDismiss = { fullscreenIndex = null },
+        )
+    }
+}
+
+@Composable
+fun SpeciesIdentifierPhotos(
+    species: Species,
+    photos: List<SpeciesPhoto>,
+    loading: Boolean,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val photos = photos.galleryForDisplay()
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    val heroHeight = (screenHeight * 0.42f).coerceIn(260.dp, 380.dp)
+    var fullscreenIndex by remember { mutableStateOf<Int?>(null) }
+    val pagerState = rememberPagerState(pageCount = { photos.size.coerceAtLeast(1) })
+    val scope = rememberCoroutineScope()
+    var fallbackCredit by remember(species.id) { mutableStateOf<SpeciesPhoto?>(null) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(heroHeight),
         ) {
-            val pagerState = rememberPagerState(initialPage = openIndex, pageCount = { photos.size })
+            when {
+                photos.isNotEmpty() -> {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { page ->
+                        GalleryImage(
+                            url = photos[page].galleryUrl(),
+                            contentDescription = species.commonNameRu,
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .clickable { fullscreenIndex = page },
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                }
+                else -> {
+                    SpeciesThumbnail(
+                        species = species,
+                        modifier = Modifier.fillMaxSize(),
+                        shape = SpeciesThumbnailShape.RoundedRect,
+                        contentScale = ContentScale.Crop,
+                        onCreditChange = { fallbackCredit = it },
+                        placeholderSize = 88.dp,
+                        allowRemoteResolve = !loading,
+                    )
+                }
+            }
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(androidx.compose.ui.graphics.Color.Black)
-                        .safeDrawingPadding(),
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Black.copy(alpha = 0.28f),
+                                0.45f to Color.Transparent,
+                                1f to Color.Black.copy(alpha = 0.72f),
+                            ),
+                        ),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(start = 12.dp, top = 8.dp)
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.92f))
+                        .clickable(onClick = onNavigateBack),
+                contentAlignment = Alignment.Center,
             ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                ) { page ->
-                    ZoomableGalleryImage(
-                        url = photos[page].galleryUrl(),
-                        contentDescription = species.commonNameRu,
-                    )
-                }
-                WingmarkText(
-                    text = "${pagerState.currentPage + 1} / ${photos.size}",
-                    style = WingmarkTheme.typography.titleMedium,
-                    color = androidx.compose.ui.graphics.Color.White,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopCenter)
-                            .padding(top = 20.dp),
-                )
-                val fullscreenPhoto = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
-                val fullscreenAuthor = fullscreenPhoto.author.trim()
-                val fullscreenLicense = fullscreenPhoto.license.trim()
-                val fullscreenSource = fullscreenPhoto.sourceName.trim()
-                if (fullscreenAuthor.isNotBlank() || fullscreenLicense.isNotBlank()) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 20.dp)
-                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f))
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        if (fullscreenAuthor.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenAuthor,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                        if (fullscreenLicense.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenLicense,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                        if (fullscreenSource.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenSource,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                    }
-                }
-                com.wingmark.app.ui.components.WingmarkIconButton(
-                    onClick = { fullscreenIndex = null },
-                    icon = WingmarkIcons.Close,
-                    contentDescription = "Закрыть",
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
+                WingmarkIcon(
+                    imageVector = WingmarkIcons.Back,
+                    contentDescription = "Назад",
+                    tint = Color(0xFF1C211C),
+                    modifier = Modifier.size(22.dp),
                 )
             }
+            val currentPhoto =
+                photos.getOrNull(pagerState.currentPage.coerceAtLeast(0)) ?: fallbackCredit
+            Column(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+            ) {
+                WingmarkText(
+                    text = species.commonNameRu,
+                    style = WingmarkTheme.typography.headlineMedium,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                )
+                WingmarkText(
+                    text = "${species.scientificName} · ${familyLabelRu(species.familyRu)}",
+                    style =
+                        WingmarkTheme.typography.bodyMedium.copy(
+                            fontStyle = FontStyle.Italic,
+                        ),
+                    color = Color.White.copy(alpha = 0.92f),
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                val credit =
+                    identifierCreditLine(
+                        photo = currentPhoto,
+                        index = if (photos.isEmpty()) 0 else pagerState.currentPage,
+                        total = photos.size,
+                    )
+                if (credit.isNotBlank()) {
+                    WingmarkText(
+                        text = credit,
+                        style = WingmarkTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.88f),
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
+        }
+        if (photos.size > 1) {
+            LazyRow(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                contentPadding = PaddingValues(horizontal = WingmarkTheme.screenHorizontal),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                itemsIndexed(photos, key = { _, photo -> photo.url }) { index, photo ->
+                    val selected = pagerState.currentPage == index
+                    GalleryImage(
+                        url = photo.previewUrl(),
+                        contentDescription = species.commonNameRu,
+                        modifier =
+                            Modifier
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .then(
+                                    if (selected) {
+                                        Modifier.border(
+                                            width = 2.dp,
+                                            color = WingmarkTheme.colors.primary,
+                                            shape = RoundedCornerShape(16.dp),
+                                        )
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                                .clickable {
+                                    scope.launch { pagerState.animateScrollToPage(index) }
+                                },
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+        }
+    }
+
+    val openIndex = fullscreenIndex
+    if (openIndex != null && photos.isNotEmpty()) {
+        SpeciesPhotoFullscreen(
+            species = species,
+            photos = photos,
+            initialPage = openIndex,
+            onDismiss = { fullscreenIndex = null },
+        )
+    }
+}
+
+@Composable
+private fun SpeciesPhotoFullscreen(
+    species: Species,
+    photos: List<SpeciesPhoto>,
+    initialPage: Int,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+    ) {
+        val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { photos.size })
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .safeDrawingPadding(),
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                ZoomableGalleryImage(
+                    url = photos[page].galleryUrl(),
+                    contentDescription = species.commonNameRu,
+                )
+            }
+            WingmarkText(
+                text = "${pagerState.currentPage + 1} / ${photos.size}",
+                style = WingmarkTheme.typography.titleMedium,
+                color = Color.White,
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 20.dp),
+            )
+            val fullscreenPhoto = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
+            val fullscreenAuthor = fullscreenPhoto.author.trim()
+            val fullscreenLicense = fullscreenPhoto.license.trim()
+            val fullscreenSource = fullscreenPhoto.sourceName.trim()
+            if (fullscreenAuthor.isNotBlank() || fullscreenLicense.isNotBlank()) {
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                            .background(Color.Black.copy(alpha = 0.62f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    if (fullscreenAuthor.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenAuthor,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
+                    }
+                    if (fullscreenLicense.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenLicense,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
+                    }
+                    if (fullscreenSource.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenSource,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
+                    }
+                }
+            }
+            WingmarkIconButton(
+                onClick = onDismiss,
+                icon = WingmarkIcons.Close,
+                contentDescription = "Закрыть",
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp),
+            )
+        }
+    }
+}
+
+private fun identifierCreditLine(
+    photo: SpeciesPhoto?,
+    index: Int,
+    total: Int,
+): String {
+    if (photo == null) return ""
+    return buildString {
+        if (photo.creditLine.isNotBlank()) append(photo.creditLine)
+        if (total > 1) {
+            if (isNotEmpty()) append(" · ")
+            append("${index + 1} / $total")
         }
     }
 }
