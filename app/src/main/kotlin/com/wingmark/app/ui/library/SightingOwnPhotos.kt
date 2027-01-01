@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,12 +31,12 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.wingmark.app.ui.components.WingmarkIcon
-import com.wingmark.app.ui.components.WingmarkIconButton
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkListGroup
 import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkModalSheet
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
+import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.SightingPhoto
@@ -340,7 +341,7 @@ fun SightingOwnPhotoFullscreen(
                         .padding(top = 20.dp),
             )
             val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
-            WingmarkIconButton(
+            FullscreenOverlayIconButton(
                 onClick = { if (!deleting) onDelete(current.id) },
                 icon = WingmarkIcons.Delete,
                 contentDescription = "Удалить фото",
@@ -348,9 +349,8 @@ fun SightingOwnPhotoFullscreen(
                     Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp),
-                tint = Color.White,
             )
-            WingmarkIconButton(
+            FullscreenOverlayIconButton(
                 onClick = onDismiss,
                 icon = WingmarkIcons.Close,
                 contentDescription = "Закрыть",
@@ -358,7 +358,6 @@ fun SightingOwnPhotoFullscreen(
                     Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
-                tint = Color.White,
             )
             Column(
                 modifier =
@@ -385,6 +384,33 @@ fun SightingOwnPhotoFullscreen(
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun FullscreenOverlayIconButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    WingmarkSurface(
+        modifier = modifier.size(44.dp),
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color(0xFF292929),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            WingmarkIcon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
