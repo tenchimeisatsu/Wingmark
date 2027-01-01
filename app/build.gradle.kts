@@ -162,4 +162,5 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.org.json)
+    testImplementation(libs.okhttp.mockwebserver)
 }
