@@ -240,6 +240,14 @@ class SpeciesIdentifierGuideTest {
             )
         assertFalse(marks.any { it.detail == "Основная окраска" })
         assertTrue(marks.any { it.title.contains("щёк") || it.title.contains("Щёк") || it.title.contains("Щеки") })
+        assertFalse(marks.any { it.detail.orEmpty().contains("Низ тела") })
+        assertEquals(marks.mapNotNull { it.detail }.distinct().size, marks.mapNotNull { it.detail }.size)
+        marks.filter { it.title.contains("полос") || it.title.contains("щёк") || it.title.contains("Щёк") }.forEach { mark ->
+            val detail = mark.detail ?: return@forEach
+            assertTrue(
+                detail.contains("клюв") || detail.contains("глаз") || detail.contains("щек") || detail.contains("щёк"),
+            )
+        }
         assertTrue(
             SpeciesIllustrationSource.leadNamesThisSpecies(
                 liveRussetSparrowArticle(),

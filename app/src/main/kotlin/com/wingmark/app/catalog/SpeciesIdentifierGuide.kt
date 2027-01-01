@@ -187,10 +187,22 @@ object SpeciesIdentifierGuide {
                 .sortedBy { it.priority }
                 .distinctBy { it.noun }
         val strongHead = ranked.any { it.noun == "шапочка" || it.noun == "галстук" }
+        val uniqueDetails = HashSet<String>()
         return ranked
             .filterNot { strongHead && it.noun == "голова" }
             .filterNot { mark -> mark.noun in DETAIL_REQUIRED && mark.mark.detail.isNullOrBlank() }
-            .map { it.mark }
+            .map { parsed ->
+                val detail = parsed.mark.detail
+                if (detail != null && !uniqueDetails.add(detail.lowercase())) {
+                    parsed.mark.copy(detail = null)
+                } else {
+                    parsed.mark
+                }
+            }
+            .filterNot { mark ->
+                mark.detail.isNullOrBlank() &&
+                    FEATURES.any { cue -> cue.noun in DETAIL_REQUIRED && mark.title.lowercase().contains(cue.noun) }
+            }
             .take(MAX_APPEARANCE_MARKS)
     }
 
@@ -247,20 +259,7 @@ object SpeciesIdentifierGuide {
         featureDetail(sentence, feature)?.let(detailParts::add)
         var consumedNext = false
         val follow = next?.trim()?.trimEnd('.')
-        if (!follow.isNullOrBlank() &&
-            follow.length <= SHORT_DETAIL &&
-            !isSizeRelated(follow) &&
-            !isJuvenileSentence(follow) &&
-            !isNegationText(follow) &&
-            FEATURES.none { cue -> cue.needles.any { follow.lowercase().contains(it) } && cue.noun != feature.noun }
-        ) {
-            detailParts += follow.replaceFirstChar { it.lowercase() }
-            consumedNext = true
-        } else if (!follow.isNullOrBlank() &&
-            follow.length <= SHORT_DETAIL &&
-            !isJuvenileSentence(follow) &&
-            follow.lowercase().let { text -> text.contains("щёк") || text.contains("щек") }
-        ) {
+        if (!follow.isNullOrBlank() && followExplainsFeature(follow, feature)) {
             detailParts += follow.replaceFirstChar { it.lowercase() }
             consumedNext = true
         }
@@ -356,7 +355,44 @@ object SpeciesIdentifierGuide {
                     isReadableDetail(detail) &&
                     !detailStartsWithOtherBodyPart(detail, feature)
             }
-        return phrase?.let(::nominativeInstrumental)?.let(::readablePhrase)
+        phrase?.let(::nominativeInstrumental)?.let(::readablePhrase)?.let { return it }
+        return detailBetweenFeatureAndColor(sentence, feature)
+    }
+
+    private fun followExplainsFeature(
+        follow: String,
+        feature: FeatureCue,
+    ): Boolean {
+        if (follow.length > SHORT_DETAIL) return false
+        if (isSizeRelated(follow) || isJuvenileSentence(follow) || isNegationText(follow)) return false
+        val key = follow.lowercase()
+        if (feature.needles.any { key.contains(it) }) return true
+        return (feature.noun == "шапочка" || feature.noun == "голова") &&
+            (key.contains("щёк") || key.contains("щек"))
+    }
+
+    private fun detailBetweenFeatureAndColor(
+        sentence: String,
+        feature: FeatureCue,
+    ): String? {
+        val key = sentence.lowercase()
+        val featureAt =
+            feature.needles.mapNotNull { needle -> key.indexOf(needle).takeIf { it >= 0 } }.minOrNull()
+                ?: return null
+        val color = colorForFeature(sentence, feature) ?: return null
+        val colorAt = colorIndex(key, color) ?: return null
+        if (colorAt <= featureAt) return null
+        val between =
+            sentence
+                .substring(featureAt, colorAt)
+                .substringAfter(' ', missingDelimiterValue = "")
+                .trim()
+                .trimEnd('.', ',')
+        return between.takeIf { detail ->
+            detail.length in 8..MAX_DETAIL &&
+                isReadableDetail(detail) &&
+                !detailStartsWithOtherBodyPart(detail, feature)
+        }?.let(::readablePhrase)
     }
 
     private fun compactHabitatTitle(label: String): String =
