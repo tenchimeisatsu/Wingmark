@@ -66,12 +66,18 @@ object SpeciesIdentifierGuide {
         article: SpeciesReferenceArticle?,
     ): List<SpeciesFieldMark> {
         val marks = ArrayList<SpeciesFieldMark>()
-        marks += appearanceMarks(article)
-        habitatMark(traits, article)?.let(marks::add)
-        if (marks.isEmpty()) {
-            catalogFallbackMarks(traits).forEach(marks::add)
+        val appearance = appearanceMarks(article)
+        marks += appearance
+        if (appearance.isEmpty()) {
+            catalogColorMark(traits)?.let(marks::add)
         }
-        return marks.take(MAX_MARKS)
+        habitatMark(traits, article)?.let(marks::add)
+        return marks
+            .filterNot { mark ->
+                isCatalogTemplateDescription(mark.title) ||
+                    isCatalogTemplateDescription(mark.detail.orEmpty())
+            }
+            .take(MAX_MARKS)
     }
 
     internal fun songText(article: SpeciesReferenceArticle?): String? {
@@ -122,7 +128,9 @@ object SpeciesIdentifierGuide {
         val body = sectionBody(article, ::isAppearanceTitle) ?: return emptyList()
         val sentences =
             splitSentences(body).filterNot { sentence ->
-                isGenericAppearance(sentence) || isSizeMeasurement(sentence)
+                isGenericAppearance(sentence) ||
+                    isSizeMeasurement(sentence) ||
+                    isCatalogTemplateDescription(sentence)
             }
         if (sentences.isEmpty()) return emptyList()
         val distinctive = sentences.filter(::isDistinctiveAppearance)
@@ -152,6 +160,7 @@ object SpeciesIdentifierGuide {
         val wikiHabitat =
             sectionBody(article, ::isHabitatTitle)
                 ?.let { splitSentences(it).firstOrNull() }
+                ?.takeUnless(::isCatalogTemplateDescription)
                 ?.let { SpeciesFieldGuide.takeSentences(it, 2, 180) }
                 ?.takeIf { it.isNotBlank() }
         return when {
@@ -165,13 +174,11 @@ object SpeciesIdentifierGuide {
         }
     }
 
-    private fun catalogFallbackMarks(traits: Map<String, Set<String>>): List<SpeciesFieldMark> {
-        val marks = ArrayList<SpeciesFieldMark>()
-        SpeciesTraitLabels.colors(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.COLOR_KEY))
-            ?.let { colors ->
-                marks += SpeciesFieldMark(title = colors, detail = "Основная окраска")
-            }
-        return marks
+    private fun catalogColorMark(traits: Map<String, Set<String>>): SpeciesFieldMark? {
+        val colors =
+            SpeciesTraitLabels.colors(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.COLOR_KEY))
+                ?: return null
+        return SpeciesFieldMark(title = colors, detail = "Основная окраска")
     }
 
     private fun wikiCorpus(article: SpeciesReferenceArticle?): String {

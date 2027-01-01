@@ -80,6 +80,49 @@ class SpeciesIdentifierGuideTest {
         assertNull(content.song)
     }
 
+    @Test
+    fun catalogTemplate_isNotUsedAsFieldMarks() {
+        val templates =
+            listOf(
+                "Большая синица (Parus major) — Синицевые. Гнездится в России. Птица очень мелкая. Держится: лес и города и посёлки. Основная окраска зелёная и жёлтая. Клюв: тонкий.",
+                "Беркут (Aquila chrysaetos) — Ястребиные. Гнездится в России. Птица крупная, с орла. Держится: лес и поля. Основная окраска бурая. Клюв: крючковатый.",
+                "Авдотка (Burhinus oedicnemus) — Авдотковые. Гнездится в России. Птица размером с ворону. Держится: болота, водоёмы и поля. Основная окраска серая. Клюв: средний.",
+            )
+        templates.forEach { template ->
+            assertTrue(isCatalogTemplateDescription(template))
+            assertNull(handbookBlurb(template))
+        }
+
+        val withoutTraitsOrWiki =
+            SpeciesIdentifierGuide.build(
+                species = greatTit(),
+                traits = emptyMap(),
+                article = null,
+            )
+        assertTrue(withoutTraitsOrWiki.fieldMarks.isEmpty())
+        assertFalse(
+            withoutTraitsOrWiki.fieldMarks.any { mark ->
+                mark.title.contains("Птица") || mark.detail.orEmpty().contains("Держится:")
+            },
+        )
+
+        val fromTraits =
+            SpeciesIdentifierGuide.build(
+                species = greatTit(),
+                traits = greatTitTraits(),
+                article = null,
+            )
+        assertTrue(fromTraits.fieldMarks.isNotEmpty())
+        fromTraits.fieldMarks.forEach { mark ->
+            assertFalse(mark.title.contains("Птица очень мелкая"))
+            assertFalse(mark.title.contains("Птица крупная"))
+            assertFalse(mark.title.contains("Держится:"))
+            assertFalse(mark.detail.orEmpty().contains("Держится:"))
+        }
+        assertTrue(fromTraits.fieldMarks.any { it.title.contains("Лес") || it.title.contains("Город") })
+        assertTrue(fromTraits.fieldMarks.any { it.title.contains("Зелёный") || it.title.contains("Жёлтый") })
+    }
+
     private fun greatTit(): Species =
         Species(
             id = "gretit1",
