@@ -848,7 +848,7 @@ fun PlaceMapPickerScreen(
                 fillMaxWidth = false,
             )
             WingmarkPrimaryButton(
-                text = "Выбрать точку",
+                text = "Выбрать",
                 onClick = { onPick(centerLat, centerLon) },
                 modifier = Modifier.weight(1f),
                 fillMaxWidth = false,
