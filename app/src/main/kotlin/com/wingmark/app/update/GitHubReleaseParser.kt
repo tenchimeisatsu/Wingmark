@@ -60,6 +60,6 @@ object GitHubReleaseParser {
         return hex.takeIf { it.length == 64 && it.all { char -> char in HEX } }
     }
 
-    private const val PREFERRED_APK_NAME = "wingmark-release.apk"
+    internal const val PREFERRED_APK_NAME = "wingmark-release.apk"
     private val HEX = ('0'..'9') + ('a'..'f')
 }
