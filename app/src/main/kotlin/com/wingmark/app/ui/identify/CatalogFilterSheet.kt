@@ -63,101 +63,108 @@ fun CatalogFilterSheet(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(max = 640.dp)
-                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = WingmarkTheme.screenHorizontal)
                     .padding(bottom = 16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                WingmarkText(
-                    text = "Фильтры",
-                    style = WingmarkTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                if (filter.isActive) {
-                    WingmarkTextButton(
-                        text = "Сбросить",
-                        onClick = onClearFilters,
-                    )
-                }
-            }
             Column(
-                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
             ) {
-                FilterChipGroup(
-                    title = "Размер",
-                    values = options.sizes,
-                    selected = filter.sizes,
-                    label = { SpeciesTraitLabels.sizeLabel(it) ?: it },
-                    onToggle = onToggleSize,
-                )
-                FilterChipGroup(
-                    title = "Место",
-                    values = options.habitats,
-                    selected = filter.habitats,
-                    label = { SpeciesTraitLabels.habitatLabel(it) ?: it },
-                    onToggle = onToggleHabitat,
-                )
-                FilterChipGroup(
-                    title = "Окраска",
-                    values = options.colors,
-                    selected = filter.colors,
-                    label = { SpeciesTraitLabels.colorLabel(it) ?: it },
-                    onToggle = onToggleColor,
-                )
-                FilterChipGroup(
-                    title = "Клюв",
-                    values = options.beaks,
-                    selected = filter.beaks,
-                    label = { SpeciesTraitLabels.beakLabel(it) ?: it },
-                    onToggle = onToggleBeak,
-                )
-                FilterChipGroup(
-                    title = "Статус в России",
-                    values = options.breedingStatuses,
-                    selected = filter.breedingStatuses,
-                    label = SpeciesTraitLabels::breedingStatus,
-                    onToggle = onToggleBreedingStatus,
-                )
-                if (options.families.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WingmarkText(
-                            text = "Семейство",
-                            style = WingmarkTheme.typography.labelLarge,
-                            color = WingmarkTheme.colors.primary,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    WingmarkText(
+                        text = "Фильтры",
+                        style = WingmarkTheme.typography.headlineSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (filter.isActive) {
+                        WingmarkTextButton(
+                            text = "Сбросить",
+                            onClick = onClearFilters,
                         )
-                        WingmarkTextField(
-                            value = familyQuery,
-                            onValueChange = { familyQuery = it },
-                            placeholder = "Семейство",
-                            leadingIcon = {
-                                WingmarkIcon(
-                                    imageVector = WingmarkIcons.Search,
-                                    contentDescription = null,
-                                )
-                            },
-                        )
-                        visibleFamilies.forEach { family ->
-                            val selected = family in filter.families
-                            WingmarkListRow(
-                                headline = family,
-                                onClick = { onToggleFamily(family) },
-                                trailing =
-                                    if (selected) {
-                                        {
-                                            WingmarkIcon(
-                                                imageVector = WingmarkIcons.Check,
-                                                contentDescription = "Выбрано",
-                                                tint = WingmarkTheme.colors.primary,
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    },
+                    }
+                }
+                Column(
+                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    FilterChipGroup(
+                        title = "Размер",
+                        values = options.sizes,
+                        selected = filter.sizes,
+                        label = { SpeciesTraitLabels.sizeLabel(it) ?: it },
+                        onToggle = onToggleSize,
+                    )
+                    FilterChipGroup(
+                        title = "Место",
+                        values = options.habitats,
+                        selected = filter.habitats,
+                        label = { SpeciesTraitLabels.habitatLabel(it) ?: it },
+                        onToggle = onToggleHabitat,
+                    )
+                    FilterChipGroup(
+                        title = "Окраска",
+                        values = options.colors,
+                        selected = filter.colors,
+                        label = { SpeciesTraitLabels.colorLabel(it) ?: it },
+                        onToggle = onToggleColor,
+                    )
+                    FilterChipGroup(
+                        title = "Клюв",
+                        values = options.beaks,
+                        selected = filter.beaks,
+                        label = { SpeciesTraitLabels.beakLabel(it) ?: it },
+                        onToggle = onToggleBeak,
+                    )
+                    FilterChipGroup(
+                        title = "Статус в России",
+                        values = options.breedingStatuses,
+                        selected = filter.breedingStatuses,
+                        label = SpeciesTraitLabels::breedingStatus,
+                        onToggle = onToggleBreedingStatus,
+                    )
+                    if (options.families.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            WingmarkText(
+                                text = "Семейство",
+                                style = WingmarkTheme.typography.labelLarge,
+                                color = WingmarkTheme.colors.primary,
                             )
+                            WingmarkTextField(
+                                value = familyQuery,
+                                onValueChange = { familyQuery = it },
+                                placeholder = "Семейство",
+                                leadingIcon = {
+                                    WingmarkIcon(
+                                        imageVector = WingmarkIcons.Search,
+                                        contentDescription = null,
+                                        tint = WingmarkTheme.colors.onSurfaceVariant,
+                                    )
+                                },
+                            )
+                            visibleFamilies.forEach { family ->
+                                val selected = family in filter.families
+                                WingmarkListRow(
+                                    headline = family,
+                                    onClick = { onToggleFamily(family) },
+                                    trailing =
+                                        if (selected) {
+                                            {
+                                                WingmarkIcon(
+                                                    imageVector = WingmarkIcons.Check,
+                                                    contentDescription = "Выбрано",
+                                                    tint = WingmarkTheme.colors.primary,
+                                                )
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                )
+                            }
                         }
                     }
                 }
