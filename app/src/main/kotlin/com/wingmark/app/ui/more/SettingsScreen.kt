@@ -69,7 +69,7 @@ fun SettingsContent(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(WingmarkTheme.screenHorizontal),
+                    .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             WingmarkListGroup(modifier = Modifier.fillMaxWidth()) {
@@ -77,6 +77,7 @@ fun SettingsContent(
                     WingmarkText(
                         text = "Цветовая схема",
                         style = WingmarkTheme.typography.titleMedium,
+                        color = WingmarkTheme.colors.onSurface,
                     )
                     ThemePalette.entries.forEach { palette ->
                         PaletteChoiceRow(
@@ -92,6 +93,7 @@ fun SettingsContent(
                     WingmarkText(
                         text = "Тема",
                         style = WingmarkTheme.typography.titleMedium,
+                        color = WingmarkTheme.colors.onSurface,
                     )
                     WingmarkSegmentedControl(
                         options = listOf(

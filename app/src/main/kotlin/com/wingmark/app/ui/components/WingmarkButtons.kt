@@ -32,8 +32,8 @@ fun WingmarkPrimaryButton(
     enabled: Boolean = true,
     fillMaxWidth: Boolean = true,
     loading: Boolean = false,
-    containerColor: Color = WingmarkTheme.colors.primary,
-    contentColor: Color = WingmarkTheme.colors.onPrimary,
+    containerColor: Color = WingmarkTheme.colors.tertiary,
+    contentColor: Color = WingmarkTheme.colors.onTertiary,
 ) {
     WingmarkActionButton(
         onClick = onClick,
@@ -84,13 +84,13 @@ fun WingmarkSecondaryButton(
         enabled = enabled,
         fillMaxWidth = fillMaxWidth,
         containerColor = WingmarkTheme.colors.surface,
-        contentColor = WingmarkTheme.colors.onSurface,
+        contentColor = WingmarkTheme.colors.primary,
         borderColor = WingmarkTheme.colors.outlineVariant,
     ) {
         WingmarkText(
             text = text,
             style = WingmarkTheme.typography.titleMedium,
-            color = if (enabled) WingmarkTheme.colors.onSurface else WingmarkTheme.colors.onSurface.copy(alpha = 0.38f),
+            color = if (enabled) WingmarkTheme.colors.primary else WingmarkTheme.colors.primary.copy(alpha = 0.38f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             softWrap = false,
@@ -112,8 +112,8 @@ fun WingmarkTonalButton(
         modifier = modifier,
         enabled = enabled,
         fillMaxWidth = fillMaxWidth,
-        containerColor = WingmarkTheme.colors.secondaryContainer,
-        contentColor = WingmarkTheme.colors.onSecondaryContainer,
+        containerColor = WingmarkTheme.colors.primaryContainer,
+        contentColor = WingmarkTheme.colors.onPrimaryContainer,
         borderColor = null,
     ) {
         WingmarkText(
@@ -121,9 +121,9 @@ fun WingmarkTonalButton(
             style = WingmarkTheme.typography.titleMedium,
             color =
                 if (enabled) {
-                    WingmarkTheme.colors.onSecondaryContainer
+                    WingmarkTheme.colors.onPrimaryContainer
                 } else {
-                    WingmarkTheme.colors.onSecondaryContainer.copy(alpha = 0.38f)
+                    WingmarkTheme.colors.onPrimaryContainer.copy(alpha = 0.38f)
                 },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

@@ -98,6 +98,14 @@ private fun MoreMenuRow(
         headline = title,
         supporting = subtitle,
         onClick = onClick,
+        trailing = {
+            WingmarkIcon(
+                imageVector = WingmarkIcons.Chevron,
+                contentDescription = null,
+                tint = WingmarkTheme.colors.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        },
         leading = {
             WingmarkSurface(
                 modifier = Modifier.size(WingmarkDimens.iconAvatarSize),

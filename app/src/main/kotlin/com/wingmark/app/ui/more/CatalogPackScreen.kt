@@ -19,6 +19,7 @@ import com.wingmark.app.catalog.CatalogPackException
 import com.wingmark.app.domain.repository.CatalogPackStatus
 import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.WingmarkDialog
+import com.wingmark.app.ui.components.WingmarkListGroup
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -76,54 +77,69 @@ fun CatalogPackScreen(
                 Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
+                    .padding(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CatalogStatusSection(status = status)
+            WingmarkListGroup {
+                Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                    CatalogStatusSection(status = status)
+                }
+            }
 
             if (status.downloadInProgress) {
-                CatalogLoadStatus(
-                    stage = status.downloadStage,
-                    detail = status.downloadDetail,
-                    progress = status.downloadProgress,
-                )
-                WingmarkText(
-                    text = "Можно перейти на другой экран: загрузка не остановится.",
-                    style = WingmarkTheme.typography.bodySmall,
-                    color = WingmarkTheme.colors.onSurfaceVariant,
-                )
-                WingmarkSecondaryButton(
-                    text = "Остановить загрузку",
-                    onClick = viewModel::cancelDownload,
-                )
+                Column(
+                    modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CatalogLoadStatus(
+                        stage = status.downloadStage,
+                        detail = status.downloadDetail,
+                        progress = status.downloadProgress,
+                    )
+                    WingmarkText(
+                        text = "Можно перейти на другой экран: загрузка не остановится.",
+                        style = WingmarkTheme.typography.bodySmall,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                    )
+                    WingmarkSecondaryButton(
+                        text = "Остановить загрузку",
+                        onClick = viewModel::cancelDownload,
+                    )
+                }
             }
 
             if (!status.downloadInProgress) {
-                WingmarkPrimaryButton(
-                    text =
-                        when {
-                            status.illustrationCount > 0 -> "Обновить фотографии"
-                            else -> "Скачать фотографии"
+                Column(
+                    modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    WingmarkPrimaryButton(
+                        text =
+                            when {
+                                status.illustrationCount > 0 -> "Обновить фотографии"
+                                else -> "Скачать фотографии"
+                            },
+                        onClick = {
+                            if (status.illustrationCount > 0) {
+                                showUpdateDialog = true
+                            } else {
+                                viewModel.downloadPack()
+                            }
                         },
-                    onClick = {
-                        if (status.illustrationCount > 0) {
-                            showUpdateDialog = true
-                        } else {
-                            viewModel.downloadPack()
-                        }
-                    },
-                )
-                WingmarkText(
-                    text = "Список видов уже в приложении. Фотографии лучше скачивать по Wi‑Fi.",
-                    style = WingmarkTheme.typography.bodySmall,
-                    color = WingmarkTheme.colors.onSurfaceVariant,
-                )
+                    )
+                    WingmarkText(
+                        text = "Список видов уже в приложении. Фотографии лучше скачивать по Wi‑Fi.",
+                        style = WingmarkTheme.typography.bodySmall,
+                        color = WingmarkTheme.colors.onSurfaceVariant,
+                    )
+                }
             }
 
             if (status.illustrationCount > 0 && !status.downloadInProgress) {
                 WingmarkSecondaryButton(
                     text = "Удалить фотографии",
                     onClick = { showDeleteDialog = true },
+                    modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal),
                 )
             }
         }

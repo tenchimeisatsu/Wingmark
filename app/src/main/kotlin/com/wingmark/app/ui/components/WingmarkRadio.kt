@@ -54,18 +54,14 @@ fun WingmarkRadioRow(
         modifier = modifier.fillMaxWidth(),
         onClick = onClick,
         shape = WingmarkTheme.shapes.large,
-        color =
-            if (selected) {
-                WingmarkTheme.colors.primaryContainer.copy(alpha = 0.45f)
-            } else {
-                WingmarkTheme.colors.surface
-            },
+        color = WingmarkTheme.colors.surface,
         borderColor =
             if (selected) {
-                WingmarkTheme.colors.primary.copy(alpha = 0.4f)
+                WingmarkTheme.colors.primary
             } else {
                 WingmarkTheme.colors.outlineVariant
             },
+        borderWidth = if (selected) 2.dp else 1.dp,
     ) {
         Row(
             modifier =

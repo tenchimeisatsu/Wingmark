@@ -8,6 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wingmark.app.ui.components.WingmarkListGroup
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.theme.WingmarkTheme
@@ -28,23 +29,27 @@ fun PrivacyScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 16.dp),
+                    .padding(vertical = 16.dp),
         ) {
-            PrivacyParagraph(
-                "Журнал, записи пения и настройки хранятся на этом телефоне. Аккаунта нет. Сервера Wingmark нет.",
-            )
-            PrivacyParagraph(
-                "Если есть сеть, запись пения уходит на сервис WildEcho только для подсказки вида. Координаты встречи могут уйти в Nominatim, чтобы получить название места, и в Open-Meteo, чтобы получить погоду.",
-            )
-            PrivacyParagraph(
-                "Карта загружает тайлы OpenStreetMap. Справка и фотографии видов запрашиваются у Wikipedia, Wikimedia и iNaturalist. Эти сервисы могут видеть IP-адрес устройства.",
-            )
-            PrivacyParagraph(
-                "Системное облачное копирование журнала выключено. Чтобы перенести записи, сохраните файл .wingmark.zip в разделе «Ещё».",
-            )
-            PrivacyParagraph(
-                "Удалить данные можно, удалив встречу или само приложение.",
-            )
+            WingmarkListGroup {
+                Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp)) {
+                    PrivacyParagraph(
+                        "Журнал, записи пения и настройки хранятся на этом телефоне. Аккаунта нет. Сервера Wingmark нет.",
+                    )
+                    PrivacyParagraph(
+                        "Если есть сеть, запись пения уходит на сервис WildEcho только для подсказки вида. Координаты встречи могут уйти в Nominatim, чтобы получить название места, и в Open-Meteo, чтобы получить погоду.",
+                    )
+                    PrivacyParagraph(
+                        "Карта загружает тайлы OpenStreetMap. Справка и фотографии видов запрашиваются у Wikipedia, Wikimedia и iNaturalist. Эти сервисы могут видеть IP-адрес устройства.",
+                    )
+                    PrivacyParagraph(
+                        "Системное облачное копирование журнала выключено. Чтобы перенести записи, сохраните файл .wingmark.zip в разделе «Ещё».",
+                    )
+                    PrivacyParagraph(
+                        "Удалить данные можно, удалив встречу или само приложение.",
+                    )
+                }
+            }
         }
     }
 }

@@ -153,10 +153,6 @@ fun WingmarkNavHost(
                             navController.navigate(Routes.MANUAL_WIZARD)
                         },
                         onNavigateToCatalog = { openCatalogTab() },
-                        onSightingClick = { sightingId ->
-                            navController.navigate(Routes.sightingDetail(sightingId))
-                        },
-                        onSpeciesClick = { speciesId -> openSpecies(speciesId) },
                     )
                 }
                 composable(Routes.MANUAL_WIZARD) {

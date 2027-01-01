@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
+import com.wingmark.app.ui.components.WingmarkGroupedListItem
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkScreenHeader
@@ -79,7 +80,7 @@ fun SpeciesSearchContent(
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = WingmarkTheme.screenHorizontal),
-                    placeholder = "Синица, Parus или Синицевые",
+                    placeholder = "Найдите птицу по названию, научному названию или семейству",
                     leadingIcon = {
                         WingmarkIcon(
                             imageVector = WingmarkIcons.Search,
@@ -136,15 +137,20 @@ fun SpeciesSearchContent(
                     }
                 }
                 else -> {
-                    items(species, key = { it.id }) { item ->
-                        SpeciesRow(
-                            speciesId = item.id,
-                            thumbnailAsset = item.thumbnailAsset,
-                            commonNameRu = item.commonNameRu,
-                            scientificName = item.scientificName,
-                            onClick = { onSpeciesClick(item.id) },
-                            modifier = Modifier.padding(horizontal = 8.dp),
-                        )
+                    itemsIndexed(species, key = { _, item -> item.id }) { index, item ->
+                        WingmarkGroupedListItem(
+                            index = index,
+                            lastIndex = species.lastIndex,
+                            modifier = Modifier.padding(top = if (index == 0) 12.dp else 0.dp),
+                        ) {
+                            SpeciesRow(
+                                speciesId = item.id,
+                                thumbnailAsset = item.thumbnailAsset,
+                                commonNameRu = item.commonNameRu,
+                                scientificName = item.scientificName,
+                                onClick = { onSpeciesClick(item.id) },
+                            )
+                        }
                     }
                 }
             }

@@ -77,17 +77,17 @@ private fun scheme(
 private val FieldPalette =
     WingmarkPaletteColors(
         light = scheme(
-            primary = Color(0xFF1F6B4A), onPrimary = Color.White,
-            primaryContainer = Color(0xFFD5EBDD), onPrimaryContainer = Color(0xFF0C2A1C),
+            primary = Color(0xFF1E5A43), onPrimary = Color.White,
+            primaryContainer = Color(0xFFE4EFE8), onPrimaryContainer = Color(0xFF1E5A43),
             secondary = Color(0xFF5C6B4A), onSecondary = Color.White,
-            secondaryContainer = Color(0xFFE4E8D6), onSecondaryContainer = Color(0xFF1C2414),
-            tertiary = Color(0xFFC4843A), onTertiary = Color.White,
+            secondaryContainer = Color(0xFFE4EFE8), onSecondaryContainer = Color(0xFF1E5A43),
+            tertiary = Color(0xFFC9843B), onTertiary = Color.White,
             tertiaryContainer = Color(0xFFF3E2C4), onTertiaryContainer = Color(0xFF3A2A10),
-            background = Color(0xFFF6F1E7), surface = Color(0xFFFFFBF4),
-            surfaceLow = Color(0xFFF3EBDD), surfaceMid = Color(0xFFEBE2D2),
-            surfaceHigh = Color(0xFFE3D8C6), surfaceHighest = Color(0xFFD9CDB8),
-            onSurface = Color(0xFF1C211C), onSurfaceVariant = Color(0xFF4E574F),
-            outline = Color(0xFF7A847A), outlineVariant = Color(0xFFD0C6B6),
+            background = Color(0xFFF3EEE4), surface = Color(0xFFFFFDF8),
+            surfaceLow = Color(0xFFF3EEE4), surfaceMid = Color(0xFFEBE4D6),
+            surfaceHigh = Color(0xFFE4DCCE), surfaceHighest = Color(0xFFD9D0C0),
+            onSurface = Color(0xFF1C241F), onSurfaceVariant = Color(0xFF4E574F),
+            outline = Color(0xFF7A847A), outlineVariant = Color(0xFFD8D0C2),
         ),
         dark = scheme(
             primary = Color(0xFF8ED4B0), onPrimary = Color(0xFF003824),
@@ -103,7 +103,7 @@ private val FieldPalette =
             outline = Color(0xFF9AA69A), outlineVariant = Color(0xFF4A564C),
             error = Color(0xFFFFB4AB), onError = Color(0xFF690005),
         ),
-        waveformLight = Color(0xFFE4F3EA),
+        waveformLight = Color(0xFFE4EFE8),
         waveformDark = Color(0xFF1A2A22),
     )
 

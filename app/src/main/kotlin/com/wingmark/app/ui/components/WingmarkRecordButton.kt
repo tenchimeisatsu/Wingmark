@@ -26,7 +26,7 @@ fun WingmarkRecordButton(
         if (recording) {
             RecordingContainerColor
         } else {
-            WingmarkTheme.colors.primary
+            WingmarkTheme.colors.tertiary
         }
     val iconTint =
         if (recording) {

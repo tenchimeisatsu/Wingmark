@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,6 +19,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
+import com.wingmark.app.ui.components.WingmarkGroupedListItem
 import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkSectionLabel
 import com.wingmark.app.ui.components.WingmarkSegmentedControl
@@ -167,7 +168,7 @@ private fun SightingFeed(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
-            items(rows, key = { it.sighting.id }) { item ->
+            itemsIndexed(rows, key = { _, item -> item.sighting.id }) { index, item ->
                 val species = item.species
                 val time = journalTimeFormatter.format(Instant.ofEpochMilli(item.sighting.observedAtEpoch))
                 val place =
@@ -178,15 +179,19 @@ private fun SightingFeed(
                         com.wingmark.core.model.IdSource.BIRDNET -> "по пению"
                         com.wingmark.core.model.IdSource.MANUAL -> "вручную"
                     }
-                SpeciesRow(
-                    speciesId = item.sighting.speciesId,
-                    thumbnailAsset = species?.thumbnailAsset,
-                    commonNameRu = species?.commonNameRu ?: "Вид",
-                    scientificName = species?.scientificName.orEmpty(),
-                    metaLine = listOfNotNull(time, place, source, note).joinToString(" · "),
-                    onClick = { onSightingClick(item.sighting.id) },
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
+                WingmarkGroupedListItem(
+                    index = index,
+                    lastIndex = rows.lastIndex,
+                ) {
+                    SpeciesRow(
+                        speciesId = item.sighting.speciesId,
+                        thumbnailAsset = species?.thumbnailAsset,
+                        commonNameRu = species?.commonNameRu ?: "Вид",
+                        scientificName = species?.scientificName.orEmpty(),
+                        metaLine = listOfNotNull(time, place, source, note).joinToString(" · "),
+                        onClick = { onSightingClick(item.sighting.id) },
+                    )
+                }
             }
         }
     }
@@ -222,13 +227,17 @@ private fun LifeListPane(
         item(key = "journal-header") {
             JournalHeader(subtitle = subtitle, mode = mode, onModeChange = onModeChange)
         }
-        items(entries, key = { it.species.id }) { entry ->
-            SpeciesRow(
-                species = entry.species,
-                metaLine = formatLifeListMeta(entry),
-                onClick = { onSpeciesClick(entry.species.id) },
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
+        itemsIndexed(entries, key = { _, entry -> entry.species.id }) { index, entry ->
+            WingmarkGroupedListItem(
+                index = index,
+                lastIndex = entries.lastIndex,
+            ) {
+                SpeciesRow(
+                    species = entry.species,
+                    metaLine = formatLifeListMeta(entry),
+                    onClick = { onSpeciesClick(entry.species.id) },
+                )
+            }
         }
     }
 }

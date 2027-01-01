@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,15 +57,7 @@ fun WingmarkIdentifyHero(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .background(
-                                Brush.linearGradient(
-                                    colors =
-                                        listOf(
-                                            WingmarkTheme.colors.primary,
-                                            WingmarkTheme.colors.tertiary,
-                                        ),
-                                ),
-                            )
+                            .background(WingmarkTheme.colors.primary)
                             .padding(horizontal = 22.dp, vertical = 24.dp),
                 ) {
                     IdentifyHeroRecordRow(
