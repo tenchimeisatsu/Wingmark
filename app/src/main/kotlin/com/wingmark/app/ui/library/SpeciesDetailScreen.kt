@@ -98,6 +98,7 @@ fun SpeciesDetailScreen(
 ) {
     val species by viewModel.species.collectAsStateWithLifecycle()
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
+    val photosOnly = viewModel.photosOnly
     val mapViewState by viewModel.mapViewState.collectAsStateWithLifecycle()
     val photos by viewModel.photos.collectAsStateWithLifecycle()
     val photosLoading by viewModel.photosLoading.collectAsStateWithLifecycle()
@@ -108,6 +109,7 @@ fun SpeciesDetailScreen(
     SpeciesDetailContent(
         species = species,
         sightings = sightings,
+        photosOnly = photosOnly,
         photos = photos,
         photosLoading = photosLoading,
         article = article,
@@ -126,6 +128,7 @@ fun SpeciesDetailScreen(
 fun SpeciesDetailContent(
     species: Species?,
     sightings: List<Sighting>,
+    photosOnly: Boolean = false,
     photos: List<SpeciesPhoto>,
     photosLoading: Boolean,
     article: SpeciesReferenceArticle?,
@@ -304,10 +307,13 @@ fun SpeciesDetailContent(
                     ) {
                         WingmarkText(
                             text =
-                                if (sightings.isEmpty()) {
-                                    "Встреч пока нет"
-                                } else {
-                                    "${sightings.size} ${sightingWord(sightings.size)} этого вида"
+                                when {
+                                    photosOnly && sightings.isEmpty() -> "Встреч с фото пока нет"
+                                    photosOnly ->
+                                        "${sightings.size} ${sightingWord(sightings.size)} с фото"
+                                    sightings.isEmpty() -> "Встреч пока нет"
+                                    else ->
+                                        "${sightings.size} ${sightingWord(sightings.size)} этого вида"
                                 },
                             style = WingmarkTheme.typography.titleMedium,
                         )
@@ -316,7 +322,12 @@ fun SpeciesDetailContent(
                 if (sightings.isEmpty()) {
                     item {
                         WingmarkText(
-                            text = "Запишите встречу — она появится здесь и в журнале.",
+                            text =
+                                if (photosOnly) {
+                                    "У встреч этого вида пока нет своих фото."
+                                } else {
+                                    "Запишите встречу — она появится здесь и в журнале."
+                                },
                             style = WingmarkTheme.typography.bodyMedium,
                             color = WingmarkTheme.colors.onSurfaceVariant,
                             modifier =
@@ -327,7 +338,10 @@ fun SpeciesDetailContent(
                         )
                     }
                 } else {
-                    items(sightings.take(3), key = { it.id }) { sighting ->
+                    items(
+                        if (photosOnly) sightings else sightings.take(3),
+                        key = { it.id },
+                    ) { sighting ->
                         SpeciesSightingCard(
                             sighting = sighting,
                             onClick = { onSightingClick(sighting.id) },
@@ -338,7 +352,7 @@ fun SpeciesDetailContent(
                                 ),
                         )
                     }
-                    if (sightings.size > 3) {
+                    if (!photosOnly && sightings.size > 3) {
                         item {
                             WingmarkText(
                                 text = "Ещё ${sightings.size - 3} ${sightingWord(sightings.size - 3)}",

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,10 +34,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.SpeciesThumbnail
 import com.wingmark.app.ui.components.WingmarkDatePickerDialog
+import com.wingmark.app.ui.components.WingmarkDialog
+import com.wingmark.app.ui.components.WingmarkInfoDialog
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
@@ -45,6 +49,9 @@ import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkTextField
 import com.wingmark.app.ui.components.WingmarkTimePickerDialog
 import com.wingmark.app.ui.components.WingmarkTonalButton
+import com.wingmark.app.ui.library.SightingAddPhotosSheet
+import com.wingmark.app.ui.library.SightingOwnPhotoFullscreen
+import com.wingmark.app.ui.library.SightingOwnPhotosCard
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import java.time.Instant
@@ -71,7 +78,69 @@ fun LogSightingScreen(
     val uiState by saveViewModel.uiState.collectAsStateWithLifecycle()
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    var showAddPhotosSheet by remember { mutableStateOf(false) }
+    var fullscreenPhotoIndex by remember { mutableStateOf<Int?>(null) }
+    var photoIdPendingDelete by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val galleryLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.PickMultipleVisualMedia(),
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                saveViewModel.addGalleryPhotos(uris)
+            }
+        }
+    val cameraLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.TakePicture(),
+        ) { success ->
+            saveViewModel.onCameraCaptureResult(success)
+        }
+    val cameraPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission(),
+        ) { granted ->
+            if (granted) {
+                val file = saveViewModel.createCameraCaptureFile()
+                val uri =
+                    FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        file,
+                    )
+                cameraLauncher.launch(uri)
+            } else {
+                saveViewModel.onCameraPermissionDenied()
+            }
+        }
+
+    fun launchCamera() {
+        val granted =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            val file = saveViewModel.createCameraCaptureFile()
+            val uri =
+                FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    file,
+                )
+            cameraLauncher.launch(uri)
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    fun leaveScreen() {
+        if (uiState.savedConfirmation || uiState.isEditing) {
+            onNavigateBack()
+        } else {
+            saveViewModel.discardUnsavedDraft(onNavigateBack)
+        }
+    }
+
+    BackHandler(onBack = ::leaveScreen)
     val fineLocationPermission = Manifest.permission.ACCESS_FINE_LOCATION
     var hasLocationPermission by remember {
         mutableStateOf(
@@ -144,7 +213,7 @@ fun LogSightingScreen(
                 uiState.isEditing -> "Изменить встречу"
                 else -> species?.commonNameRu ?: "Новая встреча"
             },
-        onNavigateBack = onNavigateBack,
+        onNavigateBack = ::leaveScreen,
     ) { innerPadding ->
         Column(
             modifier =
@@ -346,6 +415,16 @@ fun LogSightingScreen(
                     singleLine = false,
                     minLines = 3,
                 )
+                if (!uiState.isEditing) {
+                    SightingOwnPhotosCard(
+                        photos = uiState.ownPhotos,
+                        adding = uiState.isAddingPhotos,
+                        onAdd = { showAddPhotosSheet = true },
+                        onOpenPhoto = { index -> fullscreenPhotoIndex = index },
+                        onDeletePhoto = { photoId -> photoIdPendingDelete = photoId },
+                        framed = false,
+                    )
+                }
                 uiState.errorMessage?.let { message ->
                     WingmarkText(
                         text = message,
@@ -369,6 +448,74 @@ fun LogSightingScreen(
                 )
             }
         }
+    }
+
+    if (showAddPhotosSheet) {
+        SightingAddPhotosSheet(
+            onDismiss = { showAddPhotosSheet = false },
+            onTakePhoto = {
+                showAddPhotosSheet = false
+                launchCamera()
+            },
+            onPickGallery = {
+                showAddPhotosSheet = false
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+        )
+    }
+
+    val openPhotoIndex = fullscreenPhotoIndex
+    if (openPhotoIndex != null && uiState.ownPhotos.isNotEmpty()) {
+        SightingOwnPhotoFullscreen(
+            photos = uiState.ownPhotos,
+            initialPage = openPhotoIndex.coerceIn(0, uiState.ownPhotos.lastIndex),
+            speciesName = species?.commonNameRu ?: uiState.commonNameRu.ifBlank { "Встреча" },
+            observedAtLabel =
+                dateFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)) +
+                    ", " + timeFormatter.format(Instant.ofEpochMilli(uiState.observedAtEpochMillis)),
+            deleting = uiState.isDeletingPhoto,
+            onDelete = { photoId -> photoIdPendingDelete = photoId },
+            onDismiss = { fullscreenPhotoIndex = null },
+        )
+    }
+
+    photoIdPendingDelete?.let { photoId ->
+        WingmarkDialog(
+            onDismissRequest = {
+                if (!uiState.isDeletingPhoto) {
+                    photoIdPendingDelete = null
+                }
+            },
+            title = "Удалить фото?",
+            text = "Сжатая копия исчезнет с этого телефона. Исходник в галерее останется.",
+            confirmLabel = if (uiState.isDeletingPhoto) "Удаляем…" else "Удалить",
+            onConfirm = {
+                saveViewModel.deletePhoto(photoId) {
+                    photoIdPendingDelete = null
+                    val remaining = uiState.ownPhotos.filter { it.id != photoId }
+                    fullscreenPhotoIndex =
+                        if (remaining.isEmpty()) {
+                            null
+                        } else {
+                            fullscreenPhotoIndex?.coerceAtMost(remaining.lastIndex)
+                        }
+                }
+            },
+            confirmEnabled = !uiState.isDeletingPhoto,
+            confirmDestructive = true,
+            stackedActions = true,
+            onDismiss = { photoIdPendingDelete = null },
+        )
+    }
+
+    uiState.photoError?.let { message ->
+        WingmarkInfoDialog(
+            onDismissRequest = { saveViewModel.clearPhotoError() },
+            title = "Фото",
+            text = message,
+        )
     }
 
     if (showDatePicker) {

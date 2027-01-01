@@ -64,6 +64,15 @@ class SightingPhotoStore
             runCatching { File(photosRoot(), safeSegment(sightingId)).deleteRecursively() }
         }
 
+        fun listPhotoFiles(sightingId: String): List<File> {
+            val dir = File(photosRoot(), safeSegment(sightingId))
+            if (!dir.isDirectory) return emptyList()
+            return dir.listFiles()
+                ?.filter { file -> file.isFile && file.extension.equals("jpg", ignoreCase = true) }
+                ?.sortedBy { it.lastModified() }
+                .orEmpty()
+        }
+
         fun deleteAllPhotos() {
             runCatching { photosRoot().deleteRecursively() }
             photosRoot()

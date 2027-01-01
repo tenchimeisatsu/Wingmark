@@ -10,8 +10,12 @@ import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -457,6 +461,7 @@ private fun SpeciesPhotoFullscreen(
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = photos.size > 1,
             ) { page ->
                 ZoomableGalleryImage(
                     url = photos[page].galleryUrl(),
@@ -526,7 +531,7 @@ private fun SpeciesPhotoFullscreen(
 }
 
 @Composable
-private fun ConfigureFullscreenPhotoWindow() {
+internal fun ConfigureFullscreenPhotoWindow() {
     val view = LocalView.current
     SideEffect {
         stretchFullscreenPhotoWindow(view)
@@ -687,17 +692,6 @@ private fun ZoomableGalleryImage(
     var scale by remember { mutableStateOf(1f) }
     var offsetX by remember { mutableStateOf(0f) }
     var offsetY by remember { mutableStateOf(0f) }
-    val transformState =
-        rememberTransformableState { zoomChange, panChange, _ ->
-            scale = (scale * zoomChange).coerceIn(1f, 5f)
-            if (scale > 1f) {
-                offsetX += panChange.x
-                offsetY += panChange.y
-            } else {
-                offsetX = 0f
-                offsetY = 0f
-            }
-        }
     GalleryImage(
         url = url,
         contentDescription = contentDescription,
@@ -710,7 +704,41 @@ private fun ZoomableGalleryImage(
                     translationX = offsetX
                     translationY = offsetY
                 }
-                .transformable(transformState),
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        var panAccum = Offset.Zero
+                        var panning = false
+                        val touchSlop = viewConfiguration.touchSlop
+                        do {
+                            val event = awaitPointerEvent()
+                            val pressedCount = event.changes.count { it.pressed }
+                            val zoomChange = event.calculateZoom()
+                            val panChange = event.calculatePan()
+                            if (pressedCount >= 2) {
+                                scale = (scale * zoomChange).coerceIn(1f, 5f)
+                                if (scale > 1f) {
+                                    offsetX += panChange.x
+                                    offsetY += panChange.y
+                                } else {
+                                    offsetX = 0f
+                                    offsetY = 0f
+                                }
+                                event.changes.forEach { change -> change.consume() }
+                            } else if (scale > 1f) {
+                                panAccum += panChange
+                                if (!panning && panAccum.getDistance() > touchSlop) {
+                                    panning = true
+                                }
+                                if (panning) {
+                                    offsetX += panChange.x
+                                    offsetY += panChange.y
+                                    event.changes.forEach { change -> change.consume() }
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                },
         contentScale = ContentScale.Fit,
         backgroundColor = Color.Black,
     )

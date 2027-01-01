@@ -214,6 +214,15 @@ fun WingmarkNavHost(
                         onSightingClick = { sightingId ->
                             navController.navigate(Routes.sightingDetail(sightingId))
                         },
+                        onPhotoSightingsClick = { speciesId, sightingIds ->
+                            if (sightingIds.size == 1) {
+                                navController.navigate(Routes.sightingDetail(sightingIds.first()))
+                            } else {
+                                navController.navigate(
+                                    Routes.speciesDetail(speciesId, photosOnly = true),
+                                )
+                            }
+                        },
                     )
                 }
             }
@@ -222,6 +231,10 @@ fun WingmarkNavHost(
                 arguments =
                     listOf(
                         navArgument("speciesId") { type = NavType.StringType },
+                        navArgument("photosOnly") {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
                     ),
             ) {
                 SpeciesDetailScreen(

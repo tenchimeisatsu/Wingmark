@@ -1,5 +1,6 @@
 package com.wingmark.app.ui.library
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkSectionLabel
 import com.wingmark.app.ui.components.WingmarkSegmentedControl
 import com.wingmark.app.ui.components.WingmarkTabScreen
+import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.model.LifeListEntry
@@ -50,20 +52,24 @@ fun JournalScreen(
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     viewModel: JournalViewModel = hiltViewModel(),
 ) {
     val sightings by viewModel.sightings.collectAsStateWithLifecycle()
     val lifeList by viewModel.lifeList.collectAsStateWithLifecycle()
+    val photoSightingIdsBySpecies by viewModel.photoSightingIdsBySpecies.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableIntStateOf(0) }
     JournalContent(
         sightings = sightings,
         lifeList = lifeList,
+        photoSightingIdsBySpecies = photoSightingIdsBySpecies,
         mode = mode,
         onModeChange = { mode = it },
         onNavigateToCatalog = onNavigateToCatalog,
         onSpeciesClick = onSpeciesClick,
         onSightingClick = onSightingClick,
+        onPhotoSightingsClick = onPhotoSightingsClick,
         modifier = modifier,
     )
 }
@@ -72,11 +78,13 @@ fun JournalScreen(
 fun JournalContent(
     sightings: List<JournalSightingItem>,
     lifeList: List<LifeListEntry>,
+    photoSightingIdsBySpecies: Map<String, List<String>> = emptyMap(),
     mode: Int,
     onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
     onSightingClick: (sightingId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     WingmarkTabScreen(modifier = modifier) {
@@ -92,11 +100,13 @@ fun JournalContent(
         } else {
             LifeListPane(
                 entries = lifeList,
+                photoSightingIdsBySpecies = photoSightingIdsBySpecies,
                 subtitle = journalLifeListSubtitle(lifeList),
                 mode = mode,
                 onModeChange = onModeChange,
                 onNavigateToCatalog = onNavigateToCatalog,
                 onSpeciesClick = onSpeciesClick,
+                onPhotoSightingsClick = onPhotoSightingsClick,
             )
         }
     }
@@ -200,11 +210,13 @@ private fun SightingFeed(
 @Composable
 private fun LifeListPane(
     entries: List<LifeListEntry>,
+    photoSightingIdsBySpecies: Map<String, List<String>>,
     subtitle: String,
     mode: Int,
     onModeChange: (Int) -> Unit,
     onNavigateToCatalog: () -> Unit,
     onSpeciesClick: (speciesId: String) -> Unit,
+    onPhotoSightingsClick: (speciesId: String, sightingIds: List<String>) -> Unit,
 ) {
     if (entries.isEmpty()) {
         Column {
@@ -232,11 +244,27 @@ private fun LifeListPane(
                 index = index,
                 lastIndex = entries.lastIndex,
             ) {
-                SpeciesRow(
-                    species = entry.species,
-                    metaLine = formatLifeListMeta(entry),
-                    onClick = { onSpeciesClick(entry.species.id) },
-                )
+                Column {
+                    SpeciesRow(
+                        species = entry.species,
+                        metaLine = formatLifeListMeta(entry),
+                        onClick = { onSpeciesClick(entry.species.id) },
+                    )
+                    val photoSightingIds = photoSightingIdsBySpecies[entry.species.id].orEmpty()
+                    if (photoSightingIds.isNotEmpty()) {
+                        WingmarkText(
+                            text = "Фото встреч",
+                            style = WingmarkTheme.typography.labelLarge,
+                            color = WingmarkTheme.colors.accent,
+                            modifier =
+                                Modifier
+                                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                                    .clickable {
+                                        onPhotoSightingsClick(entry.species.id, photoSightingIds)
+                                    },
+                        )
+                    }
+                }
             }
         }
     }

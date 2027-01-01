@@ -1,11 +1,13 @@
 package com.wingmark.app.ui.sighting
 
+import androidx.lifecycle.SavedStateHandle
 import com.wingmark.app.domain.usecase.GetSightingUseCase
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.SaveSightingUseCase
 import com.wingmark.app.location.DeviceLocationReader
 import com.wingmark.app.location.GeoCoordinates
 import com.wingmark.app.location.PlaceNameResolver
+import com.wingmark.app.testing.FakeSightingPhotoRepository
 import com.wingmark.app.testing.FakeSightingRepository
 import com.wingmark.app.testing.FakeSpeciesRepository
 import com.wingmark.app.testing.MainDispatcherRule
@@ -224,9 +226,74 @@ class SaveSightingViewModelTest {
             assertEquals(1234L, state.observedAtEpochMillis)
         }
 
+    @Test
+    fun savePersistsDraftPhotosWithStableSightingId() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            val capture = viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+
+            viewModel.save { }
+            advanceUntilIdle()
+
+            assertEquals(draftId, repository.saved.single().id)
+            assertEquals(1, photos.persisted.size)
+            assertEquals(draftId, photos.persisted.single().sightingId)
+            assertTrue(!capture.exists() || capture.length() == 0L)
+        }
+
+    @Test
+    fun discardUnsavedDraftDeletesPhotosAndDoesNotSaveSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            assertEquals(1, viewModel.uiState.value.ownPhotos.size)
+
+            var left = false
+            viewModel.discardUnsavedDraft { left = true }
+            advanceUntilIdle()
+
+            assertTrue(left)
+            assertTrue(repository.saved.isEmpty())
+            assertEquals(listOf(draftId), photos.discardedSightingIds)
+            assertTrue(photos.persisted.isEmpty())
+        }
+
+    @Test
+    fun deleteDraftPhotoRemovesItWithoutSavingSighting() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            val photoId = viewModel.uiState.value.ownPhotos.single().id
+
+            viewModel.deletePhoto(photoId)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.uiState.value.ownPhotos.isEmpty())
+            assertTrue(repository.saved.isEmpty())
+            assertTrue(photos.persisted.isEmpty())
+        }
+
     private fun createViewModel(
         repository: FakeSightingRepository = FakeSightingRepository(),
         speciesRepository: FakeSpeciesRepository = FakeSpeciesRepository(),
+        photoRepository: FakeSightingPhotoRepository = FakeSightingPhotoRepository(),
         locationReader: DeviceLocationReader = DeviceLocationReader { null },
         placeNameResolver: PlaceNameResolver =
             object : PlaceNameResolver {
@@ -235,6 +302,7 @@ class SaveSightingViewModelTest {
                     longitude: Double,
                 ): String = if (latitude > 59.0) "Санкт-Петербург" else "Москва"
             },
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
     ): SaveSightingViewModel =
         SaveSightingViewModel(
             saveSightingUseCase = SaveSightingUseCase(repository),
@@ -242,5 +310,7 @@ class SaveSightingViewModelTest {
             getSpeciesUseCase = GetSpeciesUseCase(speciesRepository),
             deviceLocationReader = locationReader,
             placeNameResolver = placeNameResolver,
+            photoRepository = photoRepository,
+            savedStateHandle = savedStateHandle,
         )
 }

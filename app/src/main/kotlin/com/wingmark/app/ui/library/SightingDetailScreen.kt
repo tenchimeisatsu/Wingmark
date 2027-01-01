@@ -252,6 +252,7 @@ fun SightingDetailScreen(
             onOpenSpecies = onOpenSpecies,
             onAddPhotos = { showAddPhotosSheet = true },
             onOpenOwnPhoto = { index -> fullscreenPhotoIndex = index },
+            onDeleteOwnPhoto = { photoId -> photoIdPendingDelete = photoId },
         )
     } else {
         WingmarkSecondaryScaffold(
@@ -268,6 +269,7 @@ fun SightingDetailScreen(
                 onOpenSpecies = onOpenSpecies,
                 onAddPhotos = { showAddPhotosSheet = true },
                 onOpenOwnPhoto = { index -> fullscreenPhotoIndex = index },
+                onDeleteOwnPhoto = { photoId -> photoIdPendingDelete = photoId },
             )
         }
     }
@@ -282,6 +284,7 @@ private fun SightingDetailHeroScaffold(
     onOpenSpecies: (speciesId: String) -> Unit,
     onAddPhotos: () -> Unit,
     onOpenOwnPhoto: (index: Int) -> Unit,
+    onDeleteOwnPhoto: (photoId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val networkOnline = rememberNetworkOnline()
@@ -308,6 +311,7 @@ private fun SightingDetailHeroScaffold(
             onOpenSpecies = onOpenSpecies,
             onAddPhotos = onAddPhotos,
             onOpenOwnPhoto = onOpenOwnPhoto,
+            onDeleteOwnPhoto = onDeleteOwnPhoto,
             heroPhoto = true,
         )
         WingmarkIconButton(
@@ -345,6 +349,7 @@ private fun SightingDetailBody(
     onOpenSpecies: (speciesId: String) -> Unit = {},
     onAddPhotos: () -> Unit = {},
     onOpenOwnPhoto: (index: Int) -> Unit = {},
+    onDeleteOwnPhoto: (photoId: String) -> Unit = {},
 ) {
     when {
         uiState.isLoading -> {
@@ -399,6 +404,7 @@ private fun SightingDetailBody(
                 onOpenSpecies = onOpenSpecies,
                 onAddPhotos = onAddPhotos,
                 onOpenOwnPhoto = onOpenOwnPhoto,
+                onDeleteOwnPhoto = onDeleteOwnPhoto,
                 heroPhoto = false,
             )
         }
@@ -419,6 +425,7 @@ private fun SightingDetailContent(
     onOpenSpecies: (speciesId: String) -> Unit,
     onAddPhotos: () -> Unit,
     onOpenOwnPhoto: (index: Int) -> Unit,
+    onDeleteOwnPhoto: (photoId: String) -> Unit,
     modifier: Modifier = Modifier,
     heroPhoto: Boolean = false,
 ) {
@@ -547,6 +554,7 @@ private fun SightingDetailContent(
             adding = addingPhotos,
             onAdd = onAddPhotos,
             onOpenPhoto = onOpenOwnPhoto,
+            onDeletePhoto = onDeleteOwnPhoto,
         )
         if (!sighting.audioFilePath.isNullOrBlank()) {
             SightingInfoCard(title = "Запись") {

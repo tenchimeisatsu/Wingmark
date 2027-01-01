@@ -8,6 +8,7 @@ import com.wingmark.app.catalog.SpeciesPhoto
 import com.wingmark.app.catalog.SpeciesReferenceArticle
 import com.wingmark.app.catalog.SpeciesReferenceLoader
 import com.wingmark.app.catalog.coverPhoto
+import com.wingmark.app.domain.repository.SightingPhotoRepository
 import com.wingmark.app.domain.usecase.GetSpeciesUseCase
 import com.wingmark.app.domain.usecase.ObserveSightingsForSpeciesUseCase
 import com.wingmark.core.database.dao.SpeciesTraitDao
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -37,12 +39,14 @@ class SpeciesDetailViewModel
         savedStateHandle: SavedStateHandle,
         getSpeciesUseCase: GetSpeciesUseCase,
         observeSightingsForSpeciesUseCase: ObserveSightingsForSpeciesUseCase,
+        photoRepository: SightingPhotoRepository,
         private val referenceLoader: SpeciesReferenceLoader,
         private val illustrationDiskCache: SpeciesIllustrationDiskCache,
         private val speciesTraitDao: SpeciesTraitDao,
         val mapProvider: MapProvider,
     ) : ViewModel() {
         val speciesId: String = checkNotNull(savedStateHandle["speciesId"])
+        val photosOnly: Boolean = savedStateHandle["photosOnly"] ?: false
 
         val species: StateFlow<Species?> =
             flow { emit(getSpeciesUseCase(speciesId)) }
@@ -53,12 +57,21 @@ class SpeciesDetailViewModel
                 )
 
         val sightings: StateFlow<List<Sighting>> =
-            observeSightingsForSpeciesUseCase(speciesId)
-                .stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(5_000),
-                    initialValue = emptyList(),
-                )
+            combine(
+                observeSightingsForSpeciesUseCase(speciesId),
+                photoRepository.observeSightingIdsWithPhotos(),
+            ) { rows, photoSightingIds ->
+                if (!photosOnly) {
+                    rows
+                } else {
+                    val photoIds = photoSightingIds.toSet()
+                    rows.filter { it.id in photoIds }
+                }
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList(),
+            )
 
         val mapViewState: StateFlow<MapViewState> =
             sightings
