@@ -21,13 +21,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
+import com.wingmark.app.ui.components.WingmarkFactCardItem
+import com.wingmark.app.ui.components.WingmarkFactCardRow
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkDialog
 import com.wingmark.app.ui.components.WingmarkInfoDialog
 import com.wingmark.app.ui.components.WingmarkListGroup
-import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
@@ -311,17 +312,17 @@ private fun SightingDetailContent(
                         .padding(bottom = 8.dp),
             )
         }
-        Row(
+        WingmarkFactCardRow(
+            items =
+                listOf(
+                    WingmarkFactCardItem(label = "Когда", value = "$dateLine\n$timeLine"),
+                    WingmarkFactCardItem(label = "Где", value = placeLine),
+                    WingmarkFactCardItem(label = "Как", value = howLine),
+                ),
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SightingFactCard(label = "Когда", value = "$dateLine\n$timeLine", modifier = Modifier.weight(1f))
-            SightingFactCard(label = "Где", value = placeLine, modifier = Modifier.weight(1f))
-            SightingFactCard(label = "Как", value = howLine, modifier = Modifier.weight(1f))
-        }
+                Modifier.padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp),
+            shape = WingmarkTheme.shapes.large,
+        )
         SightingInfoCard(title = "Место") {
             WingmarkText(
                 text = placeLine,
@@ -414,32 +415,6 @@ private fun SightingDetailContent(
                 text = "Изменить",
                 onClick = onEdit,
                 modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SightingFactCard(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    WingmarkSurface(
-        modifier = modifier,
-        shape = WingmarkTheme.shapes.large,
-        color = WingmarkTheme.colors.surface,
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-            WingmarkText(
-                text = label.uppercase(Locale("ru")),
-                style = WingmarkTheme.typography.labelSmall,
-                color = WingmarkTheme.colors.onSurfaceVariant,
-            )
-            WingmarkText(
-                text = value,
-                style = WingmarkTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
