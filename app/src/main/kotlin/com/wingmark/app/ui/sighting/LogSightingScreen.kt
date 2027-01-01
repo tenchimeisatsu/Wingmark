@@ -244,7 +244,7 @@ fun LogSightingScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .clickable(onClick = onNavigateBack),
+                                .clickable(onClick = ::leaveScreen),
                         shape = WingmarkTheme.shapes.large,
                         color = WingmarkTheme.colors.surface,
                     ) {

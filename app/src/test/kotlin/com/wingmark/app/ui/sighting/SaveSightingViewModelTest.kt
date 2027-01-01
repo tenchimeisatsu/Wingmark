@@ -14,6 +14,7 @@ import com.wingmark.app.testing.MainDispatcherRule
 import com.wingmark.app.testing.sampleSpecies
 import com.wingmark.core.model.IdSource
 import com.wingmark.core.model.Sighting
+import com.wingmark.core.model.SightingPhoto
 import com.wingmark.core.model.SyncStatus
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -307,6 +308,52 @@ class SaveSightingViewModelTest {
             assertTrue(repository.saved.isEmpty())
             assertEquals(listOf(draftId), photos.discardedSightingIds)
             assertTrue(photos.persisted.isEmpty())
+        }
+
+    @Test
+    fun discardUnsavedDraftLeavesSavedSightingPhotos() =
+        runTest {
+            val repository = FakeSightingRepository()
+            val photos = FakeSightingPhotoRepository()
+            val savedPhoto =
+                SightingPhoto(
+                    id = "photo-saved",
+                    sightingId = "sg-saved",
+                    filePath = "sighting-photos/sg-saved/photo-saved.jpg",
+                    sortOrder = 0,
+                    createdAtEpoch = 1L,
+                )
+            photos.persistDraftPhotos(listOf(savedPhoto))
+            repository.save(
+                Sighting(
+                    id = "sg-saved",
+                    speciesId = "sp1",
+                    observedAtEpoch = 1L,
+                    latitude = 0.0,
+                    longitude = 0.0,
+                    placeLabel = "",
+                    note = "",
+                    idSource = IdSource.MANUAL,
+                    syncStatus = SyncStatus.LOCAL,
+                ),
+            )
+
+            val viewModel = createViewModel(repository = repository, photoRepository = photos)
+            viewModel.prepare("sp1", "Синица", "Parus major")
+            val draftId = viewModel.uiState.value.draftSightingId
+            viewModel.createCameraCaptureFile()
+            viewModel.onCameraCaptureResult(true)
+            advanceUntilIdle()
+            assertEquals(1, viewModel.uiState.value.ownPhotos.size)
+
+            var left = false
+            viewModel.discardUnsavedDraft { left = true }
+            advanceUntilIdle()
+
+            assertTrue(left)
+            assertEquals(listOf(draftId), photos.discardedSightingIds)
+            assertEquals(listOf(savedPhoto), photos.persisted)
+            assertEquals("sg-saved", repository.saved.single().id)
         }
 
     @Test
