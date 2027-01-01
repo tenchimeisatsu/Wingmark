@@ -10,6 +10,24 @@ class BirdPhotoSubjectTest {
         assertTrue(BirdPhotoSubject.depictsSpecies("Parus major male.jpg", "Parus major", "Большая синица"))
         assertTrue(BirdPhotoSubject.depictsSpecies("3833. Большая синица.jpg", "Parus major", "Большая синица"))
         assertTrue(BirdPhotoSubject.depictsSpecies("Grus leucogeranus.jpg", "Leucogeranus leucogeranus"))
+        assertTrue(
+            BirdPhotoSubject.depictsSpecies(
+                "Aleutian Tern.jpg",
+                "Onychoprion aleutica",
+                "Алеутская крачка",
+                "Onychoprion aleuticus",
+                "Aleutian Tern",
+            ),
+        )
+    }
+
+    @Test
+    fun weakCover_rejectsDistantNestAndKeepsCloseBird() {
+        assertTrue(BirdPhotoSubject.isWeakCover("Aleutian Tern distant flock"))
+        assertTrue(BirdPhotoSubject.isWeakCover("Parus major nest"))
+        assertTrue(BirdPhotoSubject.isWeakCover("juvenile chick"))
+        assertFalse(BirdPhotoSubject.isWeakCover("Parus major adult male"))
+        assertFalse(BirdPhotoSubject.isWeakCover("honest portrait of a tit"))
     }
 
     @Test

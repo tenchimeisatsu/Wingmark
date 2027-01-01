@@ -53,7 +53,7 @@ class SpeciesIllustrationDiskCache
         }
 
         fun hasLocalImage(speciesId: String): Boolean =
-            localImageFile(speciesId).isFile && readCredit(speciesId)?.isBirdPhoto() == true
+            localImageFile(speciesId).isFile && readCredit(speciesId)?.isCoverPhoto() == true
 
         suspend fun persistFromUrl(
             speciesId: String,
@@ -61,7 +61,7 @@ class SpeciesIllustrationDiskCache
             overwrite: Boolean = false,
         ): File? =
             withContext(Dispatchers.IO) {
-                if (!photo.isBirdPhoto()) return@withContext null
+                if (!photo.isCoverPhoto()) return@withContext null
                 if (!overwrite && hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
@@ -73,7 +73,7 @@ class SpeciesIllustrationDiskCache
 
         fun peekRemotePhoto(scientificName: String): SpeciesPhoto? {
             val name = scientificName.trim()
-            remotePhotoCache[name]?.takeIf { it.isBirdPhoto() }?.let { return it }
+            remotePhotoCache[name]?.takeIf { it.isCoverPhoto() }?.let { return it }
             return remoteCache.readCover(name)
         }
 
@@ -82,7 +82,7 @@ class SpeciesIllustrationDiskCache
             photo: SpeciesPhoto,
         ) {
             val name = scientificName.trim()
-            if (name.isNotEmpty() && photo.isBirdPhoto()) {
+            if (name.isNotEmpty() && photo.isCoverPhoto()) {
                 remotePhotoCache[name] = photo
                 remoteCache.writeCover(name, photo)
             }
@@ -94,7 +94,7 @@ class SpeciesIllustrationDiskCache
             photo: SpeciesPhoto,
         ): File? =
             withContext(Dispatchers.IO) {
-                if (!photo.isBirdPhoto()) return@withContext null
+                if (!photo.isCoverPhoto()) return@withContext null
                 if (hasLocalImage(speciesId)) {
                     return@withContext localImageFile(speciesId)
                 }
@@ -129,10 +129,10 @@ class SpeciesIllustrationDiskCache
                         val photo =
                             illustrationSource.fetchGallery(
                                 scientificName = name,
-                                limit = 1,
+                                limit = 5,
                                 commonNameRu = commonNameRu,
                             ).coverPhoto()
-                        if (photo != null && photo.isBirdPhoto()) {
+                        if (photo != null && photo.isCoverPhoto()) {
                             remotePhotoCache[name] = photo
                             remoteCache.writeCover(name, photo)
                             photo

@@ -26,6 +26,10 @@ class EggPhotoHintTest {
         assertEquals(listOf(bird, egg), listOf(egg, bird).galleryForDisplay())
         assertTrue(listOf(egg).galleryForDisplay().isEmpty())
         assertNull(listOf(egg).coverPhoto())
+        val distant = photo("https://example.com/far.jpg", "Great tit distant")
+        val close = photo("https://example.com/close.jpg", "Great tit adult male")
+        assertEquals(close, listOf(distant, close).coverPhoto())
+        assertNull(listOf(distant).coverPhoto())
     }
 
     @Test
@@ -37,6 +41,14 @@ class EggPhotoHintTest {
                 """.trimIndent(),
             )
         assertTrue(EggPhotoHint.observationLooksLikeEgg(observation))
+        val nest =
+            JSONObject(
+                """
+                {"annotations":[{"controlled_value_id":35},{"controlled_value_id":2}]}
+                """.trimIndent(),
+            )
+        assertTrue(EggPhotoHint.observationCoverHints(nest).contains("nest"))
+        assertTrue(EggPhotoHint.observationCoverHints(nest).contains("adult"))
     }
 
     private fun photo(

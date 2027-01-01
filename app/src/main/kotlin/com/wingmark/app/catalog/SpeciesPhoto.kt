@@ -8,6 +8,8 @@ data class SpeciesPhoto(
     val sourceName: String,
     val sourceUrl: String? = null,
     val label: String = "",
+    val width: Int = 0,
+    val height: Int = 0,
 ) {
     val creditLine: String
         get() =
@@ -28,6 +30,10 @@ data class SpeciesPhoto(
     fun isEggPhoto(): Boolean = EggPhotoHint.matches(url, sourceUrl, label)
 
     fun isBirdPhoto(): Boolean = hasOpenCredit() && !isEggPhoto() && !BirdPhotoSubject.isUnsuitable(label)
+
+    fun isCoverPhoto(): Boolean = isBirdPhoto() && !BirdPhotoSubject.isWeakCover(label)
+
+    fun coverScore(): Int = BirdPhotoSubject.coverScore(this)
 
     /** Крупный кадр для карточки и полного просмотра. */
     fun galleryUrl(): String = url
@@ -60,9 +66,10 @@ object SpeciesPhotoUrls {
 }
 
 internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {
-    val birds = filter { it.isBirdPhoto() }
+    val covers = filter { it.isCoverPhoto() }.sortedByDescending { it.coverScore() }
+    val weakBirds = filter { it.isBirdPhoto() && !it.isCoverPhoto() }
     val eggs = filter { it.hasOpenCredit() && it.isEggPhoto() }
-    return birds + eggs
+    return covers + weakBirds + eggs
 }
 
 internal fun List<SpeciesPhoto>.galleryForDisplay(): List<SpeciesPhoto> {
@@ -70,7 +77,8 @@ internal fun List<SpeciesPhoto>.galleryForDisplay(): List<SpeciesPhoto> {
     return if (ordered.any { it.isBirdPhoto() }) ordered else emptyList()
 }
 
-internal fun List<SpeciesPhoto>.coverPhoto(): SpeciesPhoto? = firstOrNull { it.isBirdPhoto() }
+internal fun List<SpeciesPhoto>.coverPhoto(): SpeciesPhoto? =
+    filter { it.isCoverPhoto() }.maxByOrNull { it.coverScore() }
 
 /** Короткий текст Wikipedia со ссылкой на статью. */
 data class SpeciesWikiExtract(

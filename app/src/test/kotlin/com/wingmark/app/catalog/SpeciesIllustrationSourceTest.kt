@@ -19,6 +19,22 @@ class SpeciesIllustrationSourceTest {
             listOf("Parus major"),
             SpeciesIllustrationSource.commonsCategoryNames("Parus major"),
         )
+        assertEquals(
+            listOf("Onychoprion aleutica", "Onychoprion aleuticus", "Sterna aleutica"),
+            SpeciesIllustrationSource.commonsCategoryNames("Onychoprion aleutica"),
+        )
+        assertEquals(
+            listOf("Troglodytes pacificus", "Nannus pacificus"),
+            SpeciesIllustrationSource.commonsCategoryNames("Troglodytes pacificus"),
+        )
+        assertEquals(
+            listOf("Urile perspicillatus", "Phalacrocorax perspicillatus"),
+            SpeciesIllustrationSource.commonsCategoryNames("Urile perspicillatus"),
+        )
+        assertEquals(
+            listOf("Helopsaltes fasciolatus", "Locustella fasciolata"),
+            SpeciesIllustrationSource.commonsCategoryNames("Helopsaltes fasciolatus"),
+        )
     }
 
     @Test
@@ -62,6 +78,21 @@ class SpeciesIllustrationSourceTest {
             photos[0].url,
         )
         assertTrue(photos[0].creditLine.contains("Иван"))
+        val relaxed =
+            SpeciesIllustrationSource.parseINaturalistObservationPhotos(
+                """
+                {"results":[{"taxon":{"id":201028,"name":"Falcipennis falcipennis","rank":"species","iconic_taxon_name":"Aves","ancestor_ids":[201028]},
+                  "photos":[{"url":"https://inaturalist-open-data.s3.amazonaws.com/photos/3/square.jpg",
+                    "original_dimensions":{"width":1200,"height":1200},
+                    "attribution":"(c) egorbirder, CC BY","license_code":"cc-by"}]}]}
+                """.trimIndent(),
+                5,
+                scientificName = "Falcipennis falcipennis",
+                acceptedName = "Falcipennis falcipennis",
+                expectedTaxonId = 201028,
+                minLongSide = SpeciesIllustrationSource.RELAXED_MIN_LONG_SIDE,
+            )
+        assertEquals(1, relaxed.size)
     }
 
     @Test
@@ -299,6 +330,18 @@ class SpeciesIllustrationSourceTest {
         val taxon = SpeciesIllustrationSource.parseBirdTaxon(json, "Parus major")
         assertEquals(203153, taxon?.id)
         assertEquals("Parus major", taxon?.name)
+        val alle =
+            SpeciesIllustrationSource.parseBirdTaxon(
+                """
+                {"results":[
+                  {"id":118552,"name":"Felis catus","rank":"species","iconic_taxon_name":"Mammalia","matched_term":"Alley Cat"},
+                  {"id":4524,"name":"Alle alle","rank":"species","iconic_taxon_name":"Aves","matched_term":"Alle alle","preferred_common_name":"Dovekie"}
+                ]}
+                """.trimIndent(),
+                "Alle alle",
+            )
+        assertEquals(4524, alle?.id)
+        assertEquals("Dovekie", alle?.commonName)
     }
 
     @Test

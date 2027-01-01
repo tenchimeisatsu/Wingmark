@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /** Автор и лицензия локального WebP. Без открытого кредита кадр не считается сохранённым. */
 object SpeciesPhotoSidecar {
-    const val SELECTION_VERSION = 2
+    const val SELECTION_VERSION = 3
 
     fun toJson(photo: SpeciesPhoto): String =
         JSONObject()
@@ -14,6 +14,8 @@ object SpeciesPhotoSidecar {
             .put("sourceName", photo.sourceName)
             .put("sourceUrl", photo.sourceUrl ?: "")
             .put("label", photo.label)
+            .put("width", photo.width)
+            .put("height", photo.height)
             .put("selectionVersion", SELECTION_VERSION)
             .toString()
 
@@ -28,6 +30,8 @@ object SpeciesPhotoSidecar {
                 sourceName = root.optString("sourceName"),
                 sourceUrl = root.optString("sourceUrl").takeIf { it.isNotBlank() },
                 label = root.optString("label"),
+                width = root.optInt("width", 0),
+                height = root.optInt("height", 0),
             ).takeIf { it.hasOpenCredit() }
         }.getOrNull()
     }

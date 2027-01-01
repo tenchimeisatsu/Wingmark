@@ -51,9 +51,9 @@ class SpeciesRemoteCache
 
         fun readCover(scientificName: String): SpeciesPhoto? {
             val key = cacheKey(scientificName) ?: return null
-            coverMemory[key]?.takeIf { it.isBirdPhoto() }?.let { return it }
+            coverMemory[key]?.takeIf { it.isCoverPhoto() }?.let { return it }
             readGallery(scientificName)?.coverPhoto()?.let { return it }
-            val photo = readPhoto(coverFile(key))?.takeIf { it.isBirdPhoto() } ?: return null
+            val photo = readPhoto(coverFile(key))?.takeIf { it.isCoverPhoto() } ?: return null
             coverMemory[key] = photo
             return photo
         }
@@ -63,7 +63,7 @@ class SpeciesRemoteCache
             photo: SpeciesPhoto,
         ) {
             val key = cacheKey(scientificName) ?: return
-            if (!photo.isBirdPhoto()) return
+            if (!photo.isCoverPhoto()) return
             coverMemory[key] = photo
             writeJson(coverFile(key), photoJson(photo))
         }
@@ -99,7 +99,8 @@ class SpeciesRemoteCache
                     }
                     val id = json.optInt("id", 0)
                     val name = json.optString("name").trim()
-                    if (id <= 0 || name.isEmpty()) null else INaturalistBirdTaxon(id, name)
+                    val commonName = json.optString("commonName").trim().takeIf { it.isNotEmpty() }
+                    if (id <= 0 || name.isEmpty()) null else INaturalistBirdTaxon(id, name, commonName)
                 }.getOrNull() ?: return null
             taxonMemory[key] = taxon
             return taxon
@@ -116,6 +117,7 @@ class SpeciesRemoteCache
                 JSONObject()
                     .put("id", taxon.id)
                     .put("name", taxon.name)
+                    .put("commonName", taxon.commonName ?: "")
                     .put("selectionVersion", SpeciesPhotoSidecar.SELECTION_VERSION)
                     .toString(),
             )

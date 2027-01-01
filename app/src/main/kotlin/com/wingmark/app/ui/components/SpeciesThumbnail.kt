@@ -199,10 +199,10 @@ internal fun rememberResolvedSpeciesThumbnail(
     val localFile =
         remember(speciesId, localCredit) {
             diskCache?.localImageFile(speciesId)?.takeIf {
-                it.isFile && localCredit?.isBirdPhoto() == true
+                it.isFile && localCredit?.isCoverPhoto() == true
             }
         }
-    val cachedRemote = scientificName?.let { diskCache?.peekRemotePhoto(it) }?.takeIf { it.isBirdPhoto() }
+    val cachedRemote = scientificName?.let { diskCache?.peekRemotePhoto(it) }?.takeIf { it.isCoverPhoto() }
     var remotePhoto by remember(speciesId, scientificName) {
         mutableStateOf(cachedRemote)
     }
@@ -229,7 +229,7 @@ internal fun rememberResolvedSpeciesThumbnail(
         localFile = localFile,
         remotePhoto = remotePhoto,
         resolvingRemote = resolvingRemote,
-        credit = localCredit?.takeIf { it.isBirdPhoto() } ?: remotePhoto?.takeIf { it.isBirdPhoto() },
+        credit = localCredit?.takeIf { it.isCoverPhoto() } ?: remotePhoto?.takeIf { it.isCoverPhoto() },
     )
 }
 
