@@ -376,7 +376,8 @@ class SpeciesIllustrationSourceTest {
                 sourceUrl = "https://en.wikipedia.org/wiki/Russet_sparrow",
                 language = "en",
             )
-        assertTrue(!SpeciesIllustrationSource.leadNamesThisSpecies(subspecies, "Passer cinnamomeus"))
+        assertTrue(SpeciesIllustrationSource.leadNamesThisSpecies(subspecies, "Passer cinnamomeus"))
+        assertTrue(SpeciesIllustrationSource.isSpeciesArticle(subspecies, "Passer cinnamomeus"))
         assertTrue(SpeciesIllustrationSource.leadNamesThisSpecies(speciesHit, "Passer cinnamomeus"))
         val relatedWarbler =
             SpeciesReferenceArticle(

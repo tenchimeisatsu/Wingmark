@@ -69,7 +69,7 @@ class SpeciesIdentifierGuideTest {
 
         assertEquals(listOf("Статус"), content.facts.map { it.label })
         assertFalse(content.facts.any { it.label == "Размер" })
-        assertTrue(content.fieldMarks.any { it.title.contains("Зелёный") })
+        assertFalse(content.fieldMarks.any { it.detail == "Основная окраска" })
         assertNull(content.song)
     }
 
@@ -136,7 +136,7 @@ class SpeciesIdentifierGuideTest {
             assertFalse(mark.detail.orEmpty().contains("Держится:"))
         }
         assertTrue(fromTraits.fieldMarks.any { it.title.contains("Лес") || it.title.contains("Город") })
-        assertTrue(fromTraits.fieldMarks.any { it.title.contains("Зелёный") || it.title.contains("Жёлтый") })
+        assertFalse(fromTraits.fieldMarks.any { it.detail == "Основная окраска" })
         assertFalse(fromTraits.facts.any { it.label == "Размер" })
     }
 
@@ -198,6 +198,54 @@ class SpeciesIdentifierGuideTest {
                     ),
             )
         assertTrue(content.song.orEmpty().contains("сквор-сквор"))
+    }
+
+    @Test
+    fun englishArticle_doesNotShowEnglishSongOrCatalogColor() {
+        val content =
+            SpeciesIdentifierGuide.build(
+                species = russetSparrow(),
+                traits = russetSparrowTraits(),
+                article =
+                    SpeciesReferenceArticle(
+                        lead = "The russet sparrow (Passer cinnamomeus) is a passerine bird.",
+                        sections =
+                            listOf(
+                                SpeciesWikiSection(
+                                    title = "Description",
+                                    body = "The male has a chestnut crown and white cheeks.",
+                                ),
+                                SpeciesWikiSection(
+                                    title = "Voice",
+                                    body = "The song is a series of cheeps.",
+                                ),
+                            ),
+                        sourceTitle = "Russet sparrow",
+                        sourceUrl = "https://en.wikipedia.org/wiki/Russet_sparrow",
+                        language = "en",
+                    ),
+            )
+        assertNull(content.song)
+        assertFalse(content.fieldMarks.any { it.detail == "Основная окраска" })
+        assertFalse(content.fieldMarks.any { it.title.contains("Жёлтый") || it.title.contains("Коричневый") })
+        assertTrue(content.fieldMarks.any { it.title.contains("Лес") || it.title.contains("Поле") })
+    }
+
+    @Test
+    fun russetSparrow_usesRussianSubspeciesArticle() {
+        val marks =
+            SpeciesIdentifierGuide.fieldMarks(
+                russetSparrowTraits(),
+                liveRussetSparrowArticle(),
+            )
+        assertFalse(marks.any { it.detail == "Основная окраска" })
+        assertTrue(marks.any { it.title.contains("щёк") || it.title.contains("Щёк") || it.title.contains("Щеки") })
+        assertTrue(
+            SpeciesIllustrationSource.leadNamesThisSpecies(
+                liveRussetSparrowArticle(),
+                "Passer cinnamomeus",
+            ),
+        )
     }
 
     @Test
@@ -645,6 +693,48 @@ class SpeciesIdentifierGuideTest {
             SpeciesTraitLabels.HABITAT_KEY to setOf("urban", "field"),
             SpeciesTraitLabels.COLOR_KEY to setOf("brown", "black"),
             SpeciesTraitLabels.BEAK_KEY to setOf("medium"),
+        )
+
+    private fun russetSparrow(): Species =
+        Species(
+            id = "russpa2",
+            scientificName = "Passer cinnamomeus",
+            commonNameRu = "Настоящие воробьи",
+            ebirdCode = "russpa2",
+            familyRu = "Воробьиные",
+            orderName = "Passeriformes",
+            breedingStatus = BreedingStatus.NESTING,
+            descriptionShort =
+                "Настоящие воробьи (Passer cinnamomeus) — Воробьиные. Гнездится в России. " +
+                    "Птица размером с воробья. Держится: лес и поля. Основная окраска чёрная. Клюв: тонкий.",
+        )
+
+    private fun russetSparrowTraits(): Map<String, Set<String>> =
+        mapOf(
+            SpeciesTraitLabels.HABITAT_KEY to setOf("forest", "field"),
+            SpeciesTraitLabels.COLOR_KEY to setOf("black"),
+            SpeciesTraitLabels.BEAK_KEY to setOf("thin"),
+        )
+
+    private fun liveRussetSparrowArticle(): SpeciesReferenceArticle =
+        SpeciesReferenceArticle(
+            lead =
+                "Рыжий воробей (лат. Passer cinnamomeus rutilans) — птица семейства воробьиных. " +
+                    "Подвид Passer cinnamomeus.",
+            sections =
+                listOf(
+                    SpeciesWikiSection(
+                        title = "Внешний вид",
+                        body =
+                            "Размерами и окраской напоминает полевого воробья. Для вида характерен половой диморфизм. " +
+                                "Длина крыла у взрослых особей обычно составляет 70—74 мм. У самца верх головы и спина коричнево-рыжие, " +
+                                "щёки белые, горло и полоска от клюва к глазу чёрные. Низ тела серовато-белый. " +
+                                "Самка окрашена более скромно: верх тела у неё серовато-бурый, низ светло-серый.",
+                    ),
+                ),
+            sourceTitle = "Рыжий воробей",
+            sourceUrl = "https://ru.wikipedia.org/wiki/Рыжий_воробей",
+            language = "ru",
         )
 
     private fun liveHouseSparrowArticle(): SpeciesReferenceArticle =

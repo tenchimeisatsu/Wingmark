@@ -102,12 +102,10 @@ object SpeciesIdentifierGuide {
         article: SpeciesReferenceArticle?,
     ): List<SpeciesFieldMark> {
         val marks = ArrayList<SpeciesFieldMark>()
-        val appearance = appearanceMarks(article)
+        val russianArticle = article?.takeIf { it.language.equals("ru", ignoreCase = true) }
+        val appearance = appearanceMarks(russianArticle)
         marks += appearance
-        if (appearance.isEmpty() && !hasWikiAppearance(article)) {
-            catalogColorMark(traits)?.let(marks::add)
-        }
-        habitatMark(traits, article)?.let(marks::add)
+        habitatMark(traits, russianArticle)?.let(marks::add)
         return marks
             .filterNot { mark ->
                 isCatalogTemplateDescription(mark.title) ||
@@ -118,6 +116,7 @@ object SpeciesIdentifierGuide {
     }
 
     internal fun songText(article: SpeciesReferenceArticle?): String? {
+        if (article == null || !article.language.equals("ru", ignoreCase = true)) return null
         val body = sectionBody(article, ::isSongTitle) ?: return null
         val sentences = splitSentences(body)
         val quoted = sentences.filter { it.contains('«') || it.contains('"') || it.contains('“') }
@@ -128,11 +127,13 @@ object SpeciesIdentifierGuide {
                 sentences.take(3)
             }
         val text = chosen.joinToString(" ").trim()
-        return text.takeIf { it.isNotBlank() }?.let { SpeciesFieldGuide.takeSentences(it, 3, 280) }
+        val shortened = text.takeIf { it.isNotBlank() }?.let { SpeciesFieldGuide.takeSentences(it, 3, 280) }
+        return shortened?.takeIf { line -> line.any { it in 'А'..'я' || it == 'ё' || it == 'Ё' } }
     }
 
     private fun sizeFact(article: SpeciesReferenceArticle?): SpeciesFact? {
-        val appearanceText = appearanceCorpus(article)
+        val russianArticle = article?.takeIf { it.language.equals("ru", ignoreCase = true) }
+        val appearanceText = appearanceCorpus(russianArticle)
         val length = extractLengthCm(appearanceText)
         val comparison = extractSizeComparison(appearanceText)
         return when {
@@ -647,20 +648,10 @@ object SpeciesIdentifierGuide {
             Gender.PLURAL -> color.plural
         }
 
-    private fun catalogColorMark(traits: Map<String, Set<String>>): SpeciesFieldMark? {
-        val colors =
-            SpeciesTraitLabels.colors(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.COLOR_KEY))
-                ?: return null
-        return SpeciesFieldMark(title = colors, detail = "Основная окраска")
-    }
-
     private fun appearanceBody(article: SpeciesReferenceArticle?): String? {
         sectionBody(article, ::isAppearanceTitle)?.let { return it }
         return sectionBody(article, ::isAppearanceFallbackTitle)
     }
-
-    private fun hasWikiAppearance(article: SpeciesReferenceArticle?): Boolean =
-        !appearanceBody(article).isNullOrBlank()
 
     private fun detailStartsWithOtherBodyPart(
         detail: String,

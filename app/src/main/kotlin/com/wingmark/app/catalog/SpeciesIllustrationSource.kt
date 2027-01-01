@@ -77,14 +77,7 @@ class SpeciesIllustrationSource
             parseWikiArticle(fetchWikipediaExtractJson(name, "ru"), "ru")
                 ?.takeIf { isSpeciesArticle(it, name) }
                 ?.let { return it }
-            parseWikiArticle(fetchWikipediaExtractJson(name, "en"), "en")
-                ?.takeIf { isSpeciesArticle(it, name) }
-                ?.let { return it }
-            parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")
-                ?.toArticle()
-                ?.takeIf { isSpeciesArticle(it, name) }
-                ?.let { return it }
-            return parseWikiExtract(fetchWikipediaSummaryJson(name, "en"), "en")
+            return parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")
                 ?.toArticle()
                 ?.takeIf { isSpeciesArticle(it, name) }
         }
@@ -419,7 +412,7 @@ class SpeciesIllustrationSource
                         .substringBefore(".\n")
                 val pattern =
                     Regex(
-                        """(?i)(?<![A-Za-z])${Regex.escape(scientific)}(?![A-Za-z])(?!\s+[a-z]{3,}\b)""",
+                        """(?i)(?<![A-Za-z])${Regex.escape(scientific)}(?![A-Za-z])""",
                     )
                 return pattern.containsMatchIn(opening)
             }
