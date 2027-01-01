@@ -132,7 +132,7 @@ object SpeciesFieldGuide {
                 chapters += SpeciesReadingChapter("Где живёт", body)
             }
         } else if (range != null) {
-            takeSentences(range.body, 3, 320).takeIf { it.isNotBlank() }?.let { body ->
+            rangeBody(range.body)?.let { body ->
                 chapters += SpeciesReadingChapter("Где встречается", body)
             }
         }
@@ -147,7 +147,7 @@ object SpeciesFieldGuide {
             }
         }
         if (humanSentences.isNotEmpty()) {
-            takeSentences(humanSentences.joinToString(" "), 3, 280).takeIf { it.isNotBlank() }?.let { body ->
+            takeSentences(humanSentences.joinToString(" "), 3, 360).takeIf { it.isNotBlank() }?.let { body ->
                 chapters += SpeciesReadingChapter("Рядом с человеком", body)
             }
         }
@@ -172,6 +172,19 @@ object SpeciesFieldGuide {
         return takeSentences(source.joinToString(" "), 3, 320).takeIf { it.isNotBlank() }
     }
 
+    private fun rangeBody(body: String): String? {
+        val sentences = splitSentences(body)
+        if (sentences.isEmpty()) return null
+        val head = sentences.take(2)
+        val extra =
+            sentences.drop(2).firstOrNull { sentence ->
+                val key = sentence.lowercase()
+                VAGRANT_RANGE.any { key.contains(it) }
+            }
+        val chosen = if (extra != null) head + extra else sentences.take(3)
+        return takeSentences(chosen.joinToString(" "), 3, 400).takeIf { it.isNotBlank() }
+    }
+
     private fun dietBody(body: String): String? {
         val sentences = splitSentences(body)
         if (sentences.isEmpty()) return null
@@ -188,9 +201,29 @@ object SpeciesFieldGuide {
     private fun nestBody(body: String): String? {
         val sentences = splitSentences(body)
         if (sentences.isEmpty()) return null
-        val preferred = sentences.filter { sentence -> NEST_CUES.any { sentence.lowercase().contains(it) } }
-        val chosen = if (preferred.size >= 2) preferred.take(3) else sentences.take(3)
-        return takeSentences(chosen.joinToString(" "), 3, 320).takeIf { it.isNotBlank() }
+        val nest = sentences.firstOrNull { sentence -> NEST_PLACE.any { sentence.lowercase().contains(it) } }
+        val eggs =
+            sentences.firstOrNull { sentence ->
+                EGG_DETAIL.any { sentence.lowercase().contains(it) }
+            } ?: sentences.firstOrNull { sentence ->
+                val key = sentence.lowercase()
+                EGG_CUES.any { key.contains(it) } && NEST_SEASON.none { key.contains(it) }
+            }
+        val chicks = sentences.firstOrNull { sentence -> CHICK_CUES.any { sentence.lowercase().contains(it) } }
+        val chosen = listOfNotNull(nest, eggs, chicks).distinct()
+        val source =
+            when {
+                chosen.size >= 2 -> chosen
+                else -> {
+                    val preferred =
+                        sentences.filter { sentence ->
+                            val key = sentence.lowercase()
+                            NEST_CUES.any { key.contains(it) } && NEST_SEASON.none { key.contains(it) }
+                        }
+                    if (preferred.size >= 2) preferred.take(3) else sentences.take(3)
+                }
+            }
+        return takeSentences(source.joinToString(" "), 3, 520).takeIf { it.isNotBlank() }
     }
 
     private fun humanSentences(vararg texts: String?): List<String> {
@@ -198,23 +231,51 @@ object SpeciesFieldGuide {
         texts.filterNotNull().forEach { text ->
             splitSentences(text).forEach { sentence ->
                 val key = sentence.lowercase()
-                if (HUMAN_CUES.any { key.contains(it) } && seen.none { it.equals(sentence, ignoreCase = true) }) {
+                if (isHumanProximity(key) && seen.none { it.equals(sentence, ignoreCase = true) }) {
                     seen += sentence
                 }
             }
         }
-        return seen.toList()
+        return seen.sortedByDescending { sentence -> humanScore(sentence.lowercase()) }
     }
 
-    private fun splitSentences(text: String): List<String> {
+    private fun isHumanProximity(key: String): Boolean {
+        if (HUMAN_NEST_ONLY.any { key.contains(it) } && HUMAN_PLACE.none { key.contains(it) }) {
+            return false
+        }
+        return HUMAN_CUES.any { key.contains(it) }
+    }
+
+    private fun humanScore(key: String): Int =
+        HUMAN_PLACE.count { key.contains(it) } + if (key.contains("подкорм") || key.contains("кормуш")) 1 else 0
+
+    internal fun splitSentences(text: String): List<String> {
         var protected = cleanWikiText(text)
         ABBREVIATIONS.forEach { abbreviation ->
-            protected = protected.replace(abbreviation, abbreviation.replace(".", ABBR_DOT))
+            protected = protected.replace(abbreviation, protectAbbreviation(abbreviation))
         }
+        protected =
+            SINGLE_LETTER_ABBR.replace(protected) { match ->
+                match.value.replace(".", ABBR_DOT)
+            }
         return protected
             .split(SENTENCE)
             .map { it.replace(ABBR_DOT, ".").trim() }
             .filter { it.isNotEmpty() }
+    }
+
+    private fun protectAbbreviation(abbreviation: String): String {
+        val lastDot = abbreviation.lastIndexOf('.')
+        if (lastDot < 0) return abbreviation
+        return buildString(abbreviation.length) {
+            abbreviation.forEachIndexed { index, char ->
+                if (char == '.' && (index != lastDot || abbreviation.count { it == '.' } == 1)) {
+                    append(ABBR_DOT)
+                } else {
+                    append(char)
+                }
+            }
+        }
     }
 
     private fun isTaxonomicOpening(sentence: String): Boolean {
@@ -280,8 +341,14 @@ object SpeciesFieldGuide {
     private val COMBINING_MARKS = Regex("\\p{M}+")
     private val CITATION = Regex("""\[[^\]]{1,24}]""")
     private const val ABBR_DOT = "\u0000"
+    private val SINGLE_LETTER_ABBR =
+        Regex("""(?<![А-ЯЁа-яёA-Za-z0-9])[А-ЯЁа-яёA-Za-z]\.(?!\s+[А-ЯЁA-Z«"])""")
     private val ABBREVIATIONS =
         listOf(
+            "с. ш.",
+            "ю. ш.",
+            "в. д.",
+            "з. д.",
             "лат.",
             "т. п.",
             "т. д.",
@@ -302,7 +369,58 @@ object SpeciesFieldGuide {
             "населён",
             "населен",
             "подкорм",
+        )
+    private val HUMAN_PLACE =
+        listOf(
+            "город",
+            "пригород",
+            "садах",
+            "сады",
+            "парк",
+            "населён",
+            "населен",
+        )
+    private val HUMAN_NEST_ONLY =
+        listOf(
+            "дупл",
+            "гнезд",
             "антропоген",
+        )
+    private val NEST_PLACE =
+        listOf(
+            "дупл",
+            "синичник",
+            "дуплянк",
+            "для гнезда",
+            "роют нор",
+            "норы",
+            "в норе",
+        )
+    private val EGG_DETAIL =
+        listOf(
+            "полная кладка",
+            "состоит из",
+            "откладывает",
+            "в кладке",
+            "яйца белые",
+            "яиц белые",
+        )
+    private val EGG_CUES =
+        listOf(
+            "яиц",
+            "яйц",
+            "кладк",
+        )
+    private val CHICK_CUES =
+        listOf(
+            "птенц",
+            "потомств",
+        )
+    private val NEST_SEASON =
+        listOf(
+            "сезон размножения",
+            "глобального потепления",
+            "коррелирует",
         )
     private val NEST_CUES =
         listOf(
@@ -313,6 +431,13 @@ object SpeciesFieldGuide {
             "кладк",
             "птенц",
             "насиж",
+        )
+    private val VAGRANT_RANGE =
+        listOf(
+            "залёт",
+            "залет",
+            "камчатк",
+            "курил",
         )
     private val WINTER_DIET =
         listOf(
