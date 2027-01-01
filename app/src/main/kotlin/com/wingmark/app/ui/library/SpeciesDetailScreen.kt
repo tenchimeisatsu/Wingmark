@@ -245,7 +245,7 @@ fun SpeciesDetailContent(
                             WingmarkText(
                                 text = SpeciesFieldGuide.sourceLine(article),
                                 style = WingmarkTheme.typography.bodySmall,
-                                color = WingmarkTheme.colors.primary,
+                                color = WingmarkTheme.colors.accent,
                                 modifier =
                                     Modifier.clickable {
                                         context.startActivity(
@@ -256,7 +256,7 @@ fun SpeciesDetailContent(
                             WingmarkText(
                                 text = "Лицензия CC BY-SA 4.0",
                                 style = WingmarkTheme.typography.bodySmall,
-                                color = WingmarkTheme.colors.primary,
+                                color = WingmarkTheme.colors.accent,
                                 modifier =
                                     Modifier
                                         .padding(top = 4.dp)
@@ -437,7 +437,7 @@ private fun SpeciesFieldMarksBlock(
                     WingmarkText(
                         text = "${index + 1}",
                         style = WingmarkTheme.typography.labelLarge,
-                        color = WingmarkTheme.colors.primary,
+                        color = WingmarkTheme.colors.accent,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }

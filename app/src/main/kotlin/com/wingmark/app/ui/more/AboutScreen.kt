@@ -78,7 +78,7 @@ fun AboutScreen(
             WingmarkText(
                 text = "Сервисы и лицензии",
                 style = WingmarkTheme.typography.titleSmall,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
                 modifier = Modifier.padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 12.dp),
             )
             WingmarkListGroup {

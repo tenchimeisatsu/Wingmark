@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.wingmark.app.data.ThemePalette
@@ -30,6 +31,7 @@ fun WingmarkAppTheme(
             val window = activity.window
             window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            window.decorView.setBackgroundColor(colors.surfaceContainerLow.toArgb())
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
@@ -38,6 +40,6 @@ fun WingmarkAppTheme(
     }
 
     CompositionLocalProvider(LocalWingmarkWaveform provides waveform) {
-        ProvideWingmarkDesignTokens(colors = colors, content = content)
+        ProvideWingmarkDesignTokens(colors = colors, darkTheme = darkTheme, content = content)
     }
 }

@@ -207,7 +207,7 @@ private fun CatalogStepContent(
         WingmarkText(
             text = "Фотографии сохранены. Список видов и журнал работают без сети. Справка из Wikipedia открывается, когда есть сеть.",
             style = WingmarkTheme.typography.bodyMedium,
-            color = WingmarkTheme.colors.primary,
+            color = WingmarkTheme.colors.accent,
         )
     }
 }
@@ -301,7 +301,7 @@ private fun PermissionRow(
             WingmarkText(
                 text = "Разрешено",
                 style = WingmarkTheme.typography.labelLarge,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
             )
         } else {
             WingmarkTonalButton(

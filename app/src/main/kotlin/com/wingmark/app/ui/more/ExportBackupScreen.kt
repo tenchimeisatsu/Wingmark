@@ -101,7 +101,7 @@ fun ExportBackupScreen(
                 WingmarkText(text = message, color = WingmarkTheme.colors.error)
             }
             uiState.successMessage?.let { message ->
-                WingmarkText(text = message, color = WingmarkTheme.colors.primary)
+                WingmarkText(text = message, color = WingmarkTheme.colors.accent)
             }
 
             WingmarkPrimaryButton(

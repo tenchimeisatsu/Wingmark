@@ -17,7 +17,7 @@ fun WingmarkSectionLabel(
     WingmarkText(
         text = text,
         style = WingmarkTheme.typography.labelLarge,
-        color = WingmarkTheme.colors.primary,
+        color = WingmarkTheme.colors.accent,
         modifier =
             modifier
                 .fillMaxWidth()

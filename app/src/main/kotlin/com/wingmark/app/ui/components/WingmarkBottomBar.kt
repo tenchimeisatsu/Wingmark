@@ -103,7 +103,7 @@ private fun WingmarkBottomBarItem(
     val iconTint by animateColorAsState(
         targetValue =
             if (selected) {
-                WingmarkTheme.colors.primary
+                WingmarkTheme.colors.accent
             } else {
                 WingmarkTheme.colors.onSurface
             },
@@ -112,7 +112,7 @@ private fun WingmarkBottomBarItem(
     val labelTint by animateColorAsState(
         targetValue =
             if (selected) {
-                WingmarkTheme.colors.primary
+                WingmarkTheme.colors.accent
             } else {
                 WingmarkTheme.colors.onSurface
             },

@@ -42,7 +42,7 @@ fun WingmarkTextField(
     val borderColor =
         when {
             !enabled -> WingmarkTheme.colors.outlineVariant.copy(alpha = 0.5f)
-            focused -> WingmarkTheme.colors.primary
+            focused -> WingmarkTheme.colors.accent
             else -> WingmarkTheme.colors.outlineVariant
         }
 
@@ -75,7 +75,7 @@ fun WingmarkTextField(
                     WingmarkTheme.typography.bodyLarge.copy(
                         color = WingmarkTheme.colors.onSurface,
                     ),
-                cursorBrush = SolidColor(WingmarkTheme.colors.primary),
+                cursorBrush = SolidColor(WingmarkTheme.colors.accent),
                 interactionSource = interactionSource,
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
