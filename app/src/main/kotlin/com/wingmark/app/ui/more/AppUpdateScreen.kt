@@ -128,6 +128,7 @@ fun AppUpdateScreen(
                 "Версия $version скачана. Android покажет системный экран установки. " +
                     "Приложение само ничего не поставит, пока вы не подтвердите.",
             confirmLabel = "Установить",
+            stackedActions = true,
             onConfirm = {
                 showInstallDialog = false
                 val apk = viewModel.apkFileOrNull() ?: return@WingmarkDialog

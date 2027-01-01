@@ -76,7 +76,7 @@ fun MoreScreen(
                     WingmarkInsetDivider(startIndent = WingmarkDimens.listRowDividerIndent)
                     MoreMenuRow(
                         title = "Обновление",
-                        subtitle = "Проверить новую версию и установить её",
+                        subtitle = "Скачать и установить обновление",
                         icon = WingmarkIcons.Update,
                         onClick = onNavigateToUpdate,
                     )
