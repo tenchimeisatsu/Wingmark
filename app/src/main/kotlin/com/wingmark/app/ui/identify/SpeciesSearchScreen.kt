@@ -85,6 +85,7 @@ fun SpeciesSearchContent(
                         WingmarkIcon(
                             imageVector = WingmarkIcons.Search,
                             contentDescription = "Поиск",
+                            tint = WingmarkTheme.colors.onSurfaceVariant,
                             modifier = Modifier.size(22.dp),
                         )
                     },

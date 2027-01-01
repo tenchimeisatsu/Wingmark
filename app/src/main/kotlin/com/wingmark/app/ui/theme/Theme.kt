@@ -40,6 +40,6 @@ fun WingmarkAppTheme(
     }
 
     CompositionLocalProvider(LocalWingmarkWaveform provides waveform) {
-        ProvideWingmarkDesignTokens(colors = colors, content = content)
+        ProvideWingmarkDesignTokens(colors = colors, darkTheme = darkTheme, content = content)
     }
 }

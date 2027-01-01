@@ -61,6 +61,7 @@ fun OfflineMapCoordinatesList(
                 headlineContent = {
                     Text(
                         text = pin.title ?: "Встреча",
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
