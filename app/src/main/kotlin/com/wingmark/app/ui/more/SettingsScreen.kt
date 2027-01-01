@@ -77,7 +77,7 @@ fun SettingsContent(
                     WingmarkText(
                         text = "Цветовая схема",
                         style = WingmarkTheme.typography.titleMedium,
-                        color = WingmarkTheme.colors.primary,
+                        color = WingmarkTheme.colors.onSurface,
                     )
                     ThemePalette.entries.forEach { palette ->
                         PaletteChoiceRow(
@@ -93,7 +93,7 @@ fun SettingsContent(
                     WingmarkText(
                         text = "Тема",
                         style = WingmarkTheme.typography.titleMedium,
-                        color = WingmarkTheme.colors.primary,
+                        color = WingmarkTheme.colors.onSurface,
                     )
                     WingmarkSegmentedControl(
                         options = listOf(
@@ -112,7 +112,7 @@ fun SettingsContent(
                     WingmarkText(
                         text = "Данные",
                         style = WingmarkTheme.typography.titleMedium,
-                        color = WingmarkTheme.colors.primary,
+                        color = WingmarkTheme.colors.onSurface,
                     )
                     WingmarkText(
                         text = "Журнал хранится только на этом телефоне. Сеть нужна для карты, фотографий, справки, погоды и определения по пению.",
