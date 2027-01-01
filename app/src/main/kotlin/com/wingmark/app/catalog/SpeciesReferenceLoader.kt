@@ -58,9 +58,13 @@ class SpeciesReferenceLoader
             withContext(Dispatchers.IO) {
                 val name = scientificName.trim()
                 if (name.isEmpty()) return@withContext null
-                remoteCache.readArticle(name)?.let { return@withContext it }
+                remoteCache.readArticle(name)
+                    ?.takeIf { SpeciesIllustrationSource.isSpeciesArticle(it, name) }
+                    ?.let { return@withContext it }
                 lockFor(articleLocks, name).withLock {
-                    remoteCache.readArticle(name)?.let { return@withLock it }
+                    remoteCache.readArticle(name)
+                        ?.takeIf { SpeciesIllustrationSource.isSpeciesArticle(it, name) }
+                        ?.let { return@withLock it }
                     val article = illustrationSource.fetchReferenceArticle(name, commonNameRu)
                     if (article != null) {
                         remoteCache.writeArticle(name, article)

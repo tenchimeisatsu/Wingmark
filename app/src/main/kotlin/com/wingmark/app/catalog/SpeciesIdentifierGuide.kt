@@ -84,7 +84,12 @@ object SpeciesIdentifierGuide {
                     name.contains("гаичк") ||
                     name.contains("московк")
             key.contains("как у хищник") ->
-                family.contains("ястреб") || family.contains("соколин") || family.contains("совин")
+                species.orderName in PREDATORY_ORDERS ||
+                    family.contains("ястреб") ||
+                    family.contains("соколин") ||
+                    family.contains("совин") ||
+                    family.contains("скопин") ||
+                    family.contains("сипух")
             key.contains("как у утк") -> family.contains("утин")
             key.contains("как у клёст") || key.contains("как у клест") ->
                 name.contains("клёст") || name.contains("клест")
@@ -344,7 +349,9 @@ object SpeciesIdentifierGuide {
                     isReadableDetail(detail) &&
                     BODY_PARTS.none { part -> detail.lowercase().contains(part) }
             } ?: cleaned.substringBefore(',').trim().takeIf { detail ->
-                detail.length in 8..MAX_DETAIL && isReadableDetail(detail)
+                detail.length in 8..MAX_DETAIL &&
+                    isReadableDetail(detail) &&
+                    BODY_PARTS.none { part -> detail.lowercase().contains(part) }
             }
         return phrase?.let(::nominativeInstrumental)?.let(::readablePhrase)
     }
@@ -527,6 +534,9 @@ object SpeciesIdentifierGuide {
         if ((feature.noun == "грудь" || feature.noun == "голова") && sentenceKey.contains("крапинк")) {
             return false
         }
+        if (feature.noun == "грудь" && sentenceKey.contains("не захват")) {
+            return false
+        }
         return true
     }
 
@@ -542,6 +552,7 @@ object SpeciesIdentifierGuide {
         val key = text.lowercase()
         return key.contains("отсутств") ||
             key.contains("не имеет") ||
+            key.contains("не захват") ||
             Regex("""(?<![а-яё])нет(?![а-яё])""").containsMatchIn(key)
     }
 
@@ -868,6 +879,7 @@ object SpeciesIdentifierGuide {
         )
 
     private val COLOR_OPTIONAL = setOf("галстук", "хохол")
+    private val PREDATORY_ORDERS = setOf("Accipitriformes", "Falconiformes", "Strigiformes")
     private val DETAIL_REQUIRED = setOf("полоса", "пятно")
     private val PLACE_WORDS =
         listOf(

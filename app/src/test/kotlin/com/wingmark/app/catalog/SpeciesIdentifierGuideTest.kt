@@ -233,6 +233,59 @@ class SpeciesIdentifierGuideTest {
     }
 
     @Test
+    fun predatorBeak_keptForOspreyAndBarnOwl() {
+        val osprey =
+            SpeciesIdentifierGuide.build(
+                species =
+                    Species(
+                        id = "osprey",
+                        scientificName = "Pandion haliaetus",
+                        commonNameRu = "Скопа",
+                        ebirdCode = "osprey",
+                        familyRu = "Скопиные",
+                        orderName = "Accipitriformes",
+                        breedingStatus = BreedingStatus.NESTING,
+                        descriptionShort = "Скопа (Pandion haliaetus) — Скопиные. Гнездится в России. Птица крупная, с орла.",
+                    ),
+                traits = mapOf(SpeciesTraitLabels.BEAK_KEY to setOf("hooked")),
+                article = null,
+            )
+        val owl =
+            SpeciesIdentifierGuide.build(
+                species =
+                    Species(
+                        id = "webowl1",
+                        scientificName = "Tyto alba",
+                        commonNameRu = "Сипуха",
+                        ebirdCode = "webowl1",
+                        familyRu = "Сипуховые",
+                        orderName = "Strigiformes",
+                        breedingStatus = BreedingStatus.NESTING,
+                        descriptionShort = "Сипуха (Tyto alba) — Сипуховые. Гнездится в России. Птица размером с ворону.",
+                    ),
+                traits = mapOf(SpeciesTraitLabels.BEAK_KEY to setOf("hooked")),
+                article = null,
+            )
+        assertEquals("Крючковатый, как у хищника", osprey.facts.first { it.label == "Клюв" }.value)
+        assertEquals("Крючковатый, как у хищника", owl.facts.first { it.label == "Клюв" }.value)
+    }
+
+    @Test
+    fun treeSparrow_doesNotUseNeighborColorOrNegation() {
+        val marks =
+            SpeciesIdentifierGuide.fieldMarks(
+                treeSparrowTraits(),
+                liveTreeSparrowArticle(),
+            )
+        assertFalse(marks.any { it.title == "Чёрная грудь" })
+        assertFalse(marks.any { it.detail.orEmpty().contains("не захватывает") })
+        assertFalse(marks.any { it.title.contains("брюш") && it.detail.orEmpty().contains("Горло") })
+        marks.forEach { mark ->
+            assertFalse(mark.detail.orEmpty().contains("Горло и уздечка"))
+        }
+    }
+
+    @Test
     fun liveWikipedia_fieldMarksStayAdultAndReadable() {
         val cases =
             listOf(
@@ -242,6 +295,7 @@ class SpeciesIdentifierGuideTest {
                 LiveCase("Зарянка", robin(), robinTraits(), liveRobinArticle()),
                 LiveCase("Домовый воробей", houseSparrow(), houseSparrowTraits(), liveHouseSparrowArticle()),
                 LiveCase("Скворец", starling(), starlingTraits(), liveStarlingArticle()),
+                LiveCase("Полевой воробей", treeSparrow(), treeSparrowTraits(), liveTreeSparrowArticle()),
             )
         cases.forEach { case ->
             val marks =
@@ -656,6 +710,49 @@ class SpeciesIdentifierGuideTest {
                 ),
             sourceTitle = "Обыкновенный скворец",
             sourceUrl = "https://ru.wikipedia.org/wiki/Обыкновенный_скворец",
+            language = "ru",
+        )
+
+    private fun treeSparrow(): Species =
+        Species(
+            id = "eutspa",
+            scientificName = "Passer montanus",
+            commonNameRu = "Полевой воробей",
+            ebirdCode = "eutspa",
+            familyRu = "Воробьиные",
+            orderName = "Passeriformes",
+            breedingStatus = BreedingStatus.NESTING,
+            descriptionShort =
+                "Полевой воробей (Passer montanus) — Воробьиные. Гнездится в России. " +
+                    "Птица размером с воробья. Держится: лес и поля. Основная окраска чёрная. Клюв: тонкий.",
+        )
+
+    private fun treeSparrowTraits(): Map<String, Set<String>> =
+        mapOf(
+            SpeciesTraitLabels.HABITAT_KEY to setOf("forest", "field"),
+            SpeciesTraitLabels.COLOR_KEY to setOf("black"),
+            SpeciesTraitLabels.BEAK_KEY to setOf("thin"),
+        )
+
+    private fun liveTreeSparrowArticle(): SpeciesReferenceArticle =
+        SpeciesReferenceArticle(
+            lead =
+                "Полевой воробей отличается от домового коричневой шапочкой.",
+            sections =
+                listOf(
+                    SpeciesWikiSection(
+                        title = "Описание",
+                        body =
+                            "Мелкий, изящный воробей. Длина тела 12,5 — 14 см. Имеет внешнее сходство с самцом домового воробья, " +
+                                "с которым его объединяют буровато-рыжая спина с широкими чёрными полосками, беловатое брюхо, " +
+                                "чёрные горло и уздечка, а также белая полоса на крыле. Верх головы и затылок каштанового цвета, " +
+                                "щёки белые с отчётливым чёрным пятном на кроющих уха. Передняя часть шеи («нагрудник») тоже чёрная, " +
+                                "однако в отличие от домового воробья пятно не такое большое и не захватывает грудь. " +
+                                "Поясница и надхвостье охристо-бурые. Брюхо серовато-белое.",
+                    ),
+                ),
+            sourceTitle = "Полевой воробей",
+            sourceUrl = "https://ru.wikipedia.org/wiki/Полевой_воробей",
             language = "ru",
         )
 }

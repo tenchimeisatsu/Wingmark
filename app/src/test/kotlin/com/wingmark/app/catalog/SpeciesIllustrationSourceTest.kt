@@ -285,6 +285,37 @@ class SpeciesIllustrationSourceTest {
     }
 
     @Test
+    fun genusArticle_isRejectedForSpeciesLookup() {
+        val genus =
+            SpeciesReferenceArticle(
+                lead = "Лазоревки (лат. Cyanistes) — род птиц из семейства синицевых.",
+                sections = listOf(SpeciesWikiSection("Виды", "Cyanistes caeruleus — обыкновенная лазоревка")),
+                sourceTitle = "Лазоревки",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Лазоревки",
+                language = "ru",
+            )
+        val species =
+            SpeciesReferenceArticle(
+                lead = "Обыкновенная лазоревка (лат. Cyanistes caeruleus) — небольшая синица.",
+                sections = emptyList(),
+                sourceTitle = "Обыкновенная лазоревка",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Обыкновенная_лазоревка",
+                language = "ru",
+            )
+        assertTrue(SpeciesIllustrationSource.isSpeciesArticle(species, "Cyanistes caeruleus"))
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(genus, "Cyanistes caeruleus"))
+        val pheasantGenus =
+            SpeciesReferenceArticle(
+                lead = "Фазаны (Phasianus) — номинативный род трибы Phasianini.",
+                sections = emptyList(),
+                sourceTitle = "Фазаны",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Фазаны",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(pheasantGenus, "Phasianus colchicus"))
+    }
+
+    @Test
     fun parseBirdTaxon_requiresAvesSpeciesAndExactName() {
         val json =
             """

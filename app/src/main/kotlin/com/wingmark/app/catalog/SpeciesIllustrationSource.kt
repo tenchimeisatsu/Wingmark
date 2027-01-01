@@ -70,12 +70,23 @@ class SpeciesIllustrationSource
             if (name.isEmpty()) return null
             val russianTitle = commonNameRu?.trim().orEmpty()
             if (russianTitle.isNotEmpty()) {
-                parseWikiArticle(queryWikipediaExtract(russianTitle, "ru"), "ru")?.let { return it }
+                parseWikiArticle(queryWikipediaExtract(russianTitle, "ru"), "ru")
+                    ?.takeIf { isSpeciesArticle(it, name) }
+                    ?.let { return it }
             }
-            parseWikiArticle(fetchWikipediaExtractJson(name, "ru"), "ru")?.let { return it }
-            parseWikiArticle(fetchWikipediaExtractJson(name, "en"), "en")?.let { return it }
-            parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")?.toArticle()?.let { return it }
-            return parseWikiExtract(fetchWikipediaSummaryJson(name, "en"), "en")?.toArticle()
+            parseWikiArticle(fetchWikipediaExtractJson(name, "ru"), "ru")
+                ?.takeIf { isSpeciesArticle(it, name) }
+                ?.let { return it }
+            parseWikiArticle(fetchWikipediaExtractJson(name, "en"), "en")
+                ?.takeIf { isSpeciesArticle(it, name) }
+                ?.let { return it }
+            parseWikiExtract(fetchWikipediaSummaryJson(name, "ru"), "ru")
+                ?.toArticle()
+                ?.takeIf { isSpeciesArticle(it, name) }
+                ?.let { return it }
+            return parseWikiExtract(fetchWikipediaSummaryJson(name, "en"), "en")
+                ?.toArticle()
+                ?.takeIf { isSpeciesArticle(it, name) }
         }
 
         internal fun fetchINaturalistGallery(
@@ -333,6 +344,36 @@ class SpeciesIllustrationSource
                 val search = JSONObject(json).optJSONObject("query")?.optJSONArray("search") ?: return null
                 if (search.length() == 0) return null
                 return search.getJSONObject(0).optString("title").trim().takeIf { it.isNotEmpty() }
+            }
+
+            internal fun isSpeciesArticle(
+                article: SpeciesReferenceArticle,
+                scientificName: String,
+            ): Boolean {
+                val scientific = scientificName.trim().lowercase()
+                val lead = article.lead.lowercase()
+                if (lead.contains("род птиц") ||
+                    lead.contains(" род ") ||
+                    Regex("""[—–-]\s*род\b""").containsMatchIn(lead)
+                ) {
+                    return false
+                }
+                val corpus =
+                    buildString {
+                        append(article.lead)
+                        article.sections.forEach { section ->
+                            append(' ')
+                            append(section.body)
+                        }
+                    }.lowercase()
+                if (scientific.isNotEmpty() && corpus.contains(scientific)) return true
+                if (article.sections.any { it.title.equals("Виды", ignoreCase = true) } &&
+                    scientific.isNotEmpty() &&
+                    !lead.contains(scientific)
+                ) {
+                    return false
+                }
+                return true
             }
 
             internal fun parseWikiArticle(
