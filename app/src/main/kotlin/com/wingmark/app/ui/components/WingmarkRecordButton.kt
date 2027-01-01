@@ -1,19 +1,19 @@
 package com.wingmark.app.ui.components
 import com.wingmark.app.ui.theme.WingmarkTheme
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.wingmark.app.ui.components.WingmarkIcon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.wingmark.app.ui.theme.WingmarkMotion
+
+private val RecordingContainerColor = Color(0xFFBA1A1A)
+private val RecordingIconColor = Color.White
 
 @Composable
 fun WingmarkRecordButton(
@@ -22,22 +22,20 @@ fun WingmarkRecordButton(
     modifier: Modifier = Modifier,
     contentDescription: String,
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (recording) 1.08f else 1f,
-        animationSpec = WingmarkMotion.springSoft,
-        label = "recordScale",
-    )
     val containerColor =
         if (recording) {
-            WingmarkTheme.colors.error
+            RecordingContainerColor
         } else {
             WingmarkTheme.colors.primary
         }
+    val iconTint =
+        if (recording) {
+            RecordingIconColor
+        } else {
+            WingmarkTheme.colors.onPrimary
+        }
     WingmarkSurface(
-        modifier =
-            modifier
-                .scale(scale)
-                .size(92.dp),
+        modifier = modifier.size(92.dp),
         onClick = onClick,
         shape = CircleShape,
         color = containerColor,
@@ -48,9 +46,9 @@ fun WingmarkRecordButton(
             contentAlignment = Alignment.Center,
         ) {
             WingmarkIcon(
-                imageVector = if (recording) WingmarkIcons.Stop else WingmarkIcons.Mic,
+                imageVector = if (recording) WingmarkIcons.StopFilled else WingmarkIcons.Mic,
                 contentDescription = contentDescription,
-                tint = WingmarkTheme.colors.onPrimary,
+                tint = iconTint,
                 modifier = Modifier.size(36.dp),
             )
         }

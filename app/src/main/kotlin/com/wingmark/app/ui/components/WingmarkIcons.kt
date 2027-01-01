@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -64,6 +65,7 @@ object WingmarkIcons {
     val ChevronLeft: ImageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft
     val Play: ImageVector = Icons.Outlined.PlayArrow
     val Stop: ImageVector = Icons.Outlined.Stop
+    val StopFilled: ImageVector = Icons.Filled.Stop
     val Bird: ImageVector by lazy { birdSilhouette() }
     val Check: ImageVector = Icons.Outlined.Check
     val Close: ImageVector = Icons.Outlined.Close

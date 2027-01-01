@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,14 +33,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.ui.components.WingmarkDialog
 import com.wingmark.app.ui.components.WingmarkLoadingBlock
-import com.wingmark.app.ui.components.WingmarkDangerButton
-import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkRecordButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.components.WingmarkSurface
@@ -173,7 +176,7 @@ fun SoundRecordScreen(
                 active = uiState.phase == SoundRecordPhase.Recording,
             )
 
-            WingmarkText(
+            SoundRecordHint(
                 text =
                     when (uiState.phase) {
                         SoundRecordPhase.Recording ->
@@ -181,13 +184,11 @@ fun SoundRecordScreen(
                                 val left = ((3_000L - uiState.durationMs) / 1000L).coerceAtLeast(1L)
                                 "Подождите ещё $left ${secondsWord(left)}"
                             } else {
-                                "Можно остановить. Через 15 секунд запись закончится сама."
+                                SOUND_RECORD_HINT_CAN_STOP
                             }
                         SoundRecordPhase.Processing -> "Распознаём запись…"
-                        else -> "Нажмите на микрофон, чтобы начать запись."
+                        else -> SOUND_RECORD_HINT_IDLE
                     },
-                style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
 
@@ -216,7 +217,8 @@ fun SoundRecordScreen(
                         )
                     }
                 }
-                SoundRecordPhase.Idle -> {
+                SoundRecordPhase.Idle, SoundRecordPhase.Recording -> {
+                    val recording = uiState.phase == SoundRecordPhase.Recording
                     Column(
                         modifier =
                             Modifier
@@ -225,40 +227,38 @@ fun SoundRecordScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (!hasRecordPermission) {
+                        if (!recording && !hasRecordPermission) {
                             WingmarkTonalButton(
                                 text = "Разрешить микрофон",
                                 onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                             )
                         } else {
                             WingmarkRecordButton(
-                                recording = false,
-                                onClick = { viewModel.startRecording() },
-                                contentDescription = "Начать запись",
+                                recording = recording,
+                                onClick = {
+                                    if (recording) {
+                                        viewModel.stopRecording()
+                                    } else {
+                                        viewModel.startRecording()
+                                    }
+                                },
+                                contentDescription =
+                                    if (recording) {
+                                        "Остановить запись"
+                                    } else {
+                                        "Начать запись"
+                                    },
                             )
                         }
-                        uiState.errorMessage?.let { message ->
-                            WingmarkText(
-                                text = message,
-                                color = WingmarkTheme.colors.error,
-                                style = WingmarkTheme.typography.bodyMedium,
-                            )
+                        if (!recording) {
+                            uiState.errorMessage?.let { message ->
+                                WingmarkText(
+                                    text = message,
+                                    color = WingmarkTheme.colors.error,
+                                    style = WingmarkTheme.typography.bodyMedium,
+                                )
+                            }
                         }
-                    }
-                }
-                SoundRecordPhase.Recording -> {
-                    Column(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = WingmarkDimens.interactionBottom),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        WingmarkDangerButton(
-                            text = "Остановить запись",
-                            onClick = { viewModel.stopRecording() },
-                        )
                     }
                 }
                 SoundRecordPhase.Processing -> {
@@ -276,6 +276,93 @@ fun SoundRecordScreen(
 }
 
 @Composable
+private fun SoundRecordHint(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val style = WingmarkTheme.typography.bodyMedium
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val maxWidthPx = constraints.maxWidth
+        val slotHeightPx =
+            remember(maxWidthPx, style, density.fontScale, density.density, measurer) {
+                SOUND_RECORD_HINT_SLOT_TEXTS.maxOf { hint ->
+                    measurer
+                        .measure(
+                            text = hint,
+                            style = style,
+                            constraints =
+                                if (maxWidthPx == Constraints.Infinity) {
+                                    Constraints()
+                                } else {
+                                    Constraints(maxWidth = maxWidthPx)
+                                },
+                        ).size
+                        .height
+                }
+            }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(with(density) { slotHeightPx.toDp() }),
+            contentAlignment = Alignment.Center,
+        ) {
+            WingmarkText(
+                text = text,
+                style = style,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SoundLevelLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val style = WingmarkTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val maxWidthPx = constraints.maxWidth
+        val slotHeightPx =
+            remember(maxWidthPx, style, density.fontScale, density.density, measurer) {
+                SOUND_LEVEL_LABEL_SLOT_TEXTS.maxOf { label ->
+                    measurer
+                        .measure(
+                            text = label,
+                            style = style,
+                            constraints =
+                                if (maxWidthPx == Constraints.Infinity) {
+                                    Constraints()
+                                } else {
+                                    Constraints(maxWidth = maxWidthPx)
+                                },
+                        ).size
+                        .height
+                }
+            }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(with(density) { slotHeightPx.toDp() }),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            WingmarkText(
+                text = text,
+                style = style,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SoundLevelMeter(
     level: Float,
     active: Boolean,
@@ -287,10 +374,8 @@ private fun SoundLevelMeter(
     val track = WingmarkTheme.colors.surfaceContainerHighest
     val fill = WingmarkTheme.colors.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        WingmarkText(
-            text = if (active) "Уровень звука" else "Уровень звука появится во время записи",
-            style = WingmarkTheme.typography.labelLarge,
-            color = WingmarkTheme.colors.onSurfaceVariant,
+        SoundLevelLabel(
+            text = if (active) SOUND_LEVEL_LABEL_ACTIVE else SOUND_LEVEL_LABEL_IDLE,
         )
         Canvas(
             modifier =
@@ -353,6 +438,29 @@ fun SoundWaveformStrip(
         }
     }
 }
+
+private const val SOUND_RECORD_HINT_IDLE = "Нажмите на микрофон, чтобы начать запись."
+private const val SOUND_RECORD_HINT_CAN_STOP =
+    "Можно остановить. Через 15 секунд запись закончится сама."
+
+private val SOUND_RECORD_HINT_SLOT_TEXTS =
+    listOf(
+        SOUND_RECORD_HINT_IDLE,
+        "Подождите ещё 1 секунду",
+        "Подождите ещё 2 секунды",
+        "Подождите ещё 3 секунды",
+        SOUND_RECORD_HINT_CAN_STOP,
+        "Распознаём запись…",
+    )
+
+private const val SOUND_LEVEL_LABEL_IDLE = "Уровень звука появится во время записи"
+private const val SOUND_LEVEL_LABEL_ACTIVE = "Уровень звука"
+
+private val SOUND_LEVEL_LABEL_SLOT_TEXTS =
+    listOf(
+        SOUND_LEVEL_LABEL_IDLE,
+        SOUND_LEVEL_LABEL_ACTIVE,
+    )
 
 private fun formatRecordingTimer(durationMs: Long): String {
     val totalSeconds = durationMs / 1000
