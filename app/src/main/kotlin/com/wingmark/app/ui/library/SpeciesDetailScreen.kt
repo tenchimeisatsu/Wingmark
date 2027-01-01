@@ -16,18 +16,23 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wingmark.app.catalog.SpeciesFieldGuide
@@ -113,6 +118,7 @@ fun SpeciesDetailContent(
 ) {
     val context = LocalContext.current
     val networkOnline = rememberNetworkOnline()
+    SpeciesPhotoStatusBar(lightIcons = species != null)
     Column(
         modifier =
             modifier
@@ -356,6 +362,24 @@ fun SpeciesDetailContent(
                             vertical = 12.dp,
                         ),
             )
+        }
+    }
+}
+
+@Composable
+private fun SpeciesPhotoStatusBar(lightIcons: Boolean) {
+    val view = LocalView.current
+    val darkTheme = isSystemInDarkTheme()
+    if (view.isInEditMode) return
+    SideEffect {
+        val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
+            if (lightIcons) false else !darkTheme
+    }
+    DisposableEffect(lightIcons, darkTheme) {
+        onDispose {
+            val window = (view.context as? android.app.Activity)?.window ?: return@onDispose
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
 }

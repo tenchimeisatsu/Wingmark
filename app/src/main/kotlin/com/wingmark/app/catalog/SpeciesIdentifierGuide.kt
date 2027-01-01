@@ -48,7 +48,7 @@ object SpeciesIdentifierGuide {
         article: SpeciesReferenceArticle?,
     ): List<SpeciesFact> {
         val facts = ArrayList<SpeciesFact>(3)
-        sizeFact(traits, article)?.let(facts::add)
+        sizeFact(article)?.let(facts::add)
         facts +=
             SpeciesFact(
                 label = "Статус",
@@ -95,15 +95,10 @@ object SpeciesIdentifierGuide {
         return text.takeIf { it.isNotBlank() }?.let { SpeciesFieldGuide.takeSentences(it, 3, 280) }
     }
 
-    private fun sizeFact(
-        traits: Map<String, Set<String>>,
-        article: SpeciesReferenceArticle?,
-    ): SpeciesFact? {
-        val wikiText = wikiCorpus(article)
-        val length = extractLengthCm(wikiText)
-        val comparison = extractSizeComparison(wikiText)
-        val catalogSize =
-            SpeciesTraitLabels.size(SpeciesTraitLabels.values(traits, SpeciesTraitLabels.SIZE_KEY))
+    private fun sizeFact(article: SpeciesReferenceArticle?): SpeciesFact? {
+        val appearanceText = appearanceCorpus(article)
+        val length = extractLengthCm(appearanceText)
+        val comparison = extractSizeComparison(appearanceText)
         return when {
             length != null ->
                 SpeciesFact(
@@ -116,13 +111,14 @@ object SpeciesIdentifierGuide {
                     label = "Размер",
                     value = comparison.replaceFirstChar { it.titlecase() },
                 )
-            catalogSize != null ->
-                SpeciesFact(
-                    label = "Размер",
-                    value = catalogSize,
-                )
             else -> null
         }
+    }
+
+    private fun appearanceCorpus(article: SpeciesReferenceArticle?): String {
+        if (article == null) return ""
+        val appearance = sectionBody(article, ::isAppearanceTitle).orEmpty()
+        return appearance.ifBlank { article.lead }
     }
 
     private fun appearanceMarks(article: SpeciesReferenceArticle?): List<SpeciesFieldMark> {
@@ -341,17 +337,6 @@ object SpeciesIdentifierGuide {
         return SpeciesFieldMark(title = colors, detail = "Основная окраска")
     }
 
-    private fun wikiCorpus(article: SpeciesReferenceArticle?): String {
-        if (article == null) return ""
-        return buildString {
-            append(article.lead)
-            article.sections.forEach { section ->
-                append(' ')
-                append(section.body)
-            }
-        }
-    }
-
     private fun sectionBody(
         article: SpeciesReferenceArticle?,
         titleMatch: (String) -> Boolean,
@@ -379,6 +364,7 @@ object SpeciesIdentifierGuide {
         val key = title.lowercase()
         return key.contains("пени") ||
             key.contains("голос") ||
+            key.contains("вокализ") ||
             key.contains("voice") ||
             key.contains("song") ||
             key.contains("vocal")
@@ -393,16 +379,28 @@ object SpeciesIdentifierGuide {
 
     internal fun extractLengthCm(text: String): String? {
         if (text.isBlank()) return null
-        LENGTH_RANGE.find(text)?.let { match ->
-            return "${normalizeNumber(match.groupValues[1])}–${normalizeNumber(match.groupValues[2])} см"
+        LENGTH_RANGE.findAll(text).forEach { match ->
+            if (!isWingOrTailLength(text, match.range.first)) {
+                return "${normalizeNumber(match.groupValues[1])}–${normalizeNumber(match.groupValues[2])} см"
+            }
         }
-        LENGTH_SINGLE.find(text)?.let { match ->
-            return "${normalizeNumber(match.groupValues[1])} см"
+        LENGTH_SINGLE.findAll(text).forEach { match ->
+            if (!isWingOrTailLength(text, match.range.first)) {
+                return "${normalizeNumber(match.groupValues[1])} см"
+            }
         }
         LENGTH_EN_RANGE.find(text)?.let { match ->
             return "${normalizeNumber(match.groupValues[1])}–${normalizeNumber(match.groupValues[2])} см"
         }
         return null
+    }
+
+    private fun isWingOrTailLength(
+        text: String,
+        index: Int,
+    ): Boolean {
+        val window = text.substring(index, (index + 28).coerceAtMost(text.length)).lowercase()
+        return window.contains("крыл") || window.contains("хвост") || window.contains("wing")
     }
 
     internal fun extractSizeComparison(text: String): String? {
@@ -439,6 +437,8 @@ object SpeciesIdentifierGuide {
             key.contains("размером") ||
             key.contains("с воробья") ||
             key.contains("с дрозда") ||
+            key.contains("с скворца") ||
+            key.contains("со скворца") ||
             key.contains("с ворону") ||
             key.contains("с гуся") ||
             key.contains("мельче воробья") ||
@@ -469,12 +469,12 @@ object SpeciesIdentifierGuide {
     private val SENTENCE = Regex("(?<=[.!?…])\\s+")
     private val LENGTH_RANGE =
         Regex(
-            """(?:длин[аыеу]|length(?:\s+is)?)\s*(?:тела\s*)?(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)\s*(?:см|cm)""",
+            """(?:длин(?:а|ой|ы|е|у)|length(?:\s+is)?)(?:\s+тела)?(?:\s+[а-яё]+){0,4}\s*(\d+(?:[.,]\d+)?)\s*[–—-]\s*(\d+(?:[.,]\d+)?)\s*(?:см|cm)""",
             RegexOption.IGNORE_CASE,
         )
     private val LENGTH_SINGLE =
         Regex(
-            """(?:длин[аыеу]|length(?:\s+is)?)\s*(?:тела\s*)?(\d+(?:[.,]\d+)?)\s*(?:см|cm)""",
+            """(?:длин(?:а|ой|ы|е|у)|length(?:\s+is)?)(?:\s+тела)?(?:\s+[а-яё]+){0,4}\s*(\d+(?:[.,]\d+)?)\s*(?:см|cm)""",
             RegexOption.IGNORE_CASE,
         )
     private val LENGTH_EN_RANGE =
@@ -490,8 +490,8 @@ object SpeciesIdentifierGuide {
             "с воробья" to "с воробья",
             "размером с воробья" to "с воробья",
             "с дрозда" to "с дрозда",
-            "с скворца" to "с дрозда",
-            "со скворца" to "с дрозда",
+            "со скворца" to "со скворца",
+            "с скворца" to "с скворца",
             "с ворону" to "с ворону",
             "с вороны" to "с ворону",
             "с гуся" to "с гуся",

@@ -68,8 +68,8 @@ object SpeciesFieldGuide {
                 key.contains("distribution") || key.contains("range") -> "Где встречается"
             key.contains("поведен") || key.contains("образ жизни") ||
                 key.contains("behavior") || key.contains("behaviour") -> "Повадки"
-            key.contains("голос") || key.contains("пени") || key.contains("voice") ||
-                key.contains("song") || key.contains("vocal") -> "Пение"
+            key.contains("голос") || key.contains("пени") || key.contains("вокализ") ||
+                key.contains("voice") || key.contains("song") || key.contains("vocal") -> "Пение"
             key.contains("местооб") || key.contains("среда") || key.contains("habitat") -> "Места"
             key.contains("сезон") || key.contains("миграц") || key.contains("размнож") ||
                 key.contains("breeding") || key.contains("nest") -> "Когда бывает"

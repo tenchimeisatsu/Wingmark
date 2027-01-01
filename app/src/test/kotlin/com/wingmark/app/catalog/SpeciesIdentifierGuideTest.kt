@@ -66,8 +66,8 @@ class SpeciesIdentifierGuideTest {
                 article = null,
             )
 
-        assertEquals(listOf("Размер", "Статус"), content.facts.map { it.label })
-        assertEquals("Мельче воробья", content.facts.first { it.label == "Размер" }.value)
+        assertEquals(listOf("Статус"), content.facts.map { it.label })
+        assertFalse(content.facts.any { it.label == "Размер" })
         assertTrue(content.fieldMarks.any { it.title.contains("Зелёный") })
         assertNull(content.song)
     }
@@ -136,6 +136,65 @@ class SpeciesIdentifierGuideTest {
         }
         assertTrue(fromTraits.fieldMarks.any { it.title.contains("Лес") || it.title.contains("Город") })
         assertTrue(fromTraits.fieldMarks.any { it.title.contains("Зелёный") || it.title.contains("Жёлтый") })
+        assertFalse(fromTraits.facts.any { it.label == "Размер" })
+    }
+
+    @Test
+    fun length_readsLiveWikipediaWordingFromAppearanceOnly() {
+        assertEquals("14–18 см", SpeciesIdentifierGuide.extractLengthCm("Длина тела составляет 14—18 см."))
+        assertEquals("20–25 см", SpeciesIdentifierGuide.extractLengthCm("Скворец длиной 20—25 см."))
+        assertEquals("13–17 см", SpeciesIdentifierGuide.extractLengthCm("Длина 13–17 см, масса 14–21 г."))
+
+        val article =
+            SpeciesReferenceArticle(
+                lead = "Птица городов.",
+                sections =
+                    listOf(
+                        SpeciesWikiSection("Размножение", "Длина яйца составляет 2—3 см."),
+                        SpeciesWikiSection("Внешний вид", "Длина тела составляет 14—18 см. Оперение бурое."),
+                    ),
+                sourceTitle = "Домовый воробей",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Домовый_воробей",
+                language = "ru",
+            )
+        val content =
+            SpeciesIdentifierGuide.build(
+                species = greatTit(),
+                traits = greatTitTraits(),
+                article = article,
+            )
+        assertEquals("14–18 см", content.facts.first { it.label == "Размер" }.value)
+    }
+
+    @Test
+    fun starlingComparison_keepsSourceWording() {
+        assertEquals("со скворца", SpeciesIdentifierGuide.extractSizeComparison("Птица размером со скворца."))
+        assertEquals("с скворца", SpeciesIdentifierGuide.extractSizeComparison("Птица размером с скворца."))
+        assertEquals("с дрозда", SpeciesIdentifierGuide.extractSizeComparison("Птица размером с дрозда."))
+    }
+
+    @Test
+    fun vocalizationSection_isTreatedAsSong() {
+        val content =
+            SpeciesIdentifierGuide.build(
+                species = greatTit(),
+                traits = greatTitTraits(),
+                article =
+                    SpeciesReferenceArticle(
+                        lead = "Скворец.",
+                        sections =
+                            listOf(
+                                SpeciesWikiSection(
+                                    title = "Вокализация",
+                                    body = "Песня включает свисты и скрипы. Часто слышно «сквор-сквор».",
+                                ),
+                            ),
+                        sourceTitle = "Обыкновенный скворец",
+                        sourceUrl = "https://ru.wikipedia.org/wiki/Обыкновенный_скворец",
+                        language = "ru",
+                    ),
+            )
+        assertTrue(content.song.orEmpty().contains("сквор-сквор"))
     }
 
     private fun greatTit(): Species =
