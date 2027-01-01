@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -42,17 +45,21 @@ fun SpeciesPhotoGallery(
     photos: List<SpeciesPhoto>,
     loading: Boolean,
     modifier: Modifier = Modifier,
+    heroOverlay: Boolean = false,
 ) {
     val photos = photos.galleryForDisplay()
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val wide = LocalConfiguration.current.screenWidthDp >= 600
     val galleryHeight =
-        if (wide) {
+        if (heroOverlay) {
+            (screenHeight * 0.46f).coerceIn(280.dp, 420.dp)
+        } else if (wide) {
             (screenHeight * 0.42f).coerceIn(260.dp, 380.dp)
         } else {
             (screenHeight * 0.40f).coerceIn(220.dp, 360.dp)
         }
     var fullscreenIndex by remember { mutableStateOf<Int?>(null) }
+    var heroCredit by remember(species.id) { mutableStateOf<SpeciesPhoto?>(null) }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -61,92 +68,154 @@ fun SpeciesPhotoGallery(
         when {
             photos.isNotEmpty() -> {
                 val pagerState = rememberPagerState(pageCount = { photos.size })
-                HorizontalPager(
-                    state = pagerState,
+                Box(
                     modifier =
                         Modifier
-                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
+                            .widthIn(
+                                max =
+                                    if (heroOverlay || !wide) {
+                                        androidx.compose.ui.unit.Dp.Unspecified
+                                    } else {
+                                        720.dp
+                                    },
+                            )
                             .fillMaxWidth()
                             .height(galleryHeight),
-                ) { page ->
-                    GalleryImage(
-                        url = photos[page].galleryUrl(),
-                        contentDescription = species.commonNameRu,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .clickable { fullscreenIndex = page },
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
-                val caption =
-                    buildString {
-                        if (photos.size > 1) {
-                            append("${pagerState.currentPage + 1} / ${photos.size}")
-                        }
-                        if (current.creditLine.isNotBlank()) {
-                            if (isNotEmpty()) append(" · ")
-                            append(current.creditLine)
-                        }
+                ) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { page ->
+                        GalleryImage(
+                            url = photos[page].galleryUrl(),
+                            contentDescription = species.commonNameRu,
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .clickable { fullscreenIndex = page },
+                            contentScale = ContentScale.Crop,
+                        )
                     }
-                if (caption.isNotBlank()) {
-                    WingmarkText(
-                        text = caption,
-                        style = WingmarkTheme.typography.bodySmall,
-                        color = WingmarkTheme.colors.onSurfaceVariant,
-                        modifier =
-                            Modifier.padding(
-                                horizontal = WingmarkTheme.screenHorizontal,
-                                vertical = 8.dp,
-                            ),
-                    )
+                    if (heroOverlay) {
+                        val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
+                        SightingHeroCaption(
+                            species = species,
+                            creditLine = current.creditLine,
+                            pageLabel =
+                                if (photos.size > 1) {
+                                    "${pagerState.currentPage + 1} / ${photos.size}"
+                                } else {
+                                    null
+                                },
+                            modifier = Modifier.align(Alignment.BottomStart),
+                        )
+                    }
+                }
+                if (!heroOverlay) {
+                    val current = photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
+                    val caption =
+                        buildString {
+                            if (photos.size > 1) {
+                                append("${pagerState.currentPage + 1} / ${photos.size}")
+                            }
+                            if (current.creditLine.isNotBlank()) {
+                                if (isNotEmpty()) append(" · ")
+                                append(current.creditLine)
+                            }
+                        }
+                    if (caption.isNotBlank()) {
+                        WingmarkText(
+                            text = caption,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = WingmarkTheme.colors.onSurfaceVariant,
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = WingmarkTheme.screenHorizontal,
+                                    vertical = 8.dp,
+                                ),
+                        )
+                    }
                 }
             }
             loading -> {
-                SpeciesThumbnail(
-                    species = species,
+                Box(
                     modifier =
                         Modifier
-                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
+                            .widthIn(
+                                max =
+                                    if (heroOverlay || !wide) {
+                                        androidx.compose.ui.unit.Dp.Unspecified
+                                    } else {
+                                        720.dp
+                                    },
+                            )
                             .fillMaxWidth()
                             .height(galleryHeight),
-                    shape = SpeciesThumbnailShape.RoundedRect,
-                    contentScale = ContentScale.Crop,
-                    placeholderSize = 88.dp,
-                    allowRemoteResolve = false,
-                )
-            }
-            else -> {
-                var fallbackCredit by remember(species.id) {
-                    mutableStateOf<SpeciesPhoto?>(null)
-                }
-                Column(
-                    modifier =
-                        Modifier
-                            .widthIn(max = if (wide) 720.dp else androidx.compose.ui.unit.Dp.Unspecified)
-                            .fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     SpeciesThumbnail(
                         species = species,
+                        modifier = Modifier.fillMaxSize(),
+                        shape = SpeciesThumbnailShape.RoundedRect,
+                        contentScale = ContentScale.Crop,
+                        placeholderSize = 88.dp,
+                        allowRemoteResolve = false,
+                    )
+                    if (heroOverlay) {
+                        SightingHeroCaption(
+                            species = species,
+                            creditLine = "",
+                            modifier = Modifier.align(Alignment.BottomStart),
+                        )
+                    }
+                }
+            }
+            else -> {
+                Column(
+                    modifier =
+                        Modifier
+                            .widthIn(
+                                max =
+                                    if (heroOverlay || !wide) {
+                                        androidx.compose.ui.unit.Dp.Unspecified
+                                    } else {
+                                        720.dp
+                                    },
+                            )
+                            .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .height(galleryHeight),
-                        shape = SpeciesThumbnailShape.RoundedRect,
-                        contentScale = ContentScale.Crop,
-                        onCreditChange = { fallbackCredit = it },
-                        placeholderSize = 88.dp,
-                    )
-                    SpeciesPhotoAttribution(
-                        credit = fallbackCredit,
-                        modifier =
-                            Modifier.padding(
-                                horizontal = WingmarkTheme.screenHorizontal,
-                                vertical = 8.dp,
-                            ),
-                    )
+                    ) {
+                        SpeciesThumbnail(
+                            species = species,
+                            modifier = Modifier.fillMaxSize(),
+                            shape = SpeciesThumbnailShape.RoundedRect,
+                            contentScale = ContentScale.Crop,
+                            onCreditChange = { heroCredit = it },
+                            placeholderSize = 88.dp,
+                        )
+                        if (heroOverlay) {
+                            SightingHeroCaption(
+                                species = species,
+                                creditLine = heroCredit?.creditLine.orEmpty(),
+                                modifier = Modifier.align(Alignment.BottomStart),
+                            )
+                        }
+                    }
+                    if (!heroOverlay) {
+                        SpeciesPhotoAttribution(
+                            credit = heroCredit,
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = WingmarkTheme.screenHorizontal,
+                                    vertical = 8.dp,
+                                ),
+                        )
+                    }
                 }
             }
         }
@@ -192,37 +261,40 @@ fun SpeciesPhotoGallery(
                 val fullscreenAuthor = fullscreenPhoto.author.trim()
                 val fullscreenLicense = fullscreenPhoto.license.trim()
                 val fullscreenSource = fullscreenPhoto.sourceName.trim()
-                if (fullscreenAuthor.isNotBlank() || fullscreenLicense.isNotBlank()) {
-                    Column(
-                        modifier =
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 20.dp)
-                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f))
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) {
-                        if (fullscreenAuthor.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenAuthor,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                        if (fullscreenLicense.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenLicense,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
-                        if (fullscreenSource.isNotBlank()) {
-                            WingmarkText(
-                                text = fullscreenSource,
-                                style = WingmarkTheme.typography.bodySmall,
-                                color = androidx.compose.ui.graphics.Color.White,
-                            )
-                        }
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                            .background(Color.Black.copy(alpha = 0.62f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    WingmarkText(
+                        text = species.commonNameRu,
+                        style = WingmarkTheme.typography.titleMedium,
+                        color = Color.White,
+                    )
+                    if (fullscreenAuthor.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenAuthor,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
+                    }
+                    if (fullscreenLicense.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenLicense,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
+                    }
+                    if (fullscreenSource.isNotBlank()) {
+                        WingmarkText(
+                            text = fullscreenSource,
+                            style = WingmarkTheme.typography.bodySmall,
+                            color = Color.White,
+                        )
                     }
                 }
                 com.wingmark.app.ui.components.WingmarkIconButton(
@@ -235,6 +307,60 @@ fun SpeciesPhotoGallery(
                             .padding(8.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SightingHeroCaption(
+    species: Species,
+    creditLine: String,
+    modifier: Modifier = Modifier,
+    pageLabel: String? = null,
+) {
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors =
+                            listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.72f),
+                            ),
+                    ),
+                )
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+    ) {
+        WingmarkText(
+            text = species.commonNameRu,
+            style = WingmarkTheme.typography.headlineSmall,
+            color = Color.White,
+        )
+        if (species.scientificName.isNotBlank()) {
+            WingmarkText(
+                text = species.scientificName,
+                style =
+                    WingmarkTheme.typography.bodyMedium.copy(
+                        fontStyle = FontStyle.Italic,
+                    ),
+                color = Color.White.copy(alpha = 0.92f),
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        val credit =
+            listOfNotNull(
+                creditLine.takeIf { it.isNotBlank() },
+                pageLabel,
+            ).joinToString(" · ")
+        if (credit.isNotBlank()) {
+            WingmarkText(
+                text = credit,
+                style = WingmarkTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.86f),
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
 }

@@ -4,14 +4,18 @@ import com.wingmark.app.ui.theme.WingmarkTheme
 import android.content.Intent
 import android.media.MediaPlayer
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,8 +31,11 @@ import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
+import com.wingmark.app.ui.components.WingmarkIconButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
 import com.wingmark.app.ui.theme.WingmarkDimens
+import com.wingmark.app.network.rememberNetworkOnline
+import com.wingmark.app.ui.components.OfflineBanner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -94,19 +101,87 @@ fun SightingDetailScreen(
         )
     }
 
-    WingmarkSecondaryScaffold(
-        modifier = modifier,
-        title = uiState.species?.commonNameRu ?: "Встреча",
-        onNavigateBack = onNavigateBack,
-    ) { innerPadding ->
-        SightingDetailBody(
-            innerPadding = innerPadding,
+    val showHero = !uiState.isLoading && uiState.sighting != null && uiState.species != null
+    if (showHero) {
+        SightingDetailHeroScaffold(
+            modifier = modifier,
             uiState = uiState,
+            onNavigateBack = onNavigateBack,
             onEdit = { uiState.sighting?.id?.let(onEditSighting) },
             onDelete = { showDeleteDialog = true },
-            onNavigateBack = onNavigateBack,
             onOpenSpecies = onOpenSpecies,
         )
+    } else {
+        WingmarkSecondaryScaffold(
+            modifier = modifier,
+            title = uiState.species?.commonNameRu ?: "Встреча",
+            onNavigateBack = onNavigateBack,
+        ) { innerPadding ->
+            SightingDetailBody(
+                innerPadding = innerPadding,
+                uiState = uiState,
+                onEdit = { uiState.sighting?.id?.let(onEditSighting) },
+                onDelete = { showDeleteDialog = true },
+                onNavigateBack = onNavigateBack,
+                onOpenSpecies = onOpenSpecies,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SightingDetailHeroScaffold(
+    uiState: SightingDetailUiState,
+    onNavigateBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onOpenSpecies: (speciesId: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val networkOnline = rememberNetworkOnline()
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(WingmarkTheme.colors.surfaceContainerLow),
+    ) {
+        SightingDetailContent(
+            sighting = uiState.sighting!!,
+            species = uiState.species,
+            weather = uiState.weather,
+            photos = uiState.photos,
+            photosLoading = uiState.photosLoading,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .navigationBarsPadding(),
+            onEdit = onEdit,
+            onDelete = onDelete,
+            onOpenSpecies = onOpenSpecies,
+            heroPhoto = true,
+        )
+        WingmarkIconButton(
+            onClick = onNavigateBack,
+            icon = WingmarkIcons.Back,
+            contentDescription = "Назад",
+            modifier =
+                Modifier
+                    .statusBarsPadding()
+                    .padding(start = 8.dp, top = 8.dp),
+        )
+        if (!networkOnline) {
+            OfflineBanner(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(
+                            start = 60.dp,
+                            end = WingmarkTheme.screenHorizontal,
+                            top = 8.dp,
+                        ),
+            )
+        }
     }
 }
 
@@ -168,6 +243,7 @@ private fun SightingDetailBody(
                 onEdit = onEdit,
                 onDelete = onDelete,
                 onOpenSpecies = onOpenSpecies,
+                heroPhoto = false,
             )
         }
     }
@@ -184,6 +260,7 @@ private fun SightingDetailContent(
     onDelete: () -> Unit,
     onOpenSpecies: (speciesId: String) -> Unit,
     modifier: Modifier = Modifier,
+    heroPhoto: Boolean = false,
 ) {
     val dateLine =
         DateTimeFormatter
@@ -220,9 +297,16 @@ private fun SightingDetailContent(
                 species = item,
                 photos = photos,
                 loading = photosLoading,
+                heroOverlay = heroPhoto,
                 modifier =
                     Modifier
-                        .widthIn(max = WingmarkDimens.contentMaxWidth)
+                        .then(
+                            if (heroPhoto) {
+                                Modifier.fillMaxWidth()
+                            } else {
+                                Modifier.widthIn(max = WingmarkDimens.contentMaxWidth)
+                            },
+                        )
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
             )
