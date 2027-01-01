@@ -56,7 +56,7 @@ object SpeciesTraitLabels {
         mapOf(
             "forest" to "Лес и опушка",
             "wetland" to "Болото и сырой луг",
-            "water" to "Река, озеро, берег",
+            "water" to "Река и озеро",
             "field" to "Поле и луг",
             "urban" to "Город и парк",
             "mountain" to "Горы",

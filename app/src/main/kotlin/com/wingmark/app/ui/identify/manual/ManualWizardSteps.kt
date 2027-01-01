@@ -69,7 +69,7 @@ object ManualWizardSteps {
                     listOf(
                         TraitOption("forest", "Лес и опушка"),
                         TraitOption("wetland", "Болото и сырой луг"),
-                        TraitOption("water", "Река, озеро, берег"),
+                        TraitOption("water", "Река и озеро"),
                         TraitOption("field", "Поле и луг"),
                         TraitOption("urban", "Город и парк"),
                         TraitOption("mountain", "Горы"),
