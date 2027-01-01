@@ -12,11 +12,20 @@ data class BackupManifest(
     val includesAudio: Boolean,
 )
 
+data class BackupPhotoImport(
+    val id: String,
+    /** Путь внутри ZIP, например `photos/{sightingId}/{photoId}.jpg`. */
+    val zipPath: String,
+    val createdAtEpoch: Long,
+    val sortOrder: Int,
+)
+
 data class BackupSightingImport(
     val sighting: Sighting,
     val weather: WeatherSnapshot?,
     /** Путь внутри ZIP, например `audio/{filename}.wav`. */
     val audioZipPath: String?,
+    val photos: List<BackupPhotoImport> = emptyList(),
 )
 
 data class BackupParsedArchive(

@@ -22,12 +22,34 @@ class WingmarkBackupExporter {
             }
         }
 
+        val photoZipPathsBySightingId = linkedMapOf<String, List<Pair<String, String>>>()
+        payload.sightings.forEach { row ->
+            val exported = mutableListOf<Pair<String, String>>()
+            row.photos.forEach { photo ->
+                val file = File(photo.filePath)
+                if (!file.isFile) return@forEach
+                val entryName =
+                    BackupFormat.PHOTOS_DIR +
+                        BackupPaths.safeSegment(row.sighting.id) +
+                        "/" +
+                        BackupPaths.safeFileName(file.name)
+                exported += photo.id to entryName
+            }
+            if (exported.isNotEmpty()) {
+                photoZipPathsBySightingId[row.sighting.id] = exported
+            }
+        }
+
         ZipOutputStream(outputStream).use { zip ->
             writeEntry(zip, BackupFormat.MANIFEST_FILE, BackupJsonWriter.manifestJson(payload))
             writeEntry(
                 zip,
                 BackupFormat.SIGHTINGS_FILE,
-                BackupJsonWriter.sightingsJson(payload, audioZipPathBySightingId),
+                BackupJsonWriter.sightingsJson(
+                    payload,
+                    audioZipPathBySightingId,
+                    photoZipPathsBySightingId,
+                ),
             )
             writeEntry(
                 zip,
@@ -47,11 +69,23 @@ class WingmarkBackupExporter {
                     zip.closeEntry()
                 }
             }
+            photoZipPathsBySightingId.forEach { (sightingId, photos) ->
+                val row = payload.sightings.first { it.sighting.id == sightingId }
+                photos.forEach { (photoId, entryName) ->
+                    val localPath =
+                        row.photos.first { it.id == photoId }.filePath
+                    val file = File(localPath)
+                    zip.putNextEntry(ZipEntry(entryName))
+                    file.inputStream().use { input -> input.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
         }
 
         return BackupExportResult(
             sightingsExported = payload.sightings.size,
             audioFilesExported = audioZipPathBySightingId.size,
+            photoFilesExported = photoZipPathsBySightingId.values.sumOf { it.size },
         )
     }
 
@@ -69,4 +103,5 @@ class WingmarkBackupExporter {
 data class BackupExportResult(
     val sightingsExported: Int,
     val audioFilesExported: Int,
+    val photoFilesExported: Int = 0,
 )

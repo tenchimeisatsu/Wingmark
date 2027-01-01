@@ -1,16 +1,19 @@
 package com.wingmark.app.backup
 
 import android.content.Context
+import com.wingmark.app.data.photo.SightingPhotoStore
 import com.wingmark.core.backup.BackupApplyResult
 import com.wingmark.core.backup.BackupImportMode
 import com.wingmark.core.backup.BackupParsedArchive
 import com.wingmark.core.backup.WingmarkBackupArtifacts
 import com.wingmark.core.database.WingmarkDatabase
 import com.wingmark.core.database.dao.SightingDao
+import com.wingmark.core.database.dao.SightingPhotoDao
 import com.wingmark.core.database.dao.SpeciesDao
 import com.wingmark.core.database.dao.WeatherSnapshotDao
 import com.wingmark.app.weather.WeatherBackfillScheduler
 import com.wingmark.core.database.mapper.toEntity
+import com.wingmark.core.model.SightingPhoto
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.zip.ZipFile
@@ -27,9 +30,11 @@ class BackupImportApplier
         @ApplicationContext private val context: Context,
         private val database: WingmarkDatabase,
         private val sightingDao: SightingDao,
+        private val sightingPhotoDao: SightingPhotoDao,
         private val speciesDao: SpeciesDao,
         private val weatherSnapshotDao: WeatherSnapshotDao,
         private val weatherBackfillScheduler: WeatherBackfillScheduler,
+        private val photoStore: SightingPhotoStore,
     ) {
         suspend fun apply(
             archiveFile: File,
@@ -43,11 +48,18 @@ class BackupImportApplier
                 var overwritten = 0
                 var skippedUnknownSpecies = 0
                 var audioFilesRestored = 0
+                var photoFilesRestored = 0
 
                 ZipFile(archiveFile).use { zip ->
                     database.withTransaction {
                         if (mode == BackupImportMode.REPLACE_ALL) {
+                            sightingDao.getAllOrdered().forEach { existing ->
+                                existing.audioFilePath?.takeIf { it.isNotBlank() }?.let { path ->
+                                    runCatching { File(path).delete() }
+                                }
+                            }
                             sightingDao.deleteAll()
+                            photoStore.deleteAllPhotos()
                         }
 
                         parsed.sightings.forEach { row ->
@@ -67,6 +79,11 @@ class BackupImportApplier
                                 BackupImportMode.MERGE_OVERWRITE_CONFLICTS -> {
                                     if (existing != null) {
                                         overwritten++
+                                        sightingPhotoDao.getBySightingId(existing.id).forEach { photo ->
+                                            photoStore.deletePhotoFile(photo.filePath)
+                                        }
+                                        photoStore.deleteSightingPhotos(existing.id)
+                                        sightingPhotoDao.deleteBySightingId(existing.id)
                                     }
                                 }
                                 BackupImportMode.REPLACE_ALL -> Unit
@@ -86,8 +103,31 @@ class BackupImportApplier
                                 audioFilesRestored++
                             }
 
-                            sightingDao.insert(sighting.toEntity())
+                            sightingDao.upsert(sighting.toEntity())
                             row.weather?.let { weatherSnapshotDao.insert(it.toEntity()) }
+                            row.photos.forEach { photo ->
+                                val entry = zip.getEntry(photo.zipPath) ?: return@forEach
+                                val fileName = photo.zipPath.substringAfterLast('/')
+                                val restored =
+                                    photoStore.restorePhotoFile(
+                                        sightingId = sighting.id,
+                                        fileName = fileName,
+                                    ) { target ->
+                                        zip.getInputStream(entry).use { input ->
+                                            target.outputStream().use { output -> input.copyTo(output) }
+                                        }
+                                    }
+                                sightingPhotoDao.insert(
+                                    SightingPhoto(
+                                        id = photo.id,
+                                        sightingId = sighting.id,
+                                        filePath = restored.absolutePath,
+                                        createdAtEpoch = photo.createdAtEpoch,
+                                        sortOrder = photo.sortOrder,
+                                    ).toEntity(),
+                                )
+                                photoFilesRestored++
+                            }
                             imported++
                         }
                     }
@@ -103,6 +143,7 @@ class BackupImportApplier
                     overwritten = overwritten,
                     skippedUnknownSpecies = skippedUnknownSpecies,
                     audioFilesRestored = audioFilesRestored,
+                    photoFilesRestored = photoFilesRestored,
                 )
             }
 

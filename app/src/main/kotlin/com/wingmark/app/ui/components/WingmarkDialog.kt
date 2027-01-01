@@ -56,6 +56,7 @@ fun WingmarkDialog(
                     style = WingmarkTheme.typography.bodyMedium,
                     color = WingmarkTheme.colors.onSurfaceVariant,
                 )
+                val dismissClick = { (onDismiss ?: onDismissRequest).invoke() }
                 if (stackedActions) {
                     Column(
                         modifier =
@@ -64,15 +65,17 @@ fun WingmarkDialog(
                                 .padding(top = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        DialogConfirmButton(
+                        WingmarkDialogConfirmButton(
                             text = confirmLabel,
                             onClick = onConfirm,
                             enabled = confirmEnabled,
                             destructive = confirmDestructive,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                         WingmarkSecondaryButton(
                             text = dismissLabel,
-                            onClick = { (onDismiss ?: onDismissRequest).invoke() },
+                            onClick = dismissClick,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 } else {
@@ -85,10 +88,10 @@ fun WingmarkDialog(
                     ) {
                         WingmarkSecondaryButton(
                             text = dismissLabel,
-                            onClick = { (onDismiss ?: onDismissRequest).invoke() },
+                            onClick = dismissClick,
                             modifier = Modifier.weight(1f),
                         )
-                        DialogConfirmButton(
+                        WingmarkDialogConfirmButton(
                             text = confirmLabel,
                             onClick = onConfirm,
                             enabled = confirmEnabled,
@@ -103,7 +106,7 @@ fun WingmarkDialog(
 }
 
 @Composable
-private fun DialogConfirmButton(
+private fun WingmarkDialogConfirmButton(
     text: String,
     onClick: () -> Unit,
     enabled: Boolean,

@@ -4,6 +4,7 @@ import com.wingmark.app.data.AppPreferences
 import com.wingmark.core.backup.BackupExportOptions
 import com.wingmark.core.backup.BackupExportPayload
 import com.wingmark.core.database.dao.SightingDao
+import com.wingmark.core.database.dao.SightingPhotoDao
 import com.wingmark.core.database.dao.WeatherSnapshotDao
 import com.wingmark.core.database.mapper.toLifeListEntry
 import com.wingmark.core.database.mapper.toModel
@@ -15,6 +16,7 @@ class BackupSnapshotFactory
     @Inject
     constructor(
         private val sightingDao: SightingDao,
+        private val sightingPhotoDao: SightingPhotoDao,
         private val weatherSnapshotDao: WeatherSnapshotDao,
         private val appPreferences: AppPreferences,
     ) {
@@ -27,11 +29,14 @@ class BackupSnapshotFactory
                 weatherSnapshotDao.getAll().associate { entity ->
                     entity.sightingId to entity.toModel()
                 }
+            val photosBySightingId =
+                sightingPhotoDao.getAll().groupBy { entity -> entity.sightingId }
             val sightings =
                 sightingDao.getAllOrdered().map { entity ->
                     BackupExportPayload.SightingWithWeather(
                         sighting = entity.toModel(),
                         weather = weatherBySightingId[entity.id],
+                        photos = photosBySightingId[entity.id].orEmpty().map { it.toModel() },
                     )
                 }
             val lifeList =

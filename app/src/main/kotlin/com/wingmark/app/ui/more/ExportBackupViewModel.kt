@@ -54,7 +54,17 @@ class ExportBackupViewModel
                         } else {
                             0L
                         }
-                    val estimatedBytes = audioBytes + payload.sightings.size * 512L + 4_096L
+                    val photoBytes =
+                        payload.sightings.sumOf { row ->
+                            row.photos.sumOf { photo ->
+                                File(photo.filePath).takeIf { file -> file.isFile }?.length() ?: 0L
+                            }
+                        }
+                    val photoFileCount =
+                        payload.sightings.sumOf { row ->
+                            row.photos.count { photo -> File(photo.filePath).isFile }
+                        }
+                    val estimatedBytes = audioBytes + photoBytes + payload.sightings.size * 512L + 4_096L
                     ExportBackupPreview(
                         sightingCount = payload.sightings.size,
                         audioFileCount =
@@ -62,6 +72,7 @@ class ExportBackupViewModel
                                 val path = row.sighting.audioFilePath
                                 path != null && File(path).isFile
                             },
+                        photoFileCount = photoFileCount,
                         estimatedBytes = estimatedBytes,
                     )
                 }.onSuccess { preview ->
@@ -98,12 +109,15 @@ class ExportBackupViewModel
                         it.copy(
                             isExporting = false,
                             successMessage =
-                                "Сохранено встреч: ${result.sightingsExported}" +
+                                buildString {
+                                    append("Сохранено встреч: ${result.sightingsExported}.")
+                                    if (result.photoFilesExported > 0) {
+                                        append(" Своих фото: ${result.photoFilesExported}.")
+                                    }
                                     if (result.audioFilesExported > 0) {
-                                        ". Записей пения: ${result.audioFilesExported}."
-                                    } else {
-                                        "."
-                                    },
+                                        append(" Записей пения: ${result.audioFilesExported}.")
+                                    }
+                                },
                         )
                     }
                 }.onFailure { error ->
@@ -132,5 +146,6 @@ data class ExportBackupUiState(
 data class ExportBackupPreview(
     val sightingCount: Int,
     val audioFileCount: Int,
+    val photoFileCount: Int,
     val estimatedBytes: Long,
 )
