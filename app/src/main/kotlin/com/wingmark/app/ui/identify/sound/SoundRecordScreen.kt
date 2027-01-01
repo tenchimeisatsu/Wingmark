@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -321,6 +320,49 @@ private fun SoundRecordHint(
 }
 
 @Composable
+private fun SoundLevelLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val style = WingmarkTheme.typography.labelLarge
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val maxWidthPx = constraints.maxWidth
+        val slotHeightPx =
+            remember(maxWidthPx, style, density.fontScale, density.density, measurer) {
+                SOUND_LEVEL_LABEL_SLOT_TEXTS.maxOf { label ->
+                    measurer
+                        .measure(
+                            text = label,
+                            style = style,
+                            constraints =
+                                if (maxWidthPx == Constraints.Infinity) {
+                                    Constraints()
+                                } else {
+                                    Constraints(maxWidth = maxWidthPx)
+                                },
+                        ).size
+                        .height
+                }
+            }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(with(density) { slotHeightPx.toDp() }),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            WingmarkText(
+                text = text,
+                style = style,
+                color = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
 private fun SoundLevelMeter(
     level: Float,
     active: Boolean,
@@ -332,11 +374,8 @@ private fun SoundLevelMeter(
     val track = WingmarkTheme.colors.surfaceContainerHighest
     val fill = WingmarkTheme.colors.primary
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        WingmarkText(
-            text = if (active) "Уровень звука" else "Уровень звука появится во время записи",
-            style = WingmarkTheme.typography.labelLarge,
-            color = WingmarkTheme.colors.onSurfaceVariant,
-            modifier = Modifier.heightIn(min = 40.dp),
+        SoundLevelLabel(
+            text = if (active) SOUND_LEVEL_LABEL_ACTIVE else SOUND_LEVEL_LABEL_IDLE,
         )
         Canvas(
             modifier =
@@ -412,6 +451,15 @@ private val SOUND_RECORD_HINT_SLOT_TEXTS =
         "Подождите ещё 3 секунды",
         SOUND_RECORD_HINT_CAN_STOP,
         "Распознаём запись…",
+    )
+
+private const val SOUND_LEVEL_LABEL_IDLE = "Уровень звука появится во время записи"
+private const val SOUND_LEVEL_LABEL_ACTIVE = "Уровень звука"
+
+private val SOUND_LEVEL_LABEL_SLOT_TEXTS =
+    listOf(
+        SOUND_LEVEL_LABEL_IDLE,
+        SOUND_LEVEL_LABEL_ACTIVE,
     )
 
 private fun formatRecordingTimer(durationMs: Long): String {
