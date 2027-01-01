@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 data class WingmarkColorScheme(
     val primary: Color,
     val onPrimary: Color,
+    val accent: Color,
     val primaryContainer: Color,
     val onPrimaryContainer: Color,
     val secondary: Color,

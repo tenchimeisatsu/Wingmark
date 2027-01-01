@@ -390,7 +390,7 @@ fun SpeciesIdentifierPhotos(
                                     if (selected) {
                                         Modifier.border(
                                             width = 2.dp,
-                                            color = WingmarkTheme.colors.primary,
+                                            color = WingmarkTheme.colors.accent,
                                             shape = RoundedCornerShape(16.dp),
                                         )
                                     } else {

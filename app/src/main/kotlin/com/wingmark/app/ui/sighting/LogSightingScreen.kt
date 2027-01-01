@@ -421,7 +421,7 @@ private fun DateTimeChoiceButton(
             com.wingmark.app.ui.components.WingmarkIcon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = WingmarkTheme.colors.primary,
+                tint = WingmarkTheme.colors.accent,
                 modifier = Modifier.size(20.dp),
             )
             WingmarkText(
@@ -613,6 +613,6 @@ private fun FieldLabel(text: String) {
     WingmarkText(
         text = text,
         style = WingmarkTheme.typography.labelLarge,
-        color = WingmarkTheme.colors.primary,
+        color = WingmarkTheme.colors.accent,
     )
 }

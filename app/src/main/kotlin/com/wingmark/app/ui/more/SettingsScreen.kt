@@ -124,7 +124,7 @@ private fun PaletteChoiceRow(
             .clip(WingmarkTheme.shapes.medium)
             .border(
                 width = if (selected) 2.dp else 1.dp,
-                color = if (selected) WingmarkTheme.colors.primary else WingmarkTheme.colors.outlineVariant,
+                color = if (selected) WingmarkTheme.colors.accent else WingmarkTheme.colors.outlineVariant,
                 shape = WingmarkTheme.shapes.medium,
             )
             .clickable(onClick = onClick)

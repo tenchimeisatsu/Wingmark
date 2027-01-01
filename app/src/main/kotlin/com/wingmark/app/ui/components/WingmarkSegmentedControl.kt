@@ -49,7 +49,7 @@ fun <T> WingmarkSegmentedControl(
             val textColor by animateColorAsState(
                 targetValue =
                     if (isSelected) {
-                        WingmarkTheme.colors.primary
+                        WingmarkTheme.colors.accent
                     } else {
                         WingmarkTheme.colors.onSurfaceVariant
                     },

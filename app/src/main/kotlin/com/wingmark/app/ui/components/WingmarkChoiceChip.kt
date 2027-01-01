@@ -38,7 +38,7 @@ fun WingmarkChoiceChip(
     )
     val borderColor =
         if (selected) {
-            WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+            WingmarkTheme.colors.accent.copy(alpha = 0.35f)
         } else {
             WingmarkTheme.colors.outlineVariant
         }

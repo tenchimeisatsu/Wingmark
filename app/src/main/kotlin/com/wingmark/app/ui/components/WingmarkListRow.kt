@@ -33,7 +33,7 @@ fun WingmarkListRow(
     headlineStyle: TextStyle = WingmarkTheme.typography.titleMedium,
     supportingStyle: TextStyle = WingmarkTheme.typography.bodyMedium,
     supportingColor: Color = WingmarkTheme.colors.onSurfaceVariant,
-    metaColor: Color = WingmarkTheme.colors.primary,
+    metaColor: Color = WingmarkTheme.colors.accent,
 ) {
     val accessibilityLabel =
         buildString {

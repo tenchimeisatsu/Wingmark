@@ -166,7 +166,7 @@ private fun ManualWizardStepContent(
         WingmarkText(
             text = formatRemainingCount(remainingCount),
             style = WingmarkTheme.typography.titleMedium,
-            color = WingmarkTheme.colors.primary,
+            color = WingmarkTheme.colors.accent,
         )
         Spacer(modifier = Modifier.height(16.dp))
         WingmarkText(
@@ -337,7 +337,7 @@ private fun ManualReviewAnswerRow(
                 WingmarkText(
                     text = title,
                     style = WingmarkTheme.typography.labelLarge,
-                    color = WingmarkTheme.colors.primary,
+                    color = WingmarkTheme.colors.accent,
                 )
                 WingmarkText(
                     text = labels,

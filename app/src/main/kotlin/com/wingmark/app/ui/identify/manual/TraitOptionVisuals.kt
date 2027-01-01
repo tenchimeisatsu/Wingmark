@@ -56,7 +56,7 @@ private fun TraitOptionIcon(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier.size(26.dp),
-        tint = WingmarkTheme.colors.primary,
+        tint = WingmarkTheme.colors.accent,
     )
 }
 

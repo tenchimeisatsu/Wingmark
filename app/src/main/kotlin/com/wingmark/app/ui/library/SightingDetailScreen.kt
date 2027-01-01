@@ -332,7 +332,7 @@ private fun SightingDetailContent(
                 WingmarkText(
                     text = "Открыть точку на карте",
                     style = WingmarkTheme.typography.bodyMedium,
-                    color = WingmarkTheme.colors.primary,
+                    color = WingmarkTheme.colors.accent,
                     modifier =
                         Modifier
                             .padding(top = 8.dp)
@@ -391,7 +391,7 @@ private fun SightingDetailContent(
             WingmarkText(
                 text = "Открыть вид",
                 style = WingmarkTheme.typography.bodyMedium,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
                 modifier =
                     Modifier
                         .padding(horizontal = WingmarkTheme.screenHorizontal, vertical = 8.dp)
@@ -455,7 +455,7 @@ private fun SightingInfoCard(
             WingmarkText(
                 text = title,
                 style = WingmarkTheme.typography.labelLarge,
-                color = WingmarkTheme.colors.primary,
+                color = WingmarkTheme.colors.accent,
             )
             Column(modifier = Modifier.padding(top = 6.dp), content = { content() })
         }
@@ -530,13 +530,13 @@ private fun SightingAudioPlayer(path: String) {
         WingmarkIcon(
             imageVector = if (playing) WingmarkIcons.Stop else WingmarkIcons.Play,
             contentDescription = if (playing) "Остановить" else "Слушать запись",
-            tint = WingmarkTheme.colors.primary,
+            tint = WingmarkTheme.colors.accent,
             modifier = Modifier.size(22.dp),
         )
         WingmarkText(
             text = if (playing) "Остановить" else "Слушать запись",
             style = WingmarkTheme.typography.bodyLarge,
-            color = WingmarkTheme.colors.primary,
+            color = WingmarkTheme.colors.accent,
         )
     }
 }
