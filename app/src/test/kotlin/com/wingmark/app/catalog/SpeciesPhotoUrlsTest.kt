@@ -23,9 +23,15 @@ class SpeciesPhotoUrlsTest {
     @Test
     fun previewUrl_shrinksCommonsThumb() {
         assertEquals(
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Parus.jpg/480px-Parus.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Parus.jpg/500px-Parus.jpg",
             SpeciesPhotoUrls.previewUrl(
                 "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Parus.jpg/1600px-Parus.jpg",
+            ),
+        )
+        assertEquals(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Parus.jpg/500px-Parus.jpg",
+            SpeciesPhotoUrls.previewUrl(
+                "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Parus.jpg/1920px-Parus.jpg",
             ),
         )
     }

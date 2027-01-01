@@ -104,7 +104,7 @@ class SpeciesIllustrationSource
             val json =
                 getWikimediaJsonWithAllCategories(
                     "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
-                        "&prop=categories|imageinfo&cllimit=30&iiprop=extmetadata&titles=$encoded",
+                        "&prop=categories|imageinfo&cllimit=$COMMONS_CATEGORY_LIMIT&iiprop=extmetadata&titles=$encoded",
                 )
             if (json == null) {
                 markCommonsLinkedUnverified(photos)
@@ -315,7 +315,7 @@ class SpeciesIllustrationSource
             val url =
                 "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
                     "&generator=categorymembers&gcmtitle=$title&gcmtype=file&gcmlimit=40" +
-                    "&prop=imageinfo|categories&cllimit=30" +
+                    "&prop=imageinfo|categories&cllimit=$COMMONS_CATEGORY_LIMIT" +
                     "&iiprop=url|size|mime|user|extmetadata&iiurlwidth=1600"
             val json = getWikimediaJsonWithAllCategories(url) ?: return emptyList()
             if (json.contains("cirrussearch-too-busy-error")) return emptyList()
@@ -464,6 +464,8 @@ class SpeciesIllustrationSource
             internal const val COMMONS_MIN_LONG_SIDE = 1280
             internal const val RELAXED_MIN_LONG_SIDE = 1024
             private const val POOL_LIMIT = 16
+            /** Максимум MediaWiki для обычного клиента: категории файла за один ответ. */
+            private const val COMMONS_CATEGORY_LIMIT = 500
             internal const val SECTION_BODY_LIMIT = 5000
 
             internal fun mergeWikimediaCategories(
