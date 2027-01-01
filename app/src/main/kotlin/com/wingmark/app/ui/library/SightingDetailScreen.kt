@@ -192,6 +192,7 @@ fun SightingDetailScreen(
             },
             confirmEnabled = !uiState.isDeletingPhoto,
             confirmDestructive = true,
+            stackedActions = true,
             onDismiss = { photoIdPendingDelete = null },
         )
     }
@@ -223,6 +224,7 @@ fun SightingDetailScreen(
             },
             confirmEnabled = !uiState.isDeleting,
             confirmDestructive = true,
+            stackedActions = true,
             onDismiss = {
                 showDeleteDialog = false
                 viewModel.clearDeleteError()
