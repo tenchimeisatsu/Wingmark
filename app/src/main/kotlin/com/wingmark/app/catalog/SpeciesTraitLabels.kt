@@ -18,18 +18,34 @@ object SpeciesTraitLabels {
     fun colors(values: Set<String>): String? =
         values.mapNotNull { COLOR[it] }.distinct().joinToString(", ").ifBlank { null }
 
-    fun breedingStatus(species: Species): String =
-        when (species.breedingStatus) {
+    fun breedingStatus(species: Species): String = breedingStatus(species.breedingStatus)
+
+    fun breedingStatus(status: BreedingStatus): String =
+        when (status) {
             BreedingStatus.NESTING -> "Гнездится в России"
             BreedingStatus.MIGRANT -> "Пролётный вид"
             BreedingStatus.VAGRANT -> "Залётный вид"
             BreedingStatus.EXTINCT_LOCAL -> "Локально исчезнувший"
         }
 
+    fun sizeLabel(value: String): String? = SIZE[value]
+
+    fun beakLabel(value: String): String? = BEAK[value]
+
+    fun habitatLabel(value: String): String? = HABITAT[value]
+
+    fun colorLabel(value: String): String? = COLOR[value]
+
     fun values(
         traits: Map<String, Set<String>>,
         key: String,
     ): Set<String> = traits[key].orEmpty()
+
+    val SIZE_ORDER = listOf("tiny", "sparrow", "thrush", "crow", "goose", "eagle")
+    val HABITAT_ORDER = listOf("forest", "wetland", "water", "field", "urban")
+    val COLOR_ORDER =
+        listOf("black", "white", "brown", "gray", "green", "blue", "red", "yellow", "orange")
+    val BEAK_ORDER = listOf("thin", "medium", "hooked", "flat", "crossbill")
 
     private val SIZE =
         mapOf(

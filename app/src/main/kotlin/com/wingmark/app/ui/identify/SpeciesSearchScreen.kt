@@ -1,6 +1,8 @@
 package com.wingmark.app.ui.identify
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -10,22 +12,34 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wingmark.app.catalog.SpeciesTraitLabels
+import com.wingmark.app.domain.catalog.CatalogBrowseFilter
+import com.wingmark.app.domain.catalog.CatalogBrowseFilterOptions
 import com.wingmark.app.ui.components.CatalogLoadStatus
 import com.wingmark.app.ui.components.EmptyState
 import com.wingmark.app.ui.components.SpeciesRow
 import com.wingmark.app.ui.components.WingmarkGroupedListItem
 import com.wingmark.app.ui.components.WingmarkIcon
+import com.wingmark.app.ui.components.WingmarkIconButton
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkScreenHeader
 import com.wingmark.app.ui.components.WingmarkTabScreen
+import com.wingmark.app.ui.components.WingmarkText
+import com.wingmark.app.ui.components.WingmarkTextButton
 import com.wingmark.app.ui.components.WingmarkTextField
 import com.wingmark.app.ui.theme.WingmarkDimens
 import com.wingmark.app.ui.theme.WingmarkTheme
 import com.wingmark.core.database.entity.SpeciesEntity
+import com.wingmark.core.model.BreedingStatus
 
 @Composable
 fun SpeciesSearchScreen(
@@ -33,18 +47,26 @@ fun SpeciesSearchScreen(
     modifier: Modifier = Modifier,
     viewModel: SpeciesSearchViewModel = hiltViewModel(),
 ) {
-    val query by viewModel.query.collectAsStateWithLifecycle()
-    val species by viewModel.species.collectAsStateWithLifecycle()
-    val catalogImport by viewModel.catalogImport.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     SpeciesSearchContent(
-        query = query,
-        species = species,
-        catalogImportInProgress = catalogImport.inProgress,
-        catalogImportStage = catalogImport.stage,
-        catalogImportDetail = catalogImport.detail,
-        catalogImportProgress = catalogImport.progress,
+        query = uiState.query,
+        species = uiState.species,
+        catalogImportInProgress = uiState.catalogImport.inProgress,
+        catalogImportStage = uiState.catalogImport.stage,
+        catalogImportDetail = uiState.catalogImport.detail,
+        catalogImportProgress = uiState.catalogImport.progress,
+        filter = uiState.filter,
+        filterOptions = uiState.filterOptions,
+        catalogCount = uiState.catalogCount,
         onQueryChange = viewModel::onQueryChange,
         onSpeciesClick = onSpeciesClick,
+        onToggleSize = viewModel::onToggleSize,
+        onToggleHabitat = viewModel::onToggleHabitat,
+        onToggleColor = viewModel::onToggleColor,
+        onToggleBeak = viewModel::onToggleBeak,
+        onToggleBreedingStatus = viewModel::onToggleBreedingStatus,
+        onToggleFamily = viewModel::onToggleFamily,
+        onClearFilters = viewModel::onClearFilters,
         modifier = modifier,
     )
 }
@@ -60,7 +82,25 @@ fun SpeciesSearchContent(
     catalogImportStage: String = "",
     catalogImportDetail: String = "",
     catalogImportProgress: Float? = null,
+    filter: CatalogBrowseFilter = CatalogBrowseFilter(),
+    filterOptions: CatalogBrowseFilterOptions = CatalogBrowseFilterOptions(),
+    catalogCount: Int = 0,
+    onToggleSize: (String) -> Unit = {},
+    onToggleHabitat: (String) -> Unit = {},
+    onToggleColor: (String) -> Unit = {},
+    onToggleBeak: (String) -> Unit = {},
+    onToggleBreedingStatus: (BreedingStatus) -> Unit = {},
+    onToggleFamily: (String) -> Unit = {},
+    onClearFilters: () -> Unit = {},
 ) {
+    var showFilters by remember { mutableStateOf(false) }
+    val subtitle =
+        when {
+            filter.isActive && catalogCount > 0 ->
+                "Показано ${species.size} из $catalogCount"
+            else -> "Найдите птицу по названию, научному названию или семейству"
+        }
+
     WingmarkTabScreen(modifier = modifier) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().imePadding(),
@@ -69,34 +109,91 @@ fun SpeciesSearchContent(
             item {
                 WingmarkScreenHeader(
                     title = "Справочник",
-                    subtitle = "Найдите птицу по названию, научному названию или семейству",
+                    subtitle = subtitle,
                 )
             }
             item {
-                WingmarkTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
+                Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
                             .padding(horizontal = WingmarkTheme.screenHorizontal),
-                    placeholder = "Найдите птицу по названию, научному названию или семейству",
-                    leadingIcon = {
-                        WingmarkIcon(
-                            imageVector = WingmarkIcons.Search,
-                            contentDescription = "Поиск",
-                            modifier = Modifier.size(22.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    WingmarkTextField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        modifier = Modifier.weight(1f),
+                        placeholder = "Найти",
+                        leadingIcon = {
+                            WingmarkIcon(
+                                imageVector = WingmarkIcons.Search,
+                                contentDescription = "Поиск",
+                                modifier = Modifier.size(22.dp),
+                            )
+                        },
+                    )
+                    WingmarkIconButton(
+                        onClick = { showFilters = true },
+                        icon = WingmarkIcons.Tune,
+                        contentDescription =
+                            if (filter.isActive) {
+                                "Фильтры, выбрано ${filter.activeGroupCount}"
+                            } else {
+                                "Фильтры"
+                            },
+                        tint =
+                            if (filter.isActive) {
+                                WingmarkTheme.colors.primary
+                            } else {
+                                WingmarkTheme.colors.onSurface
+                            },
+                    )
+                }
+            }
+            if (filter.isActive) {
+                item {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = WingmarkTheme.screenHorizontal,
+                                    end = WingmarkTheme.screenHorizontal,
+                                    top = 4.dp,
+                                ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        WingmarkText(
+                            text = filterSummary(filter),
+                            style = WingmarkTheme.typography.bodyMedium,
+                            color = WingmarkTheme.colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
-                    },
-                )
+                        WingmarkTextButton(
+                            text = "Сбросить",
+                            onClick = onClearFilters,
+                        )
+                    }
+                }
             }
             when {
-                species.isEmpty() && query.isNotBlank() -> {
+                species.isEmpty() && (query.isNotBlank() || filter.isActive) -> {
                     item {
                         EmptyState(
                             title = "Ничего не найдено",
-                            message = "Проверьте написание или подберите вид на вкладке «Определить».",
+                            message =
+                                if (filter.isActive) {
+                                    "Смягчите фильтры или сбросьте их."
+                                } else {
+                                    "Проверьте написание или подберите вид на вкладке «Определить»."
+                                },
                             icon = WingmarkIcons.Search,
+                            primaryActionLabel = if (filter.isActive) "Сбросить фильтры" else null,
+                            onPrimaryAction = if (filter.isActive) onClearFilters else null,
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
@@ -155,5 +252,34 @@ fun SpeciesSearchContent(
                 }
             }
         }
+    }
+
+    if (showFilters) {
+        CatalogFilterSheet(
+            filter = filter,
+            options = filterOptions,
+            matchCount = species.size,
+            onToggleSize = onToggleSize,
+            onToggleHabitat = onToggleHabitat,
+            onToggleColor = onToggleColor,
+            onToggleBeak = onToggleBeak,
+            onToggleBreedingStatus = onToggleBreedingStatus,
+            onToggleFamily = onToggleFamily,
+            onClearFilters = onClearFilters,
+            onDismiss = { showFilters = false },
+        )
+    }
+}
+
+private fun filterSummary(filter: CatalogBrowseFilter): String {
+    val parts = mutableListOf<String>()
+    parts += filter.sizes.mapNotNull(SpeciesTraitLabels::sizeLabel)
+    parts += filter.habitats.mapNotNull(SpeciesTraitLabels::habitatLabel)
+    parts += filter.colors.mapNotNull(SpeciesTraitLabels::colorLabel)
+    parts += filter.beaks.mapNotNull(SpeciesTraitLabels::beakLabel)
+    parts += filter.breedingStatuses.map(SpeciesTraitLabels::breedingStatus)
+    parts += filter.families.sorted()
+    return parts.joinToString(" · ").ifBlank {
+        "Фильтры: ${filter.activeGroupCount}"
     }
 }
