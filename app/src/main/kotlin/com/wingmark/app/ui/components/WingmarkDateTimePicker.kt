@@ -5,9 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -37,15 +41,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Month
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
+
+private enum class DatePickerPane {
+    Calendar,
+    Month,
+    Year,
+}
 
 @Composable
 fun WingmarkDatePickerDialog(
@@ -57,6 +69,17 @@ fun WingmarkDatePickerDialog(
     val initialDate = Instant.ofEpochMilli(initialEpochMillis).atZone(zone).toLocalDate()
     var visibleMonth by remember { mutableStateOf(YearMonth.from(initialDate)) }
     var selectedDate by remember { mutableStateOf(initialDate) }
+    var pane by remember { mutableStateOf(DatePickerPane.Calendar) }
+    val years =
+        remember(initialDate.year) {
+            datePickerYears(initialDate.year, LocalDate.now().year)
+        }
+
+    fun showMonth(month: YearMonth) {
+        visibleMonth = month
+        selectedDate = dateInMonth(selectedDate, month)
+        pane = DatePickerPane.Calendar
+    }
 
     WingmarkPickerDialogShell(
         title = "Дата",
@@ -73,86 +96,245 @@ fun WingmarkDatePickerDialog(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            WingmarkIconButton(
-                onClick = { visibleMonth = visibleMonth.minusMonths(1) },
-                icon = WingmarkIcons.ChevronLeft,
-                contentDescription = "Предыдущий месяц",
+            MonthYearChip(
+                text = ruMonthName(visibleMonth.month),
+                selected = pane == DatePickerPane.Month,
+                contentDescription = "Выбрать месяц",
+                onClick = {
+                    pane =
+                        if (pane == DatePickerPane.Month) {
+                            DatePickerPane.Calendar
+                        } else {
+                            DatePickerPane.Month
+                        }
+                },
+                modifier = Modifier.weight(1.4f),
             )
-            WingmarkText(
-                text =
-                    "${
-                        visibleMonth.month.getDisplayName(
-                            JavaTextStyle.FULL_STANDALONE,
-                            Locale("ru"),
-                        )
-                    } ${visibleMonth.year}",
-                style = WingmarkTheme.typography.titleMedium,
-            )
-            WingmarkIconButton(
-                onClick = { visibleMonth = visibleMonth.plusMonths(1) },
-                icon = WingmarkIcons.Chevron,
-                contentDescription = "Следующий месяц",
+            MonthYearChip(
+                text = visibleMonth.year.toString(),
+                selected = pane == DatePickerPane.Year,
+                contentDescription = "Выбрать год",
+                onClick = {
+                    pane =
+                        if (pane == DatePickerPane.Year) {
+                            DatePickerPane.Calendar
+                        } else {
+                            DatePickerPane.Year
+                        }
+                },
+                modifier = Modifier.weight(1f),
             )
         }
-        val days = remember(visibleMonth, selectedDate) { buildCalendarDays(visibleMonth) }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(7),
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            items(listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")) { label ->
-                WingmarkText(
-                    text = label,
-                    style = WingmarkTheme.typography.labelMedium,
-                    color = WingmarkTheme.colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+        when (pane) {
+            DatePickerPane.Calendar -> {
+                val days = remember(visibleMonth, selectedDate) { buildCalendarDays(visibleMonth) }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(7),
                     modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            items(days) { day ->
-                if (day == null) {
-                    BoxPlaceholder()
-                } else {
-                    val selected = day == selectedDate
-                    WingmarkSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { selectedDate = day },
-                        shape = WingmarkTheme.shapes.large,
-                        color =
-                            if (selected) {
-                                WingmarkTheme.colors.primaryContainer
-                            } else {
-                                WingmarkTheme.colors.surfaceContainerHigh
-                            },
-                        borderColor =
-                            if (selected) {
-                                WingmarkTheme.colors.primary.copy(alpha = 0.35f)
-                            } else {
-                                null
-                            },
-                    ) {
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")) { label ->
                         WingmarkText(
-                            text = day.dayOfMonth.toString(),
-                            style = WingmarkTheme.typography.labelLarge,
+                            text = label,
+                            style = WingmarkTheme.typography.labelMedium,
+                            color = WingmarkTheme.colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    items(days) { day ->
+                        if (day == null) {
+                            BoxPlaceholder()
+                        } else {
+                            val selected = day == selectedDate
+                            WingmarkSurface(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = { selectedDate = day },
+                                shape = WingmarkTheme.shapes.large,
+                                color =
+                                    if (selected) {
+                                        WingmarkTheme.colors.primaryContainer
+                                    } else {
+                                        WingmarkTheme.colors.surfaceContainerHigh
+                                    },
+                                borderColor =
+                                    if (selected) {
+                                        WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                    } else {
+                                        null
+                                    },
+                            ) {
+                                WingmarkText(
+                                    text = day.dayOfMonth.toString(),
+                                    style = WingmarkTheme.typography.labelLarge,
+                                    color =
+                                        if (selected) {
+                                            WingmarkTheme.colors.onPrimaryContainer
+                                        } else {
+                                            WingmarkTheme.colors.onSurface
+                                        },
+                                    textAlign = TextAlign.Center,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 10.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            DatePickerPane.Month -> {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(Month.entries) { month ->
+                        val selected = month == visibleMonth.month
+                        WingmarkSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { showMonth(visibleMonth.withMonth(month.value)) },
+                            shape = WingmarkTheme.shapes.large,
                             color =
                                 if (selected) {
-                                    WingmarkTheme.colors.onPrimaryContainer
+                                    WingmarkTheme.colors.primaryContainer
                                 } else {
-                                    WingmarkTheme.colors.onSurface
+                                    WingmarkTheme.colors.surfaceContainerHigh
                                 },
-                            textAlign = TextAlign.Center,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
-                        )
+                            borderColor =
+                                if (selected) {
+                                    WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                } else {
+                                    null
+                                },
+                        ) {
+                            WingmarkText(
+                                text = ruMonthName(month),
+                                style = WingmarkTheme.typography.labelLarge,
+                                color =
+                                    if (selected) {
+                                        WingmarkTheme.colors.onPrimaryContainer
+                                    } else {
+                                        WingmarkTheme.colors.onSurface
+                                    },
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp, horizontal = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            DatePickerPane.Year -> {
+                val listState = rememberLazyListState()
+                val selectedIndex = years.indexOf(visibleMonth.year).coerceAtLeast(0)
+                LaunchedEffect(selectedIndex) {
+                    listState.scrollToItem(selectedIndex)
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 280.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(years) { year ->
+                        val selected = year == visibleMonth.year
+                        WingmarkSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = { showMonth(visibleMonth.withYear(year)) },
+                            shape = WingmarkTheme.shapes.large,
+                            color =
+                                if (selected) {
+                                    WingmarkTheme.colors.primaryContainer
+                                } else {
+                                    WingmarkTheme.colors.surfaceContainerHigh
+                                },
+                            borderColor =
+                                if (selected) {
+                                    WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+                                } else {
+                                    null
+                                },
+                        ) {
+                            WingmarkText(
+                                text = year.toString(),
+                                style = WingmarkTheme.typography.titleMedium,
+                                color =
+                                    if (selected) {
+                                        WingmarkTheme.colors.onPrimaryContainer
+                                    } else {
+                                        WingmarkTheme.colors.onSurface
+                                    },
+                                textAlign = TextAlign.Center,
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 12.dp),
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MonthYearChip(
+    text: String,
+    selected: Boolean,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    WingmarkSurface(
+        modifier =
+            modifier.semantics {
+                this.contentDescription = contentDescription
+            },
+        onClick = onClick,
+        shape = WingmarkTheme.shapes.large,
+        color =
+            if (selected) {
+                WingmarkTheme.colors.primaryContainer
+            } else {
+                WingmarkTheme.colors.surfaceContainerHigh
+            },
+        borderColor =
+            if (selected) {
+                WingmarkTheme.colors.primary.copy(alpha = 0.35f)
+            } else {
+                null
+            },
+    ) {
+        WingmarkText(
+            text = text,
+            style = WingmarkTheme.typography.titleMedium,
+            color =
+                if (selected) {
+                    WingmarkTheme.colors.onPrimaryContainer
+                } else {
+                    WingmarkTheme.colors.onSurface
+                },
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 10.dp),
+        )
     }
 }
 
@@ -409,6 +591,34 @@ private fun BoxPlaceholder() {
         modifier = Modifier.fillMaxWidth(),
         color = WingmarkTheme.colors.surface,
     ) {}
+}
+
+private fun ruMonthName(month: Month): String {
+    val raw = month.getDisplayName(JavaTextStyle.FULL_STANDALONE, Locale("ru"))
+    return raw.replaceFirstChar { char ->
+        if (char.isLowerCase()) {
+            char.titlecase(Locale("ru"))
+        } else {
+            char.toString()
+        }
+    }
+}
+
+internal fun dateInMonth(
+    date: LocalDate,
+    month: YearMonth,
+): LocalDate {
+    val day = date.dayOfMonth.coerceAtMost(month.lengthOfMonth())
+    return month.atDay(day)
+}
+
+internal fun datePickerYears(
+    anchorYear: Int,
+    currentYear: Int,
+): List<Int> {
+    val start = minOf(1900, anchorYear)
+    val end = maxOf(currentYear, anchorYear)
+    return (end downTo start).toList()
 }
 
 private fun buildCalendarDays(month: YearMonth): List<LocalDate?> {
