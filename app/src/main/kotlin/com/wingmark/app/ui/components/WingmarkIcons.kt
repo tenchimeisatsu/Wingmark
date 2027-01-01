@@ -7,8 +7,8 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -42,8 +42,8 @@ import androidx.compose.ui.unit.dp
 
 /** Единый набор Material Icons для навигации, действий и признаков. */
 object WingmarkIcons {
-    val Field: ImageVector = Icons.Outlined.Mic
-    val FieldSelected: ImageVector = Icons.Filled.Mic
+    val Field: ImageVector = Icons.Outlined.Search
+    val FieldSelected: ImageVector = Icons.Filled.Search
     val Catalog: ImageVector = Icons.AutoMirrored.Outlined.MenuBook
     val CatalogSelected: ImageVector = Icons.AutoMirrored.Filled.MenuBook
     val Journal: ImageVector = Icons.Outlined.History
