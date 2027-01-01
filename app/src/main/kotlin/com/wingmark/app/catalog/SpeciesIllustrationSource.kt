@@ -183,10 +183,7 @@ class SpeciesIllustrationSource
             val title = scientificName.trim().replace(' ', '_')
             val encoded = URLEncoder.encode(title, StandardCharsets.UTF_8).replace("+", "%20")
             val url = "https://$lang.wikipedia.org/api/rest_v1/page/summary/$encoded"
-            getJson(url)?.let { return it }
-            val searchTitle = searchWikipediaTitle(scientificName, lang) ?: return null
-            val searchEncoded = URLEncoder.encode(searchTitle.replace(' ', '_'), StandardCharsets.UTF_8).replace("+", "%20")
-            return getJson("https://$lang.wikipedia.org/api/rest_v1/page/summary/$searchEncoded")
+            return getJson(url)
         }
 
         private fun fetchWikipediaExtractJson(
@@ -195,14 +192,31 @@ class SpeciesIllustrationSource
         ): String? {
             val title = scientificName.trim()
             queryWikipediaExtract(title, lang)?.let { json ->
-                if (parseWikiArticle(json, lang) != null) return json
+                if (isUsableSpeciesJson(json, lang, title, requireLeadName = true)) return json
             }
             val summary = parseWikiExtract(fetchWikipediaSummaryJson(title, lang), lang)
             if (summary != null) {
-                queryWikipediaExtract(summary.sourceTitle, lang)?.let { return it }
+                queryWikipediaExtract(summary.sourceTitle, lang)?.let { json ->
+                    if (isUsableSpeciesJson(json, lang, title, requireLeadName = true)) return json
+                }
             }
-            val searchTitle = searchWikipediaTitle(title, lang) ?: return null
-            return queryWikipediaExtract(searchTitle, lang)
+            searchWikipediaTitles(title, lang).forEach { searchTitle ->
+                queryWikipediaExtract(searchTitle, lang)?.let { json ->
+                    if (isUsableSpeciesJson(json, lang, title, requireLeadName = true)) return json
+                }
+            }
+            return null
+        }
+
+        private fun isUsableSpeciesJson(
+            json: String,
+            lang: String,
+            scientificName: String,
+            requireLeadName: Boolean,
+        ): Boolean {
+            val article = parseWikiArticle(json, lang) ?: return false
+            if (!isSpeciesArticle(article, scientificName)) return false
+            return !requireLeadName || leadNamesThisSpecies(article, scientificName)
         }
 
         private fun queryWikipediaExtract(
@@ -212,20 +226,21 @@ class SpeciesIllustrationSource
             val encoded = URLEncoder.encode(title.trim(), StandardCharsets.UTF_8)
             val url =
                 "https://$lang.wikipedia.org/w/api.php?action=query&format=json&redirects=1" +
-                    "&prop=extracts|info&inprop=url&explaintext=1&exsectionformat=wiki&titles=$encoded"
+                    "&prop=extracts|info|pageprops&ppprop=disambiguation&inprop=url" +
+                    "&explaintext=1&exsectionformat=wiki&titles=$encoded"
             return getJson(url)
         }
 
-        private fun searchWikipediaTitle(
+        private fun searchWikipediaTitles(
             scientificName: String,
             lang: String,
-        ): String? {
+        ): List<String> {
             val encoded = URLEncoder.encode(scientificName.trim(), StandardCharsets.UTF_8)
             val url =
                 "https://$lang.wikipedia.org/w/api.php?action=query&format=json&list=search" +
-                    "&srlimit=1&srsearch=$encoded"
-            val json = getJson(url) ?: return null
-            return parseWikipediaSearchTitle(json)
+                    "&srlimit=8&srsearch=$encoded"
+            val json = getJson(url) ?: return emptyList()
+            return parseWikipediaSearchTitles(json)
         }
 
         private fun getJson(url: String): String? {
@@ -340,10 +355,17 @@ class SpeciesIllustrationSource
                 )
             }
 
-            internal fun parseWikipediaSearchTitle(json: String): String? {
-                val search = JSONObject(json).optJSONObject("query")?.optJSONArray("search") ?: return null
-                if (search.length() == 0) return null
-                return search.getJSONObject(0).optString("title").trim().takeIf { it.isNotEmpty() }
+            internal fun parseWikipediaSearchTitle(json: String): String? =
+                parseWikipediaSearchTitles(json).firstOrNull()
+
+            internal fun parseWikipediaSearchTitles(json: String): List<String> {
+                val search = JSONObject(json).optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
+                return buildList {
+                    for (index in 0 until search.length()) {
+                        val title = search.getJSONObject(index).optString("title").trim()
+                        if (title.isNotEmpty()) add(title)
+                    }
+                }
             }
 
             internal fun isSpeciesArticle(
@@ -352,9 +374,17 @@ class SpeciesIllustrationSource
             ): Boolean {
                 val scientific = scientificName.trim().lowercase()
                 val lead = article.lead.lowercase()
+                val title = article.sourceTitle.lowercase()
                 if (lead.contains("род птиц") ||
                     lead.contains(" род ") ||
-                    Regex("""[—–-]\s*(род|семейство)(\s|$)""").containsMatchIn(lead)
+                    lead.contains(" is a genus") ||
+                    lead.contains(" is a family") ||
+                    lead.contains("может означать") ||
+                    lead.contains("многозначн") ||
+                    lead.contains("одно из названий") ||
+                    title.startsWith("список ") ||
+                    title.startsWith("list of ") ||
+                    Regex("""[—–-]\s*(род|семейство|genus|family)(\s|$)""").containsMatchIn(lead)
                 ) {
                     return false
                 }
@@ -376,6 +406,24 @@ class SpeciesIllustrationSource
                 return true
             }
 
+            internal fun leadNamesThisSpecies(
+                article: SpeciesReferenceArticle,
+                scientificName: String,
+            ): Boolean {
+                val scientific = scientificName.trim()
+                if (scientific.isEmpty()) return false
+                val opening =
+                    article.lead
+                        .replace("лат.", "лат", ignoreCase = true)
+                        .substringBefore(". ")
+                        .substringBefore(".\n")
+                val pattern =
+                    Regex(
+                        """(?i)(?<![A-Za-z])${Regex.escape(scientific)}(?![A-Za-z])(?!\s+[a-z]{3,}\b)""",
+                    )
+                return pattern.containsMatchIn(opening)
+            }
+
             internal fun parseWikiArticle(
                 json: String?,
                 language: String,
@@ -386,6 +434,9 @@ class SpeciesIllustrationSource
                 var page: JSONObject? = null
                 while (keys.hasNext()) {
                     val candidate = pages.optJSONObject(keys.next()) ?: continue
+                    if (candidate.optJSONObject("pageprops")?.has("disambiguation") == true) {
+                        return null
+                    }
                     if (candidate.optInt("pageid", 0) > 0 || candidate.has("extract")) {
                         page = candidate
                         break

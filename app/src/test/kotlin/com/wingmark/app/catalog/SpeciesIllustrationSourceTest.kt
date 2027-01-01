@@ -342,6 +342,61 @@ class SpeciesIllustrationSourceTest {
                 )
             assertTrue(lead, !SpeciesIllustrationSource.isSpeciesArticle(article, scientific))
         }
+        val nightjarGenus =
+            SpeciesReferenceArticle(
+                lead = "Козодои (лат. Caprimulgus) — наиболее многочисленный род птиц семейства настоящих козодоев.",
+                sections = listOf(SpeciesWikiSection("Виды", "Caprimulgus jotaka")),
+                sourceTitle = "Козодои",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Козодои",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(nightjarGenus, "Caprimulgus jotaka"))
+        val disambiguation =
+            SpeciesReferenceArticle(
+                lead = "Волчок может означать: игрушка; птица.",
+                sections = emptyList(),
+                sourceTitle = "Волчок",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Волчок",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.isSpeciesArticle(disambiguation, "Botaurus minutus"))
+        val subspecies =
+            SpeciesReferenceArticle(
+                lead = "Рыжий воробей (лат. Passer cinnamomeus rutilans) — птица семейства воробьиных.",
+                sections = emptyList(),
+                sourceTitle = "Рыжий воробей",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Рыжий_воробей",
+                language = "ru",
+            )
+        val speciesHit =
+            SpeciesReferenceArticle(
+                lead = "The russet sparrow (Passer cinnamomeus) is a passerine bird of the sparrow family Passeridae.",
+                sections = emptyList(),
+                sourceTitle = "Russet sparrow",
+                sourceUrl = "https://en.wikipedia.org/wiki/Russet_sparrow",
+                language = "en",
+            )
+        assertTrue(!SpeciesIllustrationSource.leadNamesThisSpecies(subspecies, "Passer cinnamomeus"))
+        assertTrue(SpeciesIllustrationSource.leadNamesThisSpecies(speciesHit, "Passer cinnamomeus"))
+        val relatedWarbler =
+            SpeciesReferenceArticle(
+                lead =
+                    "Пеночка-таловка (лат. Phylloscopus borealis) — птица из рода пеночки. " +
+                        "Традиционно в состав вида включается камчатская пеночка (Phylloscopus examinandus).",
+                sections = emptyList(),
+                sourceTitle = "Пеночка-таловка",
+                sourceUrl = "https://ru.wikipedia.org/wiki/Пеночка-таловка",
+                language = "ru",
+            )
+        assertTrue(!SpeciesIllustrationSource.leadNamesThisSpecies(relatedWarbler, "Phylloscopus examinandus"))
+        val searchJson =
+            """
+            {"query":{"search":[{"title":"Настоящие воробьи"},{"title":"Russet sparrow"}]}}
+            """.trimIndent()
+        assertEquals(
+            listOf("Настоящие воробьи", "Russet sparrow"),
+            SpeciesIllustrationSource.parseWikipediaSearchTitles(searchJson),
+        )
     }
 
     @Test
