@@ -143,7 +143,7 @@ fun SpeciesDetailContent(
 ) {
     val context = LocalContext.current
     val networkOnline = rememberNetworkOnline()
-    SpeciesPhotoStatusBar(lightIcons = species != null)
+    SpeciesPhotoStatusBar(lightIcons = species != null && !photosOnly)
     Column(
         modifier =
             modifier
@@ -192,6 +192,29 @@ fun SpeciesDetailContent(
                         .fillMaxWidth(),
                 contentPadding = PaddingValues(bottom = 16.dp),
             ) {
+                if (photosOnly) {
+                    item {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            WingmarkIconButton(
+                                onClick = onNavigateBack,
+                                icon = WingmarkIcons.Back,
+                                contentDescription = "Назад",
+                            )
+                            WingmarkText(
+                                text = species.commonNameRu,
+                                style = WingmarkTheme.typography.titleMedium,
+                                modifier = Modifier.padding(start = 4.dp),
+                            )
+                        }
+                    }
+                } else {
                 item {
                     SpeciesIdentifierPhotos(
                         species = species,
@@ -296,6 +319,7 @@ fun SpeciesDetailContent(
                                 ),
                         )
                     }
+                }
                 }
                 item {
                     Column(

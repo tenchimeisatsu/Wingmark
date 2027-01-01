@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
@@ -783,26 +786,33 @@ fun PlaceMapPickerScreen(
                     centerLon = lon
                 },
             )
-            Icon(
-                imageVector = WingmarkIcons.MyLocation,
-                contentDescription = "Место встречи",
-                tint = WingmarkTheme.colors.accent,
+            Box(
                 modifier =
                     Modifier
                         .align(Alignment.Center)
                         .offset(y = (-18).dp)
-                        .size(36.dp),
-            )
-            WingmarkTonalButton(
-                text = if (locating) "Определяем…" else "Моё местоположение",
-                onClick = { if (!locating) requestMyLocation() },
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(8.dp),
-                fillMaxWidth = false,
-            )
+                        .size(40.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(40.dp),
+                )
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = "Место встречи",
+                    tint = Color(0xFF1B4332),
+                    modifier = Modifier.size(32.dp),
+                )
+            }
         }
+        WingmarkTonalButton(
+            text = if (locating) "Определяем…" else "Моё местоположение",
+            onClick = { if (!locating) requestMyLocation() },
+            modifier = Modifier.padding(top = 8.dp),
+        )
         WingmarkText(
             text = com.wingmark.core.map.MapCoordinateFormat.format(centerLat, centerLon),
             style = WingmarkTheme.typography.bodySmall,
