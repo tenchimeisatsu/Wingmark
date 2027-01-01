@@ -42,10 +42,23 @@ object SpeciesTraitLabels {
     ): Set<String> = traits[key].orEmpty()
 
     val SIZE_ORDER = listOf("tiny", "sparrow", "thrush", "crow", "goose", "eagle")
-    val HABITAT_ORDER = listOf("forest", "wetland", "water", "field", "urban")
+    val HABITAT_ORDER =
+        listOf("forest", "wetland", "water", "field", "urban", "mountain", "tundra", "coast")
     val COLOR_ORDER =
-        listOf("black", "white", "brown", "gray", "green", "blue", "red", "yellow", "orange")
-    val BEAK_ORDER = listOf("thin", "medium", "hooked", "flat", "crossbill")
+        listOf(
+            "black",
+            "white",
+            "brown",
+            "gray",
+            "green",
+            "blue",
+            "red",
+            "yellow",
+            "orange",
+            "pink",
+            "multicolor",
+        )
+    val BEAK_ORDER = listOf("thin", "medium", "thick", "long", "hooked", "flat", "crossbill")
 
     private val SIZE =
         mapOf(

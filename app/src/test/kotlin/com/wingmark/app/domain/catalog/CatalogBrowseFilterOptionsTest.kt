@@ -31,16 +31,22 @@ class CatalogBrowseFilterOptionsTest {
         val options = CatalogBrowseFilterOptions.fromCatalog(species, traits)
 
         assertEquals(listOf("tiny", "sparrow", "thrush", "crow", "goose", "eagle"), options.sizes)
-        assertEquals(listOf("forest", "wetland", "water", "field", "urban"), options.habitats)
-        assertTrue(options.colors.containsAll(listOf("black", "white", "brown", "gray")))
-        assertEquals(listOf("thin", "medium", "hooked", "flat", "crossbill"), options.beaks)
+        assertEquals(
+            listOf("forest", "wetland", "water", "field", "urban", "mountain", "tundra", "coast"),
+            options.habitats,
+        )
+        assertTrue(options.colors.containsAll(listOf("black", "white", "brown", "gray", "pink", "multicolor")))
+        assertEquals(
+            listOf("thin", "medium", "thick", "long", "hooked", "flat", "crossbill"),
+            options.beaks,
+        )
         assertTrue(options.breedingStatuses.isNotEmpty())
         assertFalse(options.families.isEmpty())
         assertTrue(options.families.contains("Утиные"))
         assertEquals(species.map { it.familyRu }.distinct().sorted(), options.families)
         assertEquals(species.size, traits.allSpeciesIds().size)
         assertTrue(traits.valuesForKey(SpeciesTraitKeys.SIZE).isNotEmpty())
-        assertTrue(traits.valuesForKey("leg_color").isEmpty())
-        assertTrue(traits.valuesForKey("season_hint").isEmpty())
+        assertTrue(traits.valuesForKey("leg_color").isNotEmpty())
+        assertTrue(traits.valuesForKey("season_hint").isNotEmpty())
     }
 }
