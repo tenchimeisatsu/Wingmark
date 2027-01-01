@@ -130,24 +130,29 @@ object SpeciesIdentifierGuide {
             splitSentences(body).filterNot { sentence ->
                 isGenericAppearance(sentence) ||
                     isSizeRelated(sentence) ||
-                    isCatalogTemplateDescription(sentence)
+                    isCatalogTemplateDescription(sentence) ||
+                    isJuvenileSentence(sentence)
             }
         if (sentences.isEmpty()) return emptyList()
-        val extracted = ArrayList<Pair<Int, SpeciesFieldMark>>()
+        val extracted = ArrayList<ParsedAppearanceMark>()
         var index = 0
         while (index < sentences.size) {
-            val parsed = shortAppearanceMark(sentences[index], sentences.getOrNull(index + 1))
-            if (parsed != null) {
-                extracted += parsed.priority to parsed.mark
-                index += if (parsed.consumedNext) 2 else 1
+            val parsed = shortAppearanceMarks(sentences[index], sentences.getOrNull(index + 1))
+            if (parsed.isNotEmpty()) {
+                extracted += parsed
+                index += if (parsed.any { it.consumedNext }) 2 else 1
             } else {
                 index++
             }
         }
-        return extracted
-            .sortedBy { it.first }
-            .map { it.second }
-            .distinctBy { it.title }
+        val ranked =
+            extracted
+                .sortedBy { it.priority }
+                .distinctBy { it.noun }
+        val strongHead = ranked.any { it.noun == "шапочка" || it.noun == "галстук" }
+        return ranked
+            .filterNot { strongHead && it.noun == "голова" }
+            .map { it.mark }
             .take(MAX_APPEARANCE_MARKS)
     }
 
@@ -161,7 +166,9 @@ object SpeciesIdentifierGuide {
         val wikiHabitat =
             sectionBody(article, ::isHabitatTitle)
                 ?.let { splitSentences(it).firstOrNull() }
-                ?.takeUnless(::isCatalogTemplateDescription)
+                ?.takeUnless { sentence ->
+                    isCatalogTemplateDescription(sentence) || isJuvenileSentence(sentence)
+                }
                 ?.let(::shortHabitatDetail)
         return when {
             catalogHabitat != null && wikiHabitat != null ->
@@ -178,15 +185,31 @@ object SpeciesIdentifierGuide {
         val mark: SpeciesFieldMark,
         val priority: Int,
         val consumedNext: Boolean,
+        val noun: String,
     )
+
+    private fun shortAppearanceMarks(
+        sentence: String,
+        next: String?,
+    ): List<ParsedAppearanceMark> {
+        val key = sentence.lowercase()
+        return FEATURES.mapNotNull { feature ->
+            if (feature.needles.none { key.contains(it) } || !isReliableFeature(feature, key)) {
+                null
+            } else {
+                shortAppearanceMark(sentence, next, feature)
+            }
+        }
+    }
 
     private fun shortAppearanceMark(
         sentence: String,
         next: String?,
+        feature: FeatureCue,
     ): ParsedAppearanceMark? {
         val key = sentence.lowercase()
-        val feature = FEATURES.firstOrNull { cue -> cue.needles.any { key.contains(it) } } ?: return null
-        val title = featureTitle(feature, key) ?: return null
+        if (isNegatedFeature(key, feature)) return null
+        val title = featureTitle(feature, sentence) ?: return null
         if (title.length > MAX_TITLE) return null
         val detailParts = ArrayList<String>()
         featureDetail(sentence, feature)?.let(detailParts::add)
@@ -195,12 +218,15 @@ object SpeciesIdentifierGuide {
         if (!follow.isNullOrBlank() &&
             follow.length <= SHORT_DETAIL &&
             !isSizeRelated(follow) &&
+            !isJuvenileSentence(follow) &&
+            !isNegationText(follow) &&
             FEATURES.none { cue -> cue.needles.any { follow.lowercase().contains(it) } && cue.noun != feature.noun }
         ) {
             detailParts += follow.replaceFirstChar { it.lowercase() }
             consumedNext = true
         } else if (!follow.isNullOrBlank() &&
             follow.length <= SHORT_DETAIL &&
+            !isJuvenileSentence(follow) &&
             follow.lowercase().let { text -> text.contains("щёк") || text.contains("щек") }
         ) {
             detailParts += follow.replaceFirstChar { it.lowercase() }
@@ -210,39 +236,50 @@ object SpeciesIdentifierGuide {
             detailParts
                 .joinToString(", ")
                 .trim()
-                .takeIf { it.isNotBlank() }
-                ?.replaceFirstChar { it.titlecase() }
+                .takeIf { it.isNotBlank() && isReadableDetail(it) }
+                ?.let(::readablePhrase)
         return ParsedAppearanceMark(
             mark = SpeciesFieldMark(title = title, detail = detail),
             priority = feature.priority,
             consumedNext = consumedNext,
+            noun = feature.noun,
         )
     }
 
     private fun featureTitle(
         feature: FeatureCue,
-        sentenceKey: String,
+        sentence: String,
     ): String? {
-        val color = colorNearFeature(sentenceKey, feature)
-        val adjective = color?.let { agreeColor(it, feature.gender) }
+        val sentenceKey = sentence.lowercase()
+        val color = colorForFeature(sentence, feature)
+        if (color == null && feature.noun !in COLOR_OPTIONAL) return null
         val extra =
             if (feature.noun == "галстук") {
                 when {
-                    sentenceKey.contains("брюшк") -> "брюшко и галстук"
+                    sentenceKey.contains("брюшк") || sentenceKey.contains("брюх") -> "брюшко и галстук"
                     sentenceKey.contains("груд") -> "грудь и галстук"
                     else -> "галстук"
                 }
             } else {
                 feature.noun
             }
-        val title =
-            if (adjective != null && feature.noun != "галстук") {
-                "$adjective ${feature.noun}"
-            } else if (adjective != null && extra != "галстук") {
-                val extraGender = if (extra.startsWith("брюшко")) Gender.NEUTER else Gender.FEMININE
-                "${agreeColor(color!!, extraGender)} $extra"
+        val bellyColor =
+            if (feature.noun == "галстук") {
+                colorForNeedles(sentence, listOf("брюшк", "брюх"))
             } else {
-                extra.replaceFirstChar { it.titlecase() }
+                null
+            }
+        val title =
+            when {
+                bellyColor != null && extra.startsWith("брюшко") ->
+                    "${agreeColor(bellyColor, Gender.NEUTER)} $extra"
+                color != null && feature.noun != "галстук" ->
+                    "${agreeColor(color, feature.gender)} ${feature.noun}"
+                color != null && extra != "галстук" -> {
+                    val extraGender = if (extra.startsWith("брюшко")) Gender.NEUTER else Gender.FEMININE
+                    "${agreeColor(color, extraGender)} $extra"
+                }
+                else -> extra.replaceFirstChar { it.titlecase() }
             }
         return title.replaceFirstChar { it.titlecase() }
     }
@@ -252,11 +289,11 @@ object SpeciesIdentifierGuide {
         feature: FeatureCue,
     ): String? {
         val dash = sentence.split(Regex("\\s+[—–-]\\s+"), limit = 2)
-        if (dash.size == 2 && dash[1].length in 8..MAX_DETAIL) {
-            return dash[1].trim().trimEnd('.')
+        if (dash.size == 2 && dash[1].length in 8..MAX_DETAIL && isReadableDetail(dash[1])) {
+            return nominativeInstrumental(dash[1].trim().trimEnd('.'))
         }
         val key = sentence.lowercase()
-        val color = colorNearFeature(key, feature)
+        val color = colorForFeature(sentence, feature)
         val cutAt =
             listOfNotNull(
                 feature.needles.mapNotNull { needle -> key.indexOf(needle).takeIf { it >= 0 } }.minOrNull(),
@@ -266,10 +303,20 @@ object SpeciesIdentifierGuide {
         val cleaned =
             after
                 .replace(Regex("^(или\\s+)?${Regex.escape(feature.noun)}\\s*,?\\s*", RegexOption.IGNORE_CASE), "")
-                .replace(Regex("^(чёрн|черн|бел|жёлт|желт|зелён|зелен|сер|бур|красн|син|голуб)\\w*\\s*", RegexOption.IGNORE_CASE), "")
+                .replace(
+                    Regex(
+                        "^(чёрн|черн|бел|жёлт|желт|зелён|зелен|сер|бур|красн|рыж|син|голуб)[а-яё]*\\s*",
+                        RegexOption.IGNORE_CASE,
+                    ),
+                    "",
+                )
                 .trim()
                 .trimEnd('.')
-        return cleaned.takeIf { it.length in 8..MAX_DETAIL }
+        return cleaned.takeIf { detail ->
+            detail.length in 8..MAX_DETAIL &&
+                isReadableDetail(detail) &&
+                BODY_PARTS.none { part -> detail.lowercase().contains(part) }
+        }?.let(::nominativeInstrumental)
     }
 
     private fun compactHabitatTitle(label: String): String =
@@ -281,34 +328,238 @@ object SpeciesIdentifierGuide {
             .joinToString(", ")
 
     private fun shortHabitatDetail(sentence: String): String? {
-        val key = sentence.lowercase()
-        val start =
-            listOf("открыт", "опушк", "парк", "сад", "город")
-                .mapNotNull { needle -> key.indexOf(needle).takeIf { it >= 0 } }
-                .minOrNull()
-        val slice =
-            if (start != null) {
-                sentence.substring(start)
-            } else {
-                sentence
-            }
-        return SpeciesFieldGuide.takeSentences(slice, 1, MAX_DETAIL).takeIf { it.isNotBlank() }
+        val cleaned = sentence.trim().trimEnd('.')
+        if (cleaned.isBlank()) return null
+        return readablePhrase(clipAtWord(cleaned, MAX_DETAIL)).takeIf { it.isNotBlank() }
     }
 
-    private fun colorNearFeature(
-        sentenceKey: String,
+    private fun colorForFeature(
+        sentence: String,
         feature: FeatureCue,
+    ): ColorCue? = colorForNeedles(sentence, feature.needles)
+
+    private fun colorForNeedles(
+        sentence: String,
+        needles: List<String>,
     ): ColorCue? {
+        val key = sentence.lowercase()
         val featureAt =
-            feature.needles.mapNotNull { needle -> sentenceKey.indexOf(needle).takeIf { it >= 0 } }.minOrNull()
+            needles.mapNotNull { needle -> key.indexOf(needle).takeIf { it >= 0 } }.minOrNull()
                 ?: return null
+        colorFromSameClause(key, featureAt)?.let { return it }
+        colorFromSharedList(key, featureAt)?.let { return it }
+        colorFromFollowingColorClause(key, featureAt)?.let { return it }
+        return colorAfterBreak(key, featureAt)
+    }
+
+    private fun colorFromSameClause(
+        sentenceKey: String,
+        featureAt: Int,
+    ): ColorCue? {
+        val start = sentenceKey.lastIndexOf(',', featureAt).let { if (it < 0) 0 else it + 1 }
+        val end = sentenceKey.indexOf(',', featureAt).let { if (it < 0) sentenceKey.length else it }
+        val clause = sentenceKey.substring(start, end).replace(CONTRAST_COLOR, " ")
+        if (clause.contains("крапинк") || clause.contains("пятнами")) return null
+        return preferredColor(clause, featureAt - start)
+    }
+
+    private fun colorFromSharedList(
+        sentenceKey: String,
+        featureAt: Int,
+    ): ColorCue? {
+        val before = sentenceKey.substring(0, featureAt)
+        val parts = before.split(',')
+        if (parts.size < 2) return null
+        for (index in parts.lastIndex downTo 0) {
+            val part = parts[index].replace(CONTRAST_COLOR, " ")
+            val color = nearestColor(part, part.length)
+            if (color != null) {
+                val between = parts.subList(index + 1, parts.size).joinToString(",")
+                if (between.isBlank() || BODY_PARTS.any { between.contains(it) } || between.contains("или")) {
+                    return color
+                }
+                return null
+            }
+            if (part.isNotBlank() && BODY_PARTS.none { part.contains(it) } && !part.contains("или")) {
+                return null
+            }
+        }
+        return null
+    }
+
+    private fun colorFromFollowingColorClause(
+        sentenceKey: String,
+        featureAt: Int,
+    ): ColorCue? {
+        val comma = sentenceKey.indexOf(',', featureAt)
+        if (comma < 0) return null
+        val nextEnd = sentenceKey.indexOf(',', comma + 1).let { if (it < 0) sentenceKey.length else it }
+        val next = sentenceKey.substring(comma + 1, nextEnd).trim().replace(CONTRAST_COLOR, " ")
+        if (next.contains("а также") || BODY_PARTS.any { next.contains(it) }) return null
+        val color = nearestColor(next, 0) ?: return null
+        val colorAt = COLORS.firstNotNullOfOrNull { cue -> cue.pattern.find(next)?.range?.first } ?: return null
+        return color.takeIf { colorAt <= 2 }
+    }
+
+    private fun colorAfterBreak(
+        sentenceKey: String,
+        featureAt: Int,
+    ): ColorCue? {
+        val breakAt =
+            listOf(
+                sentenceKey.indexOf('—', featureAt),
+                sentenceKey.indexOf('–', featureAt),
+                sentenceKey.indexOf(':', featureAt),
+            ).filter { it >= 0 }.minOrNull() ?: return null
+        val tail = sentenceKey.substring(breakAt + 1)
+        if (tail.contains("крапинк") || isNegationText(tail)) return null
+        return nearestColor(tail, 0)
+    }
+
+    private fun nearestColor(
+        text: String,
+        anchor: Int,
+    ): ColorCue? = preferredColor(text, anchor)
+
+    private fun preferredColor(
+        text: String,
+        anchor: Int,
+    ): ColorCue? {
+        if (text.contains("розовато-красн")) {
+            return COLORS.first { it.masculine == "Красный" }
+        }
         return COLORS
             .mapNotNull { color ->
-                val index = colorIndex(sentenceKey, color) ?: return@mapNotNull null
-                color to kotlin.math.abs(index - featureAt)
+                val match = color.pattern.find(text) ?: return@mapNotNull null
+                color to kotlin.math.abs(match.range.first - anchor)
             }
             .minByOrNull { it.second }
             ?.first
+    }
+
+    private fun isReliableFeature(
+        feature: FeatureCue,
+        sentenceKey: String,
+    ): Boolean {
+        if (feature.noun == "пятно") {
+            if (sentenceKey.contains("пятнами") || sentenceKey.contains("пятнах") || sentenceKey.contains("крапин")) {
+                return false
+            }
+            return sentenceKey.contains("пятно") || sentenceKey.contains("пятна")
+        }
+        if (feature.noun == "полоса" && sentenceKey.contains("полосками")) return false
+        if ((feature.noun == "грудь" || feature.noun == "голова") && sentenceKey.contains("крапинк")) {
+            return false
+        }
+        return true
+    }
+
+    private fun isNegatedFeature(
+        sentenceKey: String,
+        feature: FeatureCue,
+    ): Boolean {
+        if (!isNegationText(sentenceKey)) return false
+        return feature.needles.any { sentenceKey.contains(it) }
+    }
+
+    private fun isNegationText(text: String): Boolean {
+        val key = text.lowercase()
+        return key.contains("отсутств") ||
+            key.contains("не имеет") ||
+            Regex("""(?<![а-яё])нет(?![а-яё])""").containsMatchIn(key)
+    }
+
+    private fun isJuvenileSentence(sentence: String): Boolean {
+        val key = sentence.lowercase()
+        return key.contains("молод") || key.contains("птенц") || key.contains("слётк")
+    }
+
+    private fun isReadableDetail(text: String): Boolean {
+        val key = text.lowercase().trim()
+        if (key.length < 8) return false
+        if (isNegationText(key) || isJuvenileSentence(key)) return false
+        if (key.startsWith("либо ") || key.startsWith("или ")) return false
+        if (key.startsWith("ие ") || key.startsWith("ые ") || key.startsWith("ой ")) return false
+        if (key.matches(Regex("[а-яё]+(ого|его|ому|ему)"))) return false
+        return true
+    }
+
+    private fun readablePhrase(text: String): String =
+        text.trim().trimEnd('.', ',', ';').replaceFirstChar { it.titlecase() }
+
+    private fun clipAtWord(
+        text: String,
+        max: Int,
+    ): String {
+        if (text.length <= max) return text
+        val cut = text.take(max)
+        val comma = cut.lastIndexOf(',')
+        val space = cut.lastIndexOf(' ')
+        val at =
+            when {
+                comma >= 24 -> comma
+                space >= 24 -> space
+                else -> cut.length
+            }
+        var clipped = cut.take(at).trimEnd(',', ' ', ';')
+        while (clipped.contains(' ')) {
+            val last = clipped.substringAfterLast(' ').lowercase()
+            if (last in TRAILING_CLIP_WORDS) {
+                clipped = clipped.substringBeforeLast(' ').trimEnd(',', ' ', ';')
+            } else {
+                break
+            }
+        }
+        return clipped
+    }
+
+    private fun nominativeInstrumental(text: String): String {
+        val words = text.trim().split(Regex("\\s+")).toMutableList()
+        if (words.size < 2) return text
+        var nounAt = -1
+        var index = 0
+        while (
+            index < words.size &&
+            (
+                words[index].lowercase().matches(INSTRUMENTAL_ADJECTIVE) ||
+                    words[index].lowercase().matches(INSTRUMENTAL_NOUN)
+            )
+        ) {
+            nounAt = index
+            index++
+        }
+        if (nounAt < 1) return text
+        for (adj in 0 until nounAt) {
+            words[adj] = adjectiveToNominative(words[adj])
+        }
+        words[nounAt] = nounToNominative(words[nounAt])
+        return words.joinToString(" ")
+    }
+
+    private fun adjectiveToNominative(word: String): String {
+        val lower = word.lowercase()
+        val converted =
+            when {
+                lower.endsWith("ой") -> lower.dropLast(2) + "ая"
+                lower.endsWith("ей") -> lower.dropLast(2) + "яя"
+                lower.endsWith("ым") -> lower.dropLast(2) + "ый"
+                lower.endsWith("им") -> lower.dropLast(2) + "ий"
+                else -> lower
+            }
+        return converted.replaceFirstChar { it.titlecase() }.let { titled ->
+            if (word.first().isUpperCase()) titled else converted
+        }
+    }
+
+    private fun nounToNominative(word: String): String {
+        val lower = word.lowercase()
+        return when {
+            lower.endsWith("ой") -> lower.dropLast(2) + "а"
+            lower.endsWith("ей") -> lower.dropLast(2) + "я"
+            lower.endsWith("ом") -> lower.dropLast(2)
+            lower.endsWith("ем") -> lower.dropLast(2) + "ь"
+            else -> lower
+        }
     }
 
     private fun colorIndex(
@@ -447,7 +698,7 @@ object SpeciesIdentifierGuide {
             key.contains("очень мелк")
     }
 
-    private fun normalizeNumber(raw: String): String = raw.replace(',', '.').trimEnd('.')
+    private fun normalizeNumber(raw: String): String = raw.replace('.', ',').trimEnd('.', ',')
 
     private enum class Gender { MASCULINE, FEMININE, NEUTER, PLURAL }
 
@@ -514,14 +765,14 @@ object SpeciesIdentifierGuide {
             FeatureCue(listOf("хохол"), "хохол", Gender.MASCULINE, 0),
             FeatureCue(listOf("бров"), "бровь", Gender.FEMININE, 0),
             FeatureCue(listOf("галстук"), "галстук", Gender.MASCULINE, 1),
-            FeatureCue(listOf("брюшк"), "брюшко", Gender.NEUTER, 1),
+            FeatureCue(listOf("брюшк", "брюх"), "брюшко", Gender.NEUTER, 1),
             FeatureCue(listOf("груд"), "грудь", Gender.FEMININE, 1),
             FeatureCue(listOf("ошейник"), "ошейник", Gender.MASCULINE, 2),
             FeatureCue(listOf("зеркал"), "зеркальце", Gender.NEUTER, 2),
             FeatureCue(listOf("полос"), "полоса", Gender.FEMININE, 2),
             FeatureCue(listOf("пятн"), "пятно", Gender.NEUTER, 2),
             FeatureCue(listOf("щёк", "щек"), "щёки", Gender.PLURAL, 2),
-            FeatureCue(listOf("голов"), "голова", Gender.FEMININE, 0),
+            FeatureCue(listOf("голова", "голову", "головой"), "голова", Gender.FEMININE, 0),
         )
 
     private val COLORS =
@@ -533,8 +784,11 @@ object SpeciesIdentifierGuide {
             colorCue("сер", "Серый", "Серая", "Серое", "Серые"),
             colorCue("бур", "Бурый", "Бурая", "Бурое", "Бурые"),
             colorCue("красн", "Красный", "Красная", "Красное", "Красные"),
+            colorCue("рыж", "Рыжий", "Рыжая", "Рыжее", "Рыжие"),
+            colorCue("оранж", "Оранжевый", "Оранжевая", "Оранжевое", "Оранжевые"),
+            colorCue("розов", "Розовый", "Розовая", "Розовое", "Розовые"),
             ColorCue(
-                pattern = Regex("""(?<![а-яё])син(ий|яя|ее|ие|им|ем|юю|их|ими|его|ему)"""),
+                pattern = Regex("""(?<![а-яё])син(?!иц)[а-яё-]*"""),
                 masculine = "Синий",
                 feminine = "Синяя",
                 neuter = "Синее",
@@ -558,6 +812,35 @@ object SpeciesIdentifierGuide {
             neuter = neuter,
             plural = plural,
         )
+
+    private val COLOR_OPTIONAL = setOf("галстук", "хохол")
+    private val BODY_PARTS =
+        listOf(
+            "шапоч",
+            "голов",
+            "щёк",
+            "щек",
+            "груд",
+            "брюш",
+            "брюх",
+            "спин",
+            "крыл",
+            "хвост",
+            "клюв",
+            "горл",
+            "лоб",
+            "затыл",
+            "поясниц",
+            "темен",
+            "шея",
+            "шеи",
+            "бок",
+        )
+    private val CONTRAST_COLOR = Regex("""а не [а-яё\-]+""")
+    private val INSTRUMENTAL_ADJECTIVE = Regex("""[а-яё]+(ой|ей|ым|им)""")
+    private val INSTRUMENTAL_NOUN = Regex("""[а-яё]+(ой|ей|ом|ем)""")
+    private val TRAILING_CLIP_WORDS =
+        setOf("в", "на", "и", "с", "к", "от", "по", "для", "как", "а", "но", "или", "при", "из", "у", "о", "об", "со")
 
     private const val MAX_APPEARANCE_MARKS = 2
     private const val MAX_MARKS = 3
