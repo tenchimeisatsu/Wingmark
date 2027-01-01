@@ -146,6 +146,57 @@ class ManualIdentificationCatalogTest {
     }
 
     @Test
+    fun nameColorDoesNotHideFamilyAndGenusPlumage() {
+        assertFound(
+            "Haliaeetus albicilla",
+            SpeciesTraitKeys.SIZE to setOf("eagle"),
+            SpeciesTraitKeys.HABITAT to setOf("water"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("brown"),
+            SpeciesTraitKeys.BEAK_SHAPE to setOf("hooked"),
+        )
+        assertFound(
+            "Turdus iliacus",
+            SpeciesTraitKeys.SIZE to setOf("thrush"),
+            SpeciesTraitKeys.HABITAT to setOf("forest"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("brown"),
+        )
+        assertFound(
+            "Calandrella brachydactyla",
+            SpeciesTraitKeys.SIZE to setOf("sparrow"),
+            SpeciesTraitKeys.HABITAT to setOf("field"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("brown"),
+        )
+        assertFound(
+            "Lophophanes cristatus",
+            SpeciesTraitKeys.SIZE to setOf("tiny"),
+            SpeciesTraitKeys.HABITAT to setOf("forest"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("gray", "brown"),
+        )
+        assertFound(
+            "Dryobates minor",
+            SpeciesTraitKeys.SIZE to setOf("sparrow"),
+            SpeciesTraitKeys.HABITAT to setOf("forest"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("black"),
+        )
+        assertFound(
+            "Aythya ferina",
+            SpeciesTraitKeys.SIZE to setOf("goose"),
+            SpeciesTraitKeys.HABITAT to setOf("water"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("brown", "black"),
+        )
+        assertFound(
+            "Melanitta nigra",
+            SpeciesTraitKeys.HABITAT to setOf("water"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("black"),
+        )
+        assertFound(
+            "Panurus biarmicus",
+            SpeciesTraitKeys.HABITAT to setOf("wetland"),
+            SpeciesTraitKeys.PRIMARY_COLOR to setOf("brown"),
+        )
+    }
+
+    @Test
     fun urbanHabitatIsNotLimitedToAHandfulOfSpecies() {
         val urban =
             engine.filter(

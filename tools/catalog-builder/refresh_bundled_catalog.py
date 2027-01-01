@@ -158,7 +158,7 @@ def main() -> None:
     }
 
     catalog = json.loads(SPECIES_PATH.read_text(encoding="utf-8"))
-    catalog["catalog_version"] = "ru_v3"
+    catalog["catalog_version"] = "ru_v4"
     for species in catalog["species"]:
         genus = species["scientific_name"].split()[0]
         if genus in GENUS_FAMILY_RU:

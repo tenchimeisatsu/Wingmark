@@ -24,7 +24,7 @@ OVERRIDES_PATH = SCRIPT_DIR / "data" / "species_traits_overrides.json"
 
 REQUIRED_TRAIT_KEYS = ("size", "habitat", "primary_color")
 MVP_COVERAGE_RATIO = 0.70
-UNION_KEYS = ("habitat", "season_hint")
+UNION_KEYS = ("habitat", "season_hint", "primary_color")
 
 # --- Heuristic maps (order / family_ru / genus) ---
 
@@ -844,6 +844,7 @@ GENUS_PATCHES: dict[str, dict[str, list[str]]] = {
     "Cyanistes": {"primary_color": ["blue", "yellow", "white"], "size": ["tiny"]},
     "Poecile": {"primary_color": ["black", "white", "gray"], "size": ["tiny", "sparrow"]},
     "Periparus": {"primary_color": ["black", "white"], "size": ["tiny"]},
+    "Lophophanes": {"primary_color": ["gray", "brown", "black", "white"], "size": ["tiny"]},
     "Corvus": {"size": ["crow"], "primary_color": ["black"], "habitat": ["forest", "field", "urban"]},
     "Coloeus": {
         "size": ["crow", "sparrow"],
@@ -1034,18 +1035,25 @@ GENUS_PATCHES: dict[str, dict[str, list[str]]] = {
     "Leucosticte": {"habitat": ["mountain"], "primary_color": ["brown", "gray"]},
 }
 
-# Only real colour words. Bird names must not be treated as colours.
+# Whole colour adjectives only. Stems must not match inside «малый», «синица», «белохвост».
+_RU_WORD = "А-Яа-яЁё"
+
+
+def _ru_color_word(forms: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![{_RU_WORD}])(?:{forms})(?![{_RU_WORD}])", re.IGNORECASE)
+
+
 RU_COLOR_PATTERNS: list[tuple[re.Pattern[str], list[str]]] = [
-    (re.compile(r"чёрн|черн", re.I), ["black"]),
-    (re.compile(r"\bбел", re.I), ["white"]),
-    (re.compile(r"сер|сиз", re.I), ["gray"]),
-    (re.compile(r"красн|алый", re.I), ["red"]),
-    (re.compile(r"син|лазур|голуб", re.I), ["blue"]),
-    (re.compile(r"жёлт|желт", re.I), ["yellow"]),
-    (re.compile(r"зелён|зелен", re.I), ["green"]),
-    (re.compile(r"оранж|рыж", re.I), ["orange"]),
-    (re.compile(r"розов", re.I), ["pink"]),
-    (re.compile(r"бур", re.I), ["brown"]),
+    (_ru_color_word(r"чёрн(?:ый|ая|ое|ые)|черн(?:ый|ая|ое|ые)"), ["black"]),
+    (_ru_color_word(r"бел(?:ый|ая|ое|ые)"), ["white"]),
+    (_ru_color_word(r"сер(?:ый|ая|ое|ые)|сиз(?:ый|ая|ое|ые)"), ["gray"]),
+    (_ru_color_word(r"красн(?:ый|ая|ое|ые)|ал(?:ый|ая|ое|ые)"), ["red"]),
+    (_ru_color_word(r"син(?:ий|яя|ее|ие)|лазурн(?:ый|ая|ое|ые)|голуб(?:ой|ая|ое|ые)"), ["blue"]),
+    (_ru_color_word(r"жёлт(?:ый|ая|ое|ые)|желт(?:ый|ая|ое|ые)"), ["yellow"]),
+    (_ru_color_word(r"зелён(?:ый|ая|ое|ые)|зелен(?:ый|ая|ое|ые)"), ["green"]),
+    (_ru_color_word(r"оранжев(?:ый|ая|ое|ые)|рыж(?:ий|ая|ее|ие)"), ["orange"]),
+    (_ru_color_word(r"розов(?:ый|ая|ое|ые)"), ["pink"]),
+    (_ru_color_word(r"бур(?:ый|ая|ое|ые)"), ["brown"]),
 ]
 
 HABITAT_NAME_PATTERNS: list[tuple[re.Pattern[str], list[str]]] = [

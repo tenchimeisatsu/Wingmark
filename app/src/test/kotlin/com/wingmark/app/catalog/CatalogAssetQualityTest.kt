@@ -13,7 +13,7 @@ class CatalogAssetQualityTest {
         val file = File("src/main/assets/catalog/species_ru_v1.json")
         assertTrue("catalog asset missing: ${file.absolutePath}", file.isFile)
         val root = JSONObject(file.readText())
-        assertEquals("ru_v3", root.getString("catalog_version"))
+        assertEquals("ru_v4", root.getString("catalog_version"))
         val species = root.getJSONArray("species")
         assertTrue(species.length() >= 807)
 

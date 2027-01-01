@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "catalog_version": "ru_v3",
+  "catalog_version": "ru_v4",
   "species_count": 820,
   "mvp_trait_coverage": 1.0,
   "species_traits": [
@@ -16,7 +16,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "hooked"
@@ -72,7 +72,11 @@
           "urban"
         ],
         "primary_color": [
-          "blue"
+          "black",
+          "white",
+          "yellow",
+          "green",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -367,7 +371,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "black"
         ],
         "beak_shape": [
           "thin"
@@ -472,7 +476,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "brown",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -625,7 +632,10 @@
           "coast"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -787,6 +797,7 @@
           "forest"
         ],
         "primary_color": [
+          "black",
           "gray"
         ],
         "beak_shape": [
@@ -838,7 +849,8 @@
           "forest"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "white"
         ],
         "beak_shape": [
           "medium"
@@ -1025,6 +1037,7 @@
           "urban"
         ],
         "primary_color": [
+          "black",
           "blue"
         ],
         "beak_shape": [
@@ -1212,6 +1225,7 @@
           "coast"
         ],
         "primary_color": [
+          "brown",
           "white"
         ],
         "beak_shape": [
@@ -1288,6 +1302,7 @@
           "wetland"
         ],
         "primary_color": [
+          "black",
           "white"
         ],
         "beak_shape": [
@@ -1368,7 +1383,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "long"
@@ -1393,7 +1409,10 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -1418,7 +1437,7 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -1444,7 +1463,10 @@
           "water"
         ],
         "primary_color": [
-          "green"
+          "green",
+          "yellow",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -1496,7 +1518,8 @@
           "wetland"
         ],
         "primary_color": [
-          "blue"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thick"
@@ -1602,7 +1625,10 @@
           "mountain"
         ],
         "primary_color": [
-          "black"
+          "gray",
+          "white",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -1628,7 +1654,8 @@
           "coast"
         ],
         "primary_color": [
-          "black"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "hooked"
@@ -1788,7 +1815,8 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -1840,7 +1868,8 @@
           "field"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thin"
@@ -1915,6 +1944,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "black"
         ],
         "beak_shape": [
@@ -1939,6 +1969,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "black"
         ],
         "beak_shape": [
@@ -1965,7 +1996,10 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "gray",
+          "orange",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -1991,6 +2025,7 @@
           "field"
         ],
         "primary_color": [
+          "white",
           "black"
         ],
         "beak_shape": [
@@ -2068,7 +2103,8 @@
           "field"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -2168,7 +2204,8 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -2194,7 +2231,8 @@
           "water"
         ],
         "primary_color": [
-          "black"
+          "white",
+          "brown"
         ],
         "beak_shape": [
           "long"
@@ -2246,7 +2284,8 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "long"
@@ -2272,7 +2311,7 @@
           "coast"
         ],
         "primary_color": [
-          "blue"
+          "black"
         ],
         "beak_shape": [
           "flat"
@@ -2298,7 +2337,7 @@
           "coast"
         ],
         "primary_color": [
-          "blue"
+          "black"
         ],
         "beak_shape": [
           "flat"
@@ -2326,7 +2365,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -2352,7 +2394,10 @@
           "water"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -2375,6 +2420,7 @@
           "forest"
         ],
         "primary_color": [
+          "yellow",
           "black"
         ],
         "beak_shape": [
@@ -2425,7 +2471,8 @@
           "field"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thin"
@@ -2532,7 +2579,10 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -2613,7 +2663,8 @@
           "wetland"
         ],
         "primary_color": [
-          "brown"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -2828,7 +2879,8 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "flat"
@@ -2878,7 +2930,8 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -2953,6 +3006,7 @@
           "coast"
         ],
         "primary_color": [
+          "white",
           "brown"
         ],
         "beak_shape": [
@@ -3082,7 +3136,8 @@
           "mountain"
         ],
         "primary_color": [
-          "brown"
+          "brown",
+          "white"
         ],
         "beak_shape": [
           "medium"
@@ -3243,7 +3298,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -3268,7 +3326,10 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -3368,7 +3429,10 @@
           "wetland"
         ],
         "primary_color": [
-          "blue"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -3635,8 +3699,8 @@
           "forest"
         ],
         "primary_color": [
-          "white",
-          "brown"
+          "green",
+          "yellow"
         ],
         "beak_shape": [
           "thin"
@@ -3688,7 +3752,7 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "black"
         ],
         "beak_shape": [
           "medium"
@@ -3713,7 +3777,10 @@
           "forest"
         ],
         "primary_color": [
-          "orange"
+          "brown",
+          "yellow",
+          "orange",
+          "multicolor"
         ],
         "beak_shape": [
           "thick"
@@ -3794,7 +3861,7 @@
           "water"
         ],
         "primary_color": [
-          "yellow"
+          "white"
         ],
         "beak_shape": [
           "long"
@@ -3845,6 +3912,7 @@
           "water"
         ],
         "primary_color": [
+          "gray",
           "white"
         ],
         "beak_shape": [
@@ -3924,7 +3992,10 @@
           "water"
         ],
         "primary_color": [
-          "orange"
+          "brown",
+          "yellow",
+          "orange",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -3949,6 +4020,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "black"
         ],
         "beak_shape": [
@@ -4002,7 +4074,10 @@
           "wetland"
         ],
         "primary_color": [
-          "yellow"
+          "gray",
+          "yellow",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -4029,7 +4104,10 @@
           "mountain"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -4103,7 +4181,10 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -4612,7 +4693,10 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -5068,7 +5152,8 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -5093,7 +5178,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "white",
+          "brown"
         ],
         "beak_shape": [
           "long"
@@ -5213,15 +5299,18 @@
       "species_id": "cretit2",
       "traits": {
         "size": [
-          "tiny",
-          "sparrow"
+          "tiny"
         ],
         "habitat": [
           "forest",
           "urban"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown",
+          "black",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -5246,7 +5335,8 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -5270,7 +5360,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -5295,6 +5386,7 @@
           "forest"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -5371,7 +5463,7 @@
           "field"
         ],
         "primary_color": [
-          "black"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -5637,7 +5729,8 @@
           "water"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -5740,7 +5833,10 @@
           "forest"
         ],
         "primary_color": [
-          "brown"
+          "green",
+          "brown",
+          "yellow",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -5819,7 +5915,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -5898,7 +5997,10 @@
           "wetland"
         ],
         "primary_color": [
-          "yellow"
+          "gray",
+          "yellow",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -5925,7 +6027,10 @@
           "wetland"
         ],
         "primary_color": [
-          "yellow"
+          "gray",
+          "yellow",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -5976,7 +6081,8 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "flat"
@@ -6030,7 +6136,8 @@
           "urban"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "medium"
@@ -6247,6 +6354,7 @@
           "urban"
         ],
         "primary_color": [
+          "white",
           "gray"
         ],
         "beak_shape": [
@@ -6523,7 +6631,11 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "yellow",
+          "black",
+          "red",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "thick"
@@ -6549,7 +6661,8 @@
           "urban"
         ],
         "primary_color": [
-          "green"
+          "green",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -6575,6 +6688,7 @@
           "mountain"
         ],
         "primary_color": [
+          "brown",
           "white"
         ],
         "beak_shape": [
@@ -7485,7 +7599,10 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -7562,7 +7679,8 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "green",
+          "yellow"
         ],
         "beak_shape": [
           "thin"
@@ -7588,7 +7706,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -7643,7 +7764,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "black"
         ],
         "beak_shape": [
           "thin"
@@ -7692,6 +7813,7 @@
           "coast"
         ],
         "primary_color": [
+          "black",
           "gray"
         ],
         "beak_shape": [
@@ -7717,6 +7839,7 @@
           "wetland"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -7824,7 +7947,8 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -7878,7 +8002,8 @@
           "urban"
         ],
         "primary_color": [
-          "brown"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -7931,6 +8056,7 @@
           "urban"
         ],
         "primary_color": [
+          "white",
           "gray"
         ],
         "beak_shape": [
@@ -7984,7 +8110,7 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "brown"
         ],
         "beak_shape": [
           "thick"
@@ -8084,7 +8210,8 @@
           "wetland"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "flat"
@@ -8269,6 +8396,7 @@
           "water"
         ],
         "primary_color": [
+          "gray",
           "white"
         ],
         "beak_shape": [
@@ -8398,7 +8526,10 @@
           "coast"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -8424,7 +8555,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -8533,7 +8667,10 @@
           "forest"
         ],
         "primary_color": [
-          "green"
+          "green",
+          "brown",
+          "yellow",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -8558,7 +8695,10 @@
           "forest"
         ],
         "primary_color": [
-          "green"
+          "green",
+          "brown",
+          "yellow",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -8583,6 +8723,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -8712,7 +8853,8 @@
           "water"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "long"
@@ -8738,7 +8880,10 @@
           "forest"
         ],
         "primary_color": [
-          "yellow"
+          "green",
+          "brown",
+          "yellow",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -8898,6 +9043,7 @@
           "wetland"
         ],
         "primary_color": [
+          "white",
           "pink"
         ],
         "beak_shape": [
@@ -8923,7 +9069,10 @@
           "forest"
         ],
         "primary_color": [
-          "gray"
+          "brown",
+          "yellow",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thick"
@@ -8975,7 +9124,8 @@
           "field"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -9026,7 +9176,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -9079,7 +9229,8 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "flat"
@@ -9105,6 +9256,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -9131,7 +9283,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -9262,7 +9414,8 @@
           "forest"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "yellow"
         ],
         "beak_shape": [
           "thin"
@@ -9287,7 +9440,10 @@
           "urban"
         ],
         "primary_color": [
-          "gray"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -9313,7 +9469,11 @@
           "coast"
         ],
         "primary_color": [
-          "gray"
+          "black",
+          "white",
+          "green",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -9545,7 +9705,7 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -9648,6 +9808,7 @@
           "field"
         ],
         "primary_color": [
+          "gray",
           "black"
         ],
         "beak_shape": [
@@ -9729,7 +9890,10 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -9893,7 +10057,8 @@
           "mountain"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "long"
@@ -9917,6 +10082,7 @@
           "forest"
         ],
         "primary_color": [
+          "brown",
           "green"
         ],
         "beak_shape": [
@@ -10018,6 +10184,7 @@
           "water"
         ],
         "primary_color": [
+          "gray",
           "white"
         ],
         "beak_shape": [
@@ -10131,7 +10298,8 @@
           "urban"
         ],
         "primary_color": [
-          "white"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -10285,7 +10453,8 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "medium"
@@ -10309,7 +10478,8 @@
           "field"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -10413,7 +10583,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "hooked"
@@ -10439,7 +10609,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -10662,7 +10832,10 @@
           "field"
         ],
         "primary_color": [
-          "yellow"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -10686,7 +10859,10 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -11006,7 +11182,10 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "gray",
+          "brown",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -11058,7 +11237,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "hooked"
@@ -11166,7 +11345,10 @@
           "coast"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -11216,7 +11398,10 @@
           "urban"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "white",
+          "red",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -11242,7 +11427,8 @@
           "water"
         ],
         "primary_color": [
-          "yellow"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "long"
@@ -11268,7 +11454,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -11321,7 +11510,10 @@
           "coast"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -11426,7 +11618,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -11888,7 +12081,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -12121,8 +12315,10 @@
           "coast"
         ],
         "primary_color": [
-          "red",
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -12251,7 +12447,10 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -12356,7 +12555,8 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -12410,7 +12610,8 @@
           "urban"
         ],
         "primary_color": [
-          "black"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -12435,7 +12636,8 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thin"
@@ -12489,6 +12691,7 @@
           "urban"
         ],
         "primary_color": [
+          "white",
           "gray"
         ],
         "beak_shape": [
@@ -13208,7 +13411,10 @@
           "forest"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "brown",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -13317,7 +13523,8 @@
           "forest"
         ],
         "primary_color": [
-          "orange"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -13396,7 +13603,8 @@
           "field"
         ],
         "primary_color": [
-          "green"
+          "green",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -13712,7 +13920,7 @@
           "field"
         ],
         "primary_color": [
-          "blue",
+          "gray",
           "brown"
         ],
         "beak_shape": [
@@ -13737,7 +13945,10 @@
           "coast"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -13841,7 +14052,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "brown",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -13970,7 +14184,8 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thick"
@@ -14101,6 +14316,7 @@
           "coast"
         ],
         "primary_color": [
+          "black",
           "white"
         ],
         "beak_shape": [
@@ -14394,7 +14610,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -14445,7 +14664,8 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "blue",
+          "orange"
         ],
         "beak_shape": [
           "long"
@@ -14551,7 +14771,8 @@
           "forest"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -14629,7 +14850,8 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -14761,7 +14983,10 @@
           "urban"
         ],
         "primary_color": [
-          "brown"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -14815,7 +15040,10 @@
           "water"
         ],
         "primary_color": [
-          "orange"
+          "gray",
+          "white",
+          "orange",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -14948,7 +15176,7 @@
           "coast"
         ],
         "primary_color": [
-          "red"
+          "black"
         ],
         "beak_shape": [
           "hooked"
@@ -14974,7 +15202,8 @@
           "urban"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "medium"
@@ -15109,7 +15338,8 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "flat"
@@ -15242,7 +15472,7 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "flat"
@@ -15295,7 +15525,10 @@
           "wetland"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -15320,6 +15553,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "red"
         ],
         "beak_shape": [
@@ -15427,7 +15661,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -15503,7 +15737,8 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -15528,7 +15763,8 @@
           "coast"
         ],
         "primary_color": [
-          "red"
+          "white",
+          "brown"
         ],
         "beak_shape": [
           "long"
@@ -15660,7 +15896,8 @@
           "urban"
         ],
         "primary_color": [
-          "red"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -15712,7 +15949,10 @@
           "wetland"
         ],
         "primary_color": [
-          "gray"
+          "brown",
+          "gray",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -15764,7 +16004,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -15789,7 +16030,10 @@
           "coast"
         ],
         "primary_color": [
-          "red"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -15816,7 +16060,7 @@
           "tundra"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -15842,7 +16086,7 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -16004,7 +16248,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -16029,7 +16276,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -16319,7 +16566,10 @@
           "urban"
         ],
         "primary_color": [
-          "pink"
+          "white",
+          "gray",
+          "pink",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -16346,6 +16596,7 @@
           "forest"
         ],
         "primary_color": [
+          "black",
           "pink"
         ],
         "beak_shape": [
@@ -16423,7 +16674,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -16448,7 +16700,10 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "gray",
+          "orange",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -16474,7 +16729,10 @@
           "urban"
         ],
         "primary_color": [
-          "orange"
+          "black",
+          "white",
+          "red",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -16548,6 +16806,7 @@
           "wetland"
         ],
         "primary_color": [
+          "blue",
           "orange"
         ],
         "beak_shape": [
@@ -16808,7 +17067,10 @@
           "forest"
         ],
         "primary_color": [
-          "orange"
+          "gray",
+          "brown",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -17285,7 +17547,10 @@
           "coast"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -17310,7 +17575,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -17362,7 +17628,8 @@
           "coast"
         ],
         "primary_color": [
-          "white"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "hooked"
@@ -17440,7 +17707,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -17620,7 +17890,10 @@
           "field"
         ],
         "primary_color": [
-          "blue"
+          "gray",
+          "brown",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -17645,7 +17918,8 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -17671,7 +17945,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -17806,7 +18083,8 @@
           "wetland"
         ],
         "primary_color": [
-          "blue"
+          "white",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -17912,7 +18190,10 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "brown",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -18100,7 +18381,9 @@
         ],
         "primary_color": [
           "gray",
-          "brown"
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -18181,7 +18464,8 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thick"
@@ -18206,7 +18490,11 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "green",
+          "gray",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -18365,7 +18653,8 @@
           "field"
         ],
         "primary_color": [
-          "gray"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -18446,7 +18735,10 @@
           "water"
         ],
         "primary_color": [
-          "yellow"
+          "gray",
+          "white",
+          "yellow",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -18573,7 +18865,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -18599,7 +18894,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -18626,7 +18924,10 @@
           "water"
         ],
         "primary_color": [
-          "green"
+          "gray",
+          "white",
+          "green",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -18652,7 +18953,10 @@
           "coast"
         ],
         "primary_color": [
-          "brown"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -18679,6 +18983,7 @@
           "coast"
         ],
         "primary_color": [
+          "brown",
           "white"
         ],
         "beak_shape": [
@@ -18834,7 +19139,8 @@
           "water"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -19020,6 +19326,7 @@
           "forest"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -19072,7 +19379,8 @@
           "water"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -19366,6 +19674,7 @@
           "field"
         ],
         "primary_color": [
+          "brown",
           "gray"
         ],
         "beak_shape": [
@@ -19391,7 +19700,10 @@
           "wetland"
         ],
         "primary_color": [
-          "black"
+          "black",
+          "brown",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "flat"
@@ -19601,7 +19913,10 @@
           "urban"
         ],
         "primary_color": [
-          "blue"
+          "yellow",
+          "green",
+          "blue",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -19627,7 +19942,10 @@
           "mountain"
         ],
         "primary_color": [
-          "black"
+          "gray",
+          "white",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -19728,7 +20046,8 @@
           "forest"
         ],
         "primary_color": [
-          "white"
+          "green",
+          "yellow"
         ],
         "beak_shape": [
           "thin"
@@ -19836,7 +20155,8 @@
           "forest"
         ],
         "primary_color": [
-          "black"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "thin"
@@ -19966,7 +20286,8 @@
           "water"
         ],
         "primary_color": [
-          "red"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -19993,7 +20314,7 @@
           "field"
         ],
         "primary_color": [
-          "blue",
+          "gray",
           "green"
         ],
         "beak_shape": [
@@ -20020,7 +20341,8 @@
           "water"
         ],
         "primary_color": [
-          "white"
+          "brown",
+          "gray"
         ],
         "beak_shape": [
           "medium"
@@ -20045,7 +20367,10 @@
           "urban"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "red",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -20070,7 +20395,7 @@
           "forest"
         ],
         "primary_color": [
-          "white"
+          "brown"
         ],
         "beak_shape": [
           "thick"
@@ -20096,6 +20421,7 @@
           "forest"
         ],
         "primary_color": [
+          "black",
           "gray"
         ],
         "beak_shape": [
@@ -20261,7 +20587,10 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -20342,7 +20671,10 @@
           "coast"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -20446,7 +20778,7 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "black"
         ],
         "beak_shape": [
           "medium"
@@ -20527,6 +20859,7 @@
           "coast"
         ],
         "primary_color": [
+          "brown",
           "white"
         ],
         "beak_shape": [
@@ -20553,7 +20886,10 @@
           "coast"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "green",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -20604,7 +20940,8 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -20628,7 +20965,10 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "red",
+          "yellow",
+          "green",
+          "multicolor"
         ],
         "beak_shape": [
           "crossbill"
@@ -20677,7 +21017,7 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "brown"
         ],
         "beak_shape": [
           "medium"
@@ -20702,7 +21042,10 @@
           "field"
         ],
         "primary_color": [
-          "red"
+          "gray",
+          "orange",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -20837,7 +21180,10 @@
           "wetland"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "gray",
+          "white",
+          "multicolor"
         ],
         "beak_shape": [
           "medium"
@@ -21077,7 +21423,10 @@
           "forest"
         ],
         "primary_color": [
-          "red"
+          "gray",
+          "brown",
+          "black",
+          "multicolor"
         ],
         "beak_shape": [
           "hooked"
@@ -21130,7 +21479,8 @@
           "field"
         ],
         "primary_color": [
-          "white"
+          "gray",
+          "brown"
         ],
         "beak_shape": [
           "thin"
@@ -21185,7 +21535,10 @@
           "water"
         ],
         "primary_color": [
-          "orange"
+          "black",
+          "white",
+          "brown",
+          "multicolor"
         ],
         "beak_shape": [
           "thin"
@@ -21236,6 +21589,7 @@
           "forest"
         ],
         "primary_color": [
+          "brown",
           "yellow"
         ],
         "beak_shape": [
@@ -21288,8 +21642,8 @@
           "field"
         ],
         "primary_color": [
-          "black",
-          "red"
+          "brown",
+          "yellow"
         ],
         "beak_shape": [
           "thick"
@@ -21314,7 +21668,10 @@
           "coast"
         ],
         "primary_color": [
-          "white"
+          "black",
+          "white",
+          "gray",
+          "multicolor"
         ],
         "beak_shape": [
           "long"
@@ -21339,8 +21696,8 @@
           "urban"
         ],
         "primary_color": [
-          "blue",
-          "yellow"
+          "black",
+          "white"
         ],
         "beak_shape": [
           "thin"
@@ -21546,6 +21903,7 @@
           "forest"
         ],
         "primary_color": [
+          "brown",
           "yellow"
         ],
         "beak_shape": [
