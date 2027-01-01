@@ -464,6 +464,7 @@ class SpeciesIllustrationSource
             internal const val COMMONS_MIN_LONG_SIDE = 1280
             internal const val RELAXED_MIN_LONG_SIDE = 1024
             private const val POOL_LIMIT = 16
+            internal const val SECTION_BODY_LIMIT = 5000
 
             internal fun mergeWikimediaCategories(
                 target: JSONObject,
@@ -678,7 +679,7 @@ class SpeciesIllustrationSource
                         if (currentTitle != null) {
                             val body = currentBody.toString().trim()
                             if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
-                                sections.add(SpeciesWikiSection(currentTitle!!, body.take(2200)))
+                                sections.add(SpeciesWikiSection(currentTitle!!, body.take(SECTION_BODY_LIMIT)))
                             }
                         }
                         currentTitle = match.groupValues[1].trim()
@@ -696,7 +697,7 @@ class SpeciesIllustrationSource
                 if (currentTitle != null) {
                     val body = currentBody.toString().trim()
                     if (body.isNotEmpty() && isUsefulWikiSection(currentTitle!!)) {
-                        sections.add(SpeciesWikiSection(currentTitle!!, body.take(2200)))
+                        sections.add(SpeciesWikiSection(currentTitle!!, body.take(SECTION_BODY_LIMIT)))
                     }
                 }
                 return lead.toString().trim() to sections.take(12)

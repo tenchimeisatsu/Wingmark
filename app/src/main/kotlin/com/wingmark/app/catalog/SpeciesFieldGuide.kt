@@ -202,14 +202,8 @@ object SpeciesFieldGuide {
         val sentences = splitSentences(body)
         if (sentences.isEmpty()) return null
         val nest = sentences.firstOrNull { sentence -> NEST_PLACE.any { sentence.lowercase().contains(it) } }
-        val eggs =
-            sentences.firstOrNull { sentence ->
-                EGG_DETAIL.any { sentence.lowercase().contains(it) }
-            } ?: sentences.firstOrNull { sentence ->
-                val key = sentence.lowercase()
-                EGG_CUES.any { key.contains(it) } && NEST_SEASON.none { key.contains(it) }
-            }
-        val chicks = sentences.firstOrNull { sentence -> CHICK_CUES.any { sentence.lowercase().contains(it) } }
+        val eggs = sentences.firstOrNull(::isClutchSentence)
+        val chicks = sentences.firstOrNull(::isChickCareSentence)
         val chosen = listOfNotNull(nest, eggs, chicks).distinct()
         val source =
             when {
@@ -237,6 +231,18 @@ object SpeciesFieldGuide {
             }
         }
         return seen.sortedByDescending { sentence -> humanScore(sentence.lowercase()) }
+    }
+
+    private fun isClutchSentence(sentence: String): Boolean {
+        val key = sentence.lowercase()
+        if (NEST_SEASON.any { key.contains(it) } || EGG_SKIP.any { key.contains(it) }) return false
+        return EGG_DETAIL.any { key.contains(it) }
+    }
+
+    private fun isChickCareSentence(sentence: String): Boolean {
+        val key = sentence.lowercase()
+        if (CHICK_SKIP.any { key.contains(it) }) return false
+        return CHICK_CARE.any { key.contains(it) } || CHICK_CUES.any { key.contains(it) }
     }
 
     private fun isHumanProximity(key: String): Boolean {
@@ -400,16 +406,32 @@ object SpeciesFieldGuide {
         listOf(
             "полная кладка",
             "состоит из",
-            "откладывает",
             "в кладке",
             "яйца белые",
             "яиц белые",
         )
-    private val EGG_CUES =
+    private val EGG_SKIP =
         listOf(
-            "яиц",
-            "яйц",
-            "кладк",
+            "израил",
+            "пик кладки",
+            "в течение всего года",
+            "раньше, чем обычно",
+            "разорения кладок",
+        )
+
+    private val CHICK_CARE =
+        listOf(
+            "выведш",
+            "вскармлива",
+            "кормят птенц",
+            "находятся в гнезде",
+            "потомств",
+        )
+    private val CHICK_SKIP =
+        listOf(
+            "преслед",
+            "ястреб",
+            "разоря",
         )
     private val CHICK_CUES =
         listOf(
