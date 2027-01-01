@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import com.wingmark.app.ui.components.WingmarkIcon
 import com.wingmark.app.ui.components.WingmarkIcons
 import com.wingmark.app.ui.components.WingmarkText
 import com.wingmark.app.ui.components.WingmarkRadioRow
@@ -24,12 +26,17 @@ import com.wingmark.app.ui.components.WingmarkLoadingIndicator
 import com.wingmark.app.ui.components.WingmarkPrimaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryButton
 import com.wingmark.app.ui.components.WingmarkSecondaryScaffold
+import com.wingmark.app.ui.components.WingmarkSurface
 import com.wingmark.app.ui.components.WingmarkTextButton
 import com.wingmark.app.ui.theme.WingmarkDimens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,12 +113,14 @@ fun ManualWizardScreen(
                     showDisclaimer = step.traitKey == com.wingmark.app.domain.manual.SpeciesTraitKeys.PRIMARY_COLOR,
                     filterState = uiState.filterState,
                     steps = uiState.steps,
+                    returnToReview = uiState.returnToReview,
                     modifier = Modifier.padding(innerPadding),
                     onToggleOption = { value ->
                         viewModel.onToggleOption(step.traitKey, value, step.multiSelect)
                     },
                     onSkip = viewModel::onSkipStep,
                     onNext = viewModel::onNextStep,
+                    onEditTrait = viewModel::onEditTrait,
                     onNameSearch = onNavigateToNameSearch,
                 )
             }
@@ -129,9 +138,11 @@ private fun ManualWizardStepContent(
     showDisclaimer: Boolean,
     filterState: com.wingmark.app.domain.manual.FilterState,
     steps: List<ManualWizardStepDef>,
+    returnToReview: Boolean,
     onToggleOption: (String) -> Unit,
     onSkip: () -> Unit,
     onNext: () -> Unit,
+    onEditTrait: (String) -> Unit,
     onNameSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -202,15 +213,10 @@ private fun ManualWizardStepContent(
                                 .filter { it.value in filterState.selections[traitStep.traitKey].orEmpty() }
                                 .joinToString(", ") { it.labelRu }
                                 .ifBlank { "Признак не выбран" }
-                        WingmarkText(
-                            text = traitStep.title,
-                            style = WingmarkTheme.typography.labelLarge,
-                            color = WingmarkTheme.colors.primary,
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                        WingmarkText(
-                            text = labels,
-                            style = WingmarkTheme.typography.bodyLarge,
+                        ManualReviewAnswerRow(
+                            title = traitStep.title,
+                            labels = labels,
+                            onClick = { onEditTrait(traitStep.traitKey) },
                         )
                     }
                 }
@@ -254,6 +260,7 @@ private fun ManualWizardStepContent(
                         when {
                             step.kind == ManualWizardStepKind.INTRO -> "Начать"
                             stepIndex == stepCount - 1 -> "К результатам"
+                            returnToReview -> "К проверке"
                             else -> "Далее"
                         },
                     onClick = onNext,
@@ -283,6 +290,7 @@ private fun ManualWizardStepContent(
                         when {
                             step.kind == ManualWizardStepKind.INTRO -> "Начать"
                             stepIndex == stepCount - 1 -> "К результатам"
+                            returnToReview -> "К проверке"
                             else -> "Далее"
                         },
                     onClick = onNext,
@@ -292,6 +300,57 @@ private fun ManualWizardStepContent(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ManualReviewAnswerRow(
+    title: String,
+    labels: String,
+    onClick: () -> Unit,
+) {
+    WingmarkSurface(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .semantics {
+                    role = Role.Button
+                    contentDescription = "$title. $labels"
+                },
+        onClick = onClick,
+        shape = WingmarkTheme.shapes.large,
+        color = WingmarkTheme.colors.surface,
+        borderColor = WingmarkTheme.colors.outlineVariant,
+    ) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                WingmarkText(
+                    text = title,
+                    style = WingmarkTheme.typography.labelLarge,
+                    color = WingmarkTheme.colors.primary,
+                )
+                WingmarkText(
+                    text = labels,
+                    style = WingmarkTheme.typography.bodyLarge,
+                )
+            }
+            WingmarkIcon(
+                imageVector = WingmarkIcons.Chevron,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = WingmarkTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 

@@ -26,6 +26,7 @@ data class ManualWizardUiState(
     val resultSpecies: List<SpeciesEntity> = emptyList(),
     val isLoadingResults: Boolean = false,
     val steps: List<ManualWizardStepDef> = ManualWizardSteps.all,
+    val returnToReview: Boolean = false,
 )
 
 @HiltViewModel
@@ -117,6 +118,24 @@ class ManualWizardViewModel
             advanceStep()
         }
 
+        fun onEditTrait(traitKey: String) {
+            val state = _uiState.value
+            if (state.isLoading || state.showResults) return
+            val current = steps.getOrNull(state.currentStepIndex) ?: return
+            if (current.kind != ManualWizardStepKind.REVIEW) return
+            val index =
+                steps.indexOfFirst { step ->
+                    step.kind == ManualWizardStepKind.TRAIT && step.traitKey == traitKey
+                }
+            if (index < 0) return
+            _uiState.update {
+                it.copy(
+                    currentStepIndex = index,
+                    returnToReview = true,
+                )
+            }
+        }
+
         fun onPreviousStep() {
             val state = _uiState.value
             when {
@@ -126,8 +145,10 @@ class ManualWizardViewModel
                             showResults = false,
                             resultSpecies = emptyList(),
                             currentStepIndex = steps.lastIndex,
+                            returnToReview = false,
                         )
                     }
+                state.returnToReview -> goToReview()
                 state.currentStepIndex > 0 ->
                     _uiState.update { it.copy(currentStepIndex = it.currentStepIndex - 1) }
             }
@@ -137,11 +158,26 @@ class ManualWizardViewModel
             _uiState.value.showResults || _uiState.value.currentStepIndex > 0
 
         private fun advanceStep() {
+            if (_uiState.value.returnToReview) {
+                goToReview()
+                return
+            }
             val index = _uiState.value.currentStepIndex
             if (index < steps.lastIndex) {
                 _uiState.update { it.copy(currentStepIndex = index + 1) }
             } else {
                 openResults()
+            }
+        }
+
+        private fun goToReview() {
+            val reviewIndex = steps.indexOfFirst { it.kind == ManualWizardStepKind.REVIEW }
+            if (reviewIndex < 0) return
+            _uiState.update {
+                it.copy(
+                    currentStepIndex = reviewIndex,
+                    returnToReview = false,
+                )
             }
         }
 
