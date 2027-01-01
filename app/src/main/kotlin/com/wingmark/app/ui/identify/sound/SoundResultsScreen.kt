@@ -113,7 +113,7 @@ fun SoundResultsScreen(
                                     enabled = audioPath != null,
                                     modifier =
                                         Modifier.padding(
-                                            horizontal = WingmarkTheme.screenHorizontal,
+                                            horizontal = 16.dp,
                                             vertical = 8.dp,
                                         ),
                                 )
@@ -164,7 +164,7 @@ private fun SoundResultHeader(
                 }
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SpeciesThumbnail(
