@@ -126,12 +126,16 @@ class SpeciesIllustrationDiskCache
                             return@withPermit photo
                         }
                         val commonNameRu = speciesId?.let { speciesDao.getById(it)?.commonNameRu }
-                        val photo =
+                        val photos =
                             illustrationSource.fetchGallery(
                                 scientificName = name,
                                 limit = 5,
                                 commonNameRu = commonNameRu,
-                            ).coverPhoto()
+                            )
+                        if (photos.isNotEmpty()) {
+                            remoteCache.writeGallery(name, photos)
+                        }
+                        val photo = photos.coverPhoto()
                         if (photo != null && photo.isCoverPhoto()) {
                             remotePhotoCache[name] = photo
                             remoteCache.writeCover(name, photo)

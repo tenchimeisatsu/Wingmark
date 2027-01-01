@@ -63,7 +63,7 @@ object SpeciesPhotoUrls {
         if (trimmed.contains("inaturalist-open-data", ignoreCase = true)) {
             return trimmed.replace(iNaturalistSize, "/medium.")
         }
-        if (trimmed.contains("upload.wikimedia.org", ignoreCase = true)) {
+        if (trimmed.contains("wikimedia.org", ignoreCase = true)) {
             return commonsThumbWidth.replace(trimmed) { match ->
                 val width = match.groupValues[1].toIntOrNull() ?: return@replace match.value
                 if (width > COMMONS_PREVIEW_WIDTH) "/${COMMONS_PREVIEW_WIDTH}px-" else match.value
@@ -72,7 +72,8 @@ object SpeciesPhotoUrls {
         return trimmed
     }
 
-    internal const val COMMONS_PREVIEW_WIDTH = 480
+    /** Стандартная ширина превью Wikimedia; 480 px сервис отклоняет. */
+    internal const val COMMONS_PREVIEW_WIDTH = 500
 }
 
 internal fun List<SpeciesPhoto>.withBirdPhotosFirst(): List<SpeciesPhoto> {
